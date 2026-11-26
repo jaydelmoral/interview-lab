@@ -47,12 +47,15 @@ def normalize(text) -> str:
 
 
 # ------------------------------------------------------------------ building
-def build(config: dict, candidates: list, now: Optional[float] = None) -> dict:
+def build(config: dict, candidates: list, now: Optional[float] = None, seen: Optional[list] = None) -> dict:
     """Builds an exam definition from user preferences and the available candidate items.
 
     Each candidate: {"ref", "module", "level", "min_java", "language", "tags", "minutes", ["bank"]}.
-    Selection prefers items whose level is closest to the requested seniority; ties are shuffled with a seed
-    derived from the exam id, so an exam is reproducible once created.
+    Selection: items not shown in the user's recent simulations come first (`seen` lists, newest simulation first, the item
+    keys of each one; when there are not enough unseen items the least recently seen fill the gap). Inside each group the
+    items are drawn at random, weighted by how close their level is to the requested seniority (exact level 1.0, one step 0.5,
+    two steps 0.2), with a seed derived from the exam id, so an exam is reproducible once created.
+    With `avoid_recent` false the old ranking applies: closest level first, only ties shuffled.
     """
     level = config.get("seniority") if config.get("seniority") in ("jr", "mid", "sr", "staff", "principal") else "mid"
     language = config.get("language") or "java"
@@ -67,6 +70,11 @@ def build(config: dict, candidates: list, now: Optional[float] = None) -> dict:
     exam_id = time.strftime("%Y%m%d-%H%M%S", time.localtime(created)) + "-" + hashlib.sha1(
         f"{created}{json.dumps(config, sort_keys=True, default=str)}".encode()).hexdigest()[:4]
     rng = random.Random(exam_id)
+    avoid = config.get("avoid_recent", True) is not False
+    age: dict = {}                                    # item key -> position of the newest recent simulation that had it (0 = the latest)
+    for pos, keys in enumerate(seen or []):
+        for k in keys:
+            age.setdefault(k, pos)
     notes, sections = [], []
     for module in modules:
         pool = [c for c in candidates if _eligible(c, module, language, version, banks)]
@@ -78,20 +86,45 @@ def build(config: dict, candidates: list, now: Optional[float] = None) -> dict:
                           "en": "Coding exercises and the output quiz are Java-only for now."}
             notes.append({"module": module} | reason)
             continue
-        rng.shuffle(pool)
-        pool.sort(key=lambda c: abs(LEVELS[c["level"]] - LEVELS[level]))
         n = counts.get(module)
         if not isinstance(n, int) or n < 1:
             d = DEFAULT_COUNT.get(module, DEFAULT_COUNT["default"])
             n = d[level] if isinstance(d, dict) else d
-        chosen = pool[:n]
+        if avoid:
+            chosen = _draw(pool, n, level, rng, age)
+        else:
+            rng.shuffle(pool)
+            pool.sort(key=lambda c: abs(LEVELS[c["level"]] - LEVELS[level]))
+            chosen = pool[:n]
         minutes = max(1, math.ceil(sum(c["minutes"] for c in chosen) * pace))
         sections.append({"module": module, "title": TITLES[module], "minutes": minutes, "items": [c["ref"] for c in chosen]})
     return {"id": exam_id, "created": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(created)),
             "title": (config.get("title") or "")[:120],
             "config": {"seniority": level, "language": language, "version": version, "modules": modules,
-                       "pace": config.get("pace") or "standard", "banks": sorted(banks)},
+                       "pace": config.get("pace") or "standard", "banks": sorted(banks), "avoid_recent": avoid},
             "sections": sections, "notes": notes, "total_minutes": sum(s["minutes"] for s in sections)}
+
+
+TIER_WEIGHT = {0: 1.0, 1: 0.5, 2: 0.2}
+
+
+def _weighted_order(pool: list, level: str, rng: random.Random) -> list:
+    """Random order in which closer levels tend to come first (Efraimidis-Spirakis: key = u ** (1 / weight))."""
+    def key(c):
+        w = TIER_WEIGHT.get(abs(LEVELS[c["level"]] - LEVELS[level]), 0.05)
+        return rng.random() ** (1.0 / w)
+    return sorted(pool, key=key, reverse=True)
+
+
+def _draw(pool: list, n: int, level: str, rng: random.Random, age: dict) -> list:
+    """n items for one section: unseen ones first; if they are not enough, the least recently seen complete the section."""
+    fresh = [c for c in pool if item_key(c["ref"]) not in age]
+    order = _weighted_order(fresh, level, rng)
+    if len(order) < n:
+        old = _weighted_order([c for c in pool if item_key(c["ref"]) in age], level, rng)
+        old.sort(key=lambda c: -age[item_key(c["ref"])])           # the oldest exposure first; stable, so the draw decides inside each age
+        order += old
+    return order[:n]
 
 
 def _eligible(c: dict, module: str, language: str, version: Optional[int], banks: set) -> bool:

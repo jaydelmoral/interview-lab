@@ -1,0 +1,77 @@
+{
+  "id": "016-even-readings-filter",
+  "title": "Even Sensor Readings",
+  "class": "Solution",
+  "signature": "static List<Integer> evenReadings(List<Integer> readings)",
+  "time_limit_min": 15,
+  "module": "coding",
+  "level": "jr",
+  "language": "java",
+  "min_java": 8,
+  "domain": "iot",
+  "tags": [
+    "streams",
+    "filter",
+    "modulo",
+    "iot"
+  ],
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "id": "small",
+      "category": "Problem solving",
+      "title": "The solution returns the even readings in order",
+      "points": 40,
+      "fail_why": "Ni el ejemplo del enunciado da el resultado esperado.",
+      "fail_how": "Traza [7, 12, -4, 0, 9, 30, 15]: deben quedar 12, -4, 0 y 30.",
+      "fail_why_en": "Not even the statement's example gives the expected result.",
+      "fail_how_en": "Trace [7, 12, -4, 0, 9, 30, 15]: 12, -4, 0 and 30 must remain."
+    },
+    {
+      "id": "negatives",
+      "category": "Reliability",
+      "title": "The solution treats negative numbers and zero correctly",
+      "points": 35,
+      "fail_why": "Probablemente usas n % 2 == 1 para detectar impares: en Java -3 % 2 vale -1, no 1.",
+      "fail_how": "Para saber si es par usa n % 2 == 0 (funciona con negativos) o (n & 1) == 0. Nunca compares el residuo con 1.",
+      "fail_why_en": "You probably use n % 2 == 1 to detect odd numbers: in Java -3 % 2 is -1, not 1.",
+      "fail_how_en": "To test for even use n % 2 == 0 (it works with negatives) or (n & 1) == 0. Never compare the remainder with 1."
+    },
+    {
+      "id": "contract",
+      "category": "Reliability",
+      "title": "The solution returns a new list, never null, and leaves the input untouched",
+      "points": 25,
+      "fail_why": "Modificas la lista de entrada (falla con una lista inmutable) o devuelves null.",
+      "fail_how": "Filtra y recolecta en una lista nueva con Collectors.toList(); no llames a removeIf sobre la entrada.",
+      "fail_why_en": "You modify the input list (it fails with an immutable list) or return null.",
+      "fail_how_en": "Filter and collect into a new list with Collectors.toList(); do not call removeIf on the input."
+    },
+    {
+      "id": "large",
+      "category": "Problem solving",
+      "title": "The solution stays fast with one million readings",
+      "points": 30,
+      "fail_why": "Tu solución es más lenta que O(n).",
+      "fail_how": "Una sola pasada con filter y collect es suficiente.",
+      "fail_why_en": "Your solution is slower than O(n).",
+      "fail_how_en": "A single pass with filter and collect is enough."
+    },
+    {
+      "id": "streams",
+      "category": "Language knowledge",
+      "title": "The solution uses the Stream API",
+      "points": 40,
+      "fail_why": "La prueba espera Streams (stream(), filter, collect) en lugar de un for con if.",
+      "fail_how": "Escribe: readings.stream().filter(r -> r % 2 == 0).collect(Collectors.toList());",
+      "fail_why_en": "The test expects the Stream API (stream(), filter, collect) instead of a for loop with an if.",
+      "fail_how_en": "Write: readings.stream().filter(r -> r % 2 == 0).collect(Collectors.toList());"
+    }
+  ],
+  "static_checks": {
+    "streams": "\\.stream\\(\\)|Stream\\.|IntStream"
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original"
+}

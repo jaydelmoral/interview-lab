@@ -46,10 +46,20 @@ class BuildTest(unittest.TestCase):
         return [cand(f"s{i}", "sql", lv) for i, lv in enumerate(["jr"] * 4 + ["mid"] * 4 + ["sr"] * 4)] + \
                [cand("j1", "java-trivia", "mid", min_java=8), cand("j2", "java-trivia", "sr", min_java=21)]
 
-    def test_closest_level_first_and_count(self):
-        e = ex.build({"seniority": "sr", "modules": ["sql"], "counts": {"sql": 4}}, self.pool(), now=1_700_000_000)
+    def test_legacy_ranking_closest_level_first_and_count(self):
+        """With the memory switched off the old ranking applies: the closest level wins, only ties are shuffled."""
+        e = ex.build({"seniority": "sr", "modules": ["sql"], "counts": {"sql": 4}, "avoid_recent": False}, self.pool(), now=1_700_000_000)
         picked = {r["id"] for r in e["sections"][0]["items"]}
         self.assertEqual({"s8", "s9", "s10", "s11"}, picked)
+
+    def test_default_draw_gives_the_requested_count_and_prefers_the_level(self):
+        sr = 0
+        for i in range(40):
+            e = ex.build({"seniority": "sr", "modules": ["sql"], "counts": {"sql": 4}}, self.pool(), now=1_700_000_000 + i * 13)
+            items = e["sections"][0]["items"]
+            self.assertEqual(4, len(items))
+            sr += sum(r["id"].startswith("s") for r in items)
+        self.assertGreater(sr, 80)                 # more than half of the 160 slots go to the requested level
 
     def test_reproducible_for_same_inputs(self):
         a = ex.build({"modules": ["sql"]}, self.pool(), now=1_700_000_000)

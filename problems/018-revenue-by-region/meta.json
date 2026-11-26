@@ -1,0 +1,77 @@
+{
+  "id": "018-revenue-by-region",
+  "title": "Revenue by Region",
+  "class": "Solution",
+  "signature": "static Map<String, Long> revenueByRegion(List<Sale> sales)",
+  "time_limit_min": 25,
+  "module": "coding",
+  "level": "mid",
+  "language": "java",
+  "min_java": 17,
+  "domain": "retail",
+  "tags": [
+    "streams",
+    "collectors",
+    "groupingBy",
+    "retail"
+  ],
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "id": "small",
+      "category": "Problem solving",
+      "title": "The solution adds the sales of each region",
+      "points": 40,
+      "fail_why": "Los totales por región del ejemplo no coinciden.",
+      "fail_how": "Agrupa por region y suma amountCents: Collectors.groupingBy(Sale::region, Collectors.summingLong(Sale::amountCents)).",
+      "fail_why_en": "The per-region totals of the example do not match.",
+      "fail_how_en": "Group by region and add amountCents: Collectors.groupingBy(Sale::region, Collectors.summingLong(Sale::amountCents))."
+    },
+    {
+      "id": "refunds",
+      "category": "Reliability",
+      "title": "Refunds (negative amounts) are included and regions that total zero are left out",
+      "points": 35,
+      "fail_why": "Los reembolsos (montos negativos) no se restan, o aparecen regiones con total 0.",
+      "fail_how": "Suma todos los montos, positivos y negativos, y descarta después las entradas cuyo total sea 0 (filter sobre entrySet).",
+      "fail_why_en": "Refunds (negative amounts) are not subtracted, or regions with a total of 0 show up.",
+      "fail_how_en": "Add every amount, positive and negative, and drop the entries whose total is 0 afterwards (filter on the entrySet)."
+    },
+    {
+      "id": "order",
+      "category": "Problem solving",
+      "title": "The map iterates its regions in alphabetical order",
+      "points": 30,
+      "fail_why": "Las regiones salen en un orden cualquiera: el tablero necesita el orden alfabético.",
+      "fail_how": "Pide un TreeMap como mapa de salida: Collectors.groupingBy(f, TreeMap::new, downstream), o ordena con TreeMap al final.",
+      "fail_why_en": "Regions come out in no particular order: the dashboard needs them alphabetically.",
+      "fail_how_en": "Ask for a TreeMap as the output map: Collectors.groupingBy(f, TreeMap::new, downstream), or finish with a TreeMap."
+    },
+    {
+      "id": "large",
+      "category": "Problem solving",
+      "title": "The solution stays fast with half a million sales",
+      "points": 30,
+      "fail_why": "Tu solución es más lenta que O(n).",
+      "fail_how": "Una pasada con groupingBy es suficiente; no busques cada región dentro de una lista.",
+      "fail_why_en": "Your solution is slower than O(n).",
+      "fail_how_en": "One pass with groupingBy is enough; do not search each region inside a list."
+    },
+    {
+      "id": "collectors",
+      "category": "Language knowledge",
+      "title": "The solution uses Collectors",
+      "points": 30,
+      "fail_why": "La prueba espera Collectors (groupingBy, summingLong, toMap) en lugar de un for manual.",
+      "fail_how": "Aprende groupingBy con un colector 'downstream': es la herramienta estándar para agrupar y agregar con Streams.",
+      "fail_why_en": "The test expects Collectors (groupingBy, summingLong, toMap) instead of a manual loop.",
+      "fail_how_en": "Learn groupingBy with a downstream collector: it is the standard tool to group and aggregate with Streams."
+    }
+  ],
+  "static_checks": {
+    "collectors": "groupingBy|toMap|summingLong|Collectors\\."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original"
+}

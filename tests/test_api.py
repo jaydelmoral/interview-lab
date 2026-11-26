@@ -131,7 +131,7 @@ class ApiTest(unittest.TestCase):
     def test_practice_flow(self):
         s, lst = self.c.get("/api/problems")
         self.assertEqual(200, s)
-        self.assertEqual(15, len(lst))
+        self.assertEqual(25, len(lst))
         s, p = self.c.get("/api/problems/003-gift-card-pair?lang=en")
         self.assertTrue(p["statement_es"] and p["starter"])
         s, rep = self.c.post("/api/grade", {"problem": "003-gift-card-pair", "code": "class Solution {}", "lang": "en"})

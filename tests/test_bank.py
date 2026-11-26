@@ -119,9 +119,16 @@ class TestPacksAndLevels(unittest.TestCase):
         cands = [{"ref": {"t": "mcq", "id": f"{lv}-{i}"}, "module": "sql", "level": lv, "min_java": 0, "language": "any", "tags": [], "minutes": 1.5}
                  for lv in ("jr", "mid", "sr", "staff", "principal") for i in range(3)]
         for want in ("staff", "principal"):
-            exam = rules.build({"seniority": want, "language": "java", "version": 21, "modules": ["sql"], "counts": {"sql": 3}}, cands, now=1.0)
+            exam = rules.build({"seniority": want, "language": "java", "version": 21, "modules": ["sql"], "counts": {"sql": 3}, "avoid_recent": False}, cands, now=1.0)
             self.assertEqual(exam["config"]["seniority"], want)
-            self.assertTrue(all(r["id"].startswith(want) for r in exam["sections"][0]["items"]))
+            self.assertTrue(all(r["id"].startswith(want) for r in exam["sections"][0]["items"]))      # the strict ranking, memory off
+            hits = total = 0                                                                              # default draw: a preference, not a wall
+            for i in range(40):
+                e = rules.build({"seniority": want, "language": "java", "version": 21, "modules": ["sql"], "counts": {"sql": 3}}, cands, now=1.0 + i * 17)
+                items = e["sections"][0]["items"]
+                hits += sum(r["id"].startswith(want) for r in items)
+                total += len(items)
+            self.assertGreater(hits / total, 0.3, want)           # with 3 items per level a blind draw would give 20 %; the preference shows clearly above that
 
     def test_graded_items_expose_sources_and_review_status(self):
         srv = RunningServer()

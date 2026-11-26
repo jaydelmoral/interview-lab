@@ -1,0 +1,85 @@
+{
+  "id": "023-event-bus",
+  "title": "In-Process Event Bus",
+  "class": "EventBus",
+  "signature": "Runnable subscribe(String topic, Consumer<String> handler); int publish(String topic, String payload)",
+  "time_limit_min": 30,
+  "module": "coding",
+  "level": "mid",
+  "language": "java",
+  "min_java": 8,
+  "domain": "messaging",
+  "tags": [
+    "observer",
+    "design-patterns",
+    "collections",
+    "robustness"
+  ],
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "id": "delivery",
+      "category": "Problem solving",
+      "title": "publish delivers the payload to every subscriber, in subscription order",
+      "points": 35,
+      "fail_why": "Los suscriptores no reciben el mensaje, lo reciben desordenados o el conteo devuelto no coincide.",
+      "fail_how": "Guarda una lista de manejadores por tema (Map<String, List<...>>) y recórrela en orden. publish devuelve cuántos manejadores se ejecutaron sin error.",
+      "fail_why_en": "Subscribers do not get the message, get it out of order or the returned count does not match.",
+      "fail_how_en": "Keep a list of handlers per topic (Map<String, List<...>>) and walk it in order. publish returns how many handlers ran without error."
+    },
+    {
+      "id": "topics",
+      "category": "Problem solving",
+      "title": "Topics are independent and publishing to a topic with no subscribers is harmless",
+      "points": 20,
+      "fail_why": "Un tema recibe mensajes de otro, o publicar sin suscriptores falla.",
+      "fail_how": "Busca la lista por tema y, si no existe, devuelve 0 sin lanzar excepciones.",
+      "fail_why_en": "A topic receives another topic's messages, or publishing without subscribers fails.",
+      "fail_how_en": "Look the list up by topic and, if there is none, return 0 without throwing."
+    },
+    {
+      "id": "unsubscribe",
+      "category": "Problem solving",
+      "title": "The Runnable returned by subscribe cancels that subscription, and can be called twice",
+      "points": 25,
+      "fail_why": "Cancelar no funciona, cancela otra suscripción o falla si se llama dos veces.",
+      "fail_how": "Devuelve un Runnable que quite exactamente esa suscripción (envuelve cada manejador en un objeto propio para identificarlo) y que sea idempotente.",
+      "fail_why_en": "Cancelling does not work, cancels another subscription or fails when called twice.",
+      "fail_how_en": "Return a Runnable that removes exactly that subscription (wrap each handler in its own object to identify it) and make it idempotent."
+    },
+    {
+      "id": "isolation",
+      "category": "Reliability",
+      "title": "A handler that throws does not stop the others",
+      "points": 30,
+      "fail_why": "La excepción de un manejador impide que los siguientes reciban el mensaje o se propaga a quien publica.",
+      "fail_how": "Envuelve cada llamada en try/catch (RuntimeException): un suscriptor defectuoso no debe afectar a los demás ni a publish.",
+      "fail_why_en": "One handler's exception prevents the next ones from receiving the message or leaks to the publisher.",
+      "fail_how_en": "Wrap each call in try/catch (RuntimeException): a faulty subscriber must not affect the others or publish."
+    },
+    {
+      "id": "reentrancy",
+      "category": "Reliability",
+      "title": "Handlers may subscribe and unsubscribe while a message is being delivered",
+      "points": 35,
+      "fail_why": "Suscribir o cancelar desde un manejador durante publish lanza ConcurrentModificationException o altera la entrega en curso.",
+      "fail_how": "Recorre una copia (snapshot) de la lista: CopyOnWriteArrayList o new ArrayList<>(list). Lo suscrito durante una entrega recibe mensajes a partir de la siguiente.",
+      "fail_why_en": "Subscribing or cancelling from a handler during publish throws ConcurrentModificationException or changes the delivery in progress.",
+      "fail_how_en": "Walk a snapshot of the list: CopyOnWriteArrayList or new ArrayList<>(list). What is subscribed during a delivery gets messages from the next one on."
+    },
+    {
+      "id": "args",
+      "category": "Reliability",
+      "title": "A null topic or handler is rejected; a null payload is delivered as it is",
+      "points": 15,
+      "fail_why": "No se valida el tema o el manejador nulos, o se rechaza un payload nulo.",
+      "fail_how": "Lanza IllegalArgumentException si topic o handler son null; el payload puede ser null y se entrega tal cual.",
+      "fail_why_en": "A null topic or handler is not validated, or a null payload is rejected.",
+      "fail_how_en": "Throw IllegalArgumentException if topic or handler is null; the payload may be null and is delivered as it is."
+    }
+  ],
+  "static_checks": {},
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original"
+}

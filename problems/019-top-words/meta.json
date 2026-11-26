@@ -1,0 +1,88 @@
+{
+  "id": "019-top-words",
+  "title": "Most Frequent Words in Tickets",
+  "class": "Solution",
+  "signature": "static List<String> topWords(String text, int k)",
+  "time_limit_min": 25,
+  "module": "coding",
+  "level": "mid",
+  "language": "java",
+  "min_java": 8,
+  "domain": "support",
+  "tags": [
+    "strings",
+    "hashmap",
+    "sorting",
+    "comparator",
+    "support"
+  ],
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "id": "small",
+      "category": "Problem solving",
+      "title": "The solution returns the k most frequent words",
+      "points": 40,
+      "fail_why": "El resultado del ejemplo no coincide.",
+      "fail_how": "Cuenta con un Map<String,Integer> y ordena las entradas por frecuencia descendente.",
+      "fail_why_en": "The example's result does not match.",
+      "fail_how_en": "Count with a Map<String,Integer> and sort the entries by descending frequency."
+    },
+    {
+      "id": "normalize",
+      "category": "Reliability",
+      "title": "Words are letters only and case does not matter",
+      "points": 30,
+      "fail_why": "No normalizas: 'Error' y 'error' cuentan por separado, o la puntuación se pega a las palabras.",
+      "fail_how": "Pasa el texto a minúsculas y separa con la expresión [^a-z]+; descarta las cadenas vacías que deja split.",
+      "fail_why_en": "You do not normalize: 'Error' and 'error' count separately, or punctuation sticks to words.",
+      "fail_how_en": "Lower-case the text and split with the regular expression [^a-z]+; drop the empty strings split leaves."
+    },
+    {
+      "id": "ties",
+      "category": "Problem solving",
+      "title": "Words with the same count come out in alphabetical order",
+      "points": 30,
+      "fail_why": "Los empates no están en orden alfabético.",
+      "fail_how": "Usa un comparador en dos niveles: primero la frecuencia (descendente) y después la palabra (ascendente).",
+      "fail_why_en": "Ties are not in alphabetical order.",
+      "fail_how_en": "Use a two-level comparator: frequency (descending) first, then the word (ascending)."
+    },
+    {
+      "id": "bounds",
+      "category": "Reliability",
+      "title": "k = 0, k larger than the vocabulary and empty text are handled",
+      "points": 30,
+      "fail_why": "Falla con k = 0, con k mayor que el número de palabras distintas o con texto vacío.",
+      "fail_how": "Usa limit(Math.max(0, k)) o Math.min(k, size). Un texto vacío produce una lista vacía, nunca null.",
+      "fail_why_en": "It fails with k = 0, with k greater than the number of distinct words or with empty text.",
+      "fail_how_en": "Use limit(Math.max(0, k)) or Math.min(k, size). Empty text gives an empty list, never null."
+    },
+    {
+      "id": "large",
+      "category": "Problem solving",
+      "title": "The solution stays fast with 300,000 words",
+      "points": 30,
+      "fail_why": "Tu solución se pasa del tiempo con un texto grande.",
+      "fail_how": "Cuenta en una pasada con HashMap y ordena solo las palabras distintas, no todo el texto.",
+      "fail_why_en": "Your solution exceeds the time limit with a large text.",
+      "fail_how_en": "Count in one pass with a HashMap and sort only the distinct words, not the whole text."
+    },
+    {
+      "id": "map",
+      "category": "Language knowledge",
+      "title": "The solution counts with a Map",
+      "points": 25,
+      "fail_why": "La prueba espera que cuentes con un Map (HashMap, merge, groupingBy).",
+      "fail_how": "Map<String,Integer> con counts.merge(word, 1, Integer::sum) es el idioma estándar para contar frecuencias.",
+      "fail_why_en": "The test expects you to count with a Map (HashMap, merge, groupingBy).",
+      "fail_how_en": "Map<String,Integer> with counts.merge(word, 1, Integer::sum) is the standard idiom for counting frequencies."
+    }
+  ],
+  "static_checks": {
+    "map": "Map<|groupingBy|\\.merge\\(|getOrDefault"
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original"
+}

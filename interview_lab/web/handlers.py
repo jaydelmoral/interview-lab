@@ -91,7 +91,7 @@ class Handlers:
         return self.exams.list()
 
     def exam_create(self, req: Request):
-        cfg = {k: req.body.get(k) for k in ("seniority", "language", "version", "modules", "pace", "banks", "counts", "title")}
+        cfg = {k: req.body.get(k) for k in ("seniority", "language", "version", "modules", "pace", "banks", "counts", "title", "avoid_recent")}
         return self.exams.create(cfg, req.lang)
 
     def exam_get(self, req: Request):

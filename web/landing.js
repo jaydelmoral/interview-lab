@@ -38,7 +38,7 @@ addStrings({
     bankAdd: 'Agregar a mi banco', bankWorking: 'Leyendo y generando preguntas…', bankDone: (n, e) => `Banco creado con ${n} preguntas.${e ? ' Hubo errores en ' + e + ' enlace(s).' : ''}`,
     bankNote: 'Generación básica sin IA: llena huecos con términos técnicos y crea tarjetas de los títulos. Úsalo con material que puedas estudiar para ti; respeta los derechos de autor y las condiciones de cada sitio. Con un modelo de IA las preguntas serán mejores (está en el plan).',
     bankItems: n => `${n} preguntas`, bankDel: 'Borrar', bankDelConfirm: '¿Borrar este banco?', bankUse: 'incluir', noBanks: 'Aún no tienes bancos.', fetchOff: 'La lectura de enlaces está desactivada en este equipo; pega tus apuntes.',
-    create: 'Crear simulacro', creating: 'Armando tu simulacro…', pickModule: 'Elige al menos un módulo.', h4: 'Mis simulacros', open: 'Abrir', retry: 'Repetir', report: 'Ver reporte', orderTitle: 'Orden de las secciones', orderHint: 'El simulacro empieza por la primera. Arrastra para cambiar el orden o usa las flechas.', moveUp: 'Subir', moveDown: 'Bajar', last: 'Último', never: 'sin intentos',
+    create: 'Crear simulacro', creating: 'Armando tu simulacro…', pickModule: 'Elige al menos un módulo.', h4: 'Mis simulacros', open: 'Abrir', retry: 'Repetir', report: 'Ver reporte', avoidRecent: 'Evitar las preguntas que ya viste en tus últimos 10 simulacros', orderTitle: 'Orden de las secciones', orderHint: 'El simulacro empieza por la primera. Arrastra para cambiar el orden o usa las flechas.', moveUp: 'Subir', moveDown: 'Bajar', last: 'Último', never: 'sin intentos',
     min: 'min', secs: 'secciones',
     rtTitle: 'Instalado en este equipo', rtMissing: 'sin instalar', rtHow: 'Para instalar otro lenguaje, usa en una terminal:', rtGrader: 'con calificador', rtNoGrader: 'sin calificador aún',
     genLocalAi: 'Generador activo: IA local (Ollama). Tu texto no sale de tu equipo; la calidad depende del modelo que tengas instalado y las preguntas salen como borrador.', genOffline: 'Generador activo: local (sin IA). Tu texto no sale de tu equipo.', genAi: 'Generador activo: IA (proveedor externo con tu propia llave). El texto que agregues se envía al proveedor y el costo es de tu cuenta.'
@@ -82,7 +82,7 @@ addStrings({
     bankAdd: 'Add to my bank', bankWorking: 'Reading and generating questions…', bankDone: (n, e) => `Bank created with ${n} questions.${e ? ' Errors in ' + e + ' link(s).' : ''}`,
     bankNote: 'Basic generation without AI: it blanks out technical terms and makes flashcards from headings. Use it with material you may study for yourself; respect copyright and each site\'s terms. With an AI model the questions will be better (it is on the plan).',
     bankItems: n => `${n} questions`, bankDel: 'Delete', bankDelConfirm: 'Delete this bank?', bankUse: 'include', noBanks: 'You have no banks yet.', fetchOff: 'Fetching links is disabled on this machine; paste your notes.',
-    create: 'Create simulation', creating: 'Building your simulation…', pickModule: 'Pick at least one module.', h4: 'My simulations', open: 'Open', retry: 'Retake', report: 'View report', orderTitle: 'Section order', orderHint: 'The simulation starts with the first one. Drag to reorder or use the arrows.', moveUp: 'Move up', moveDown: 'Move down', last: 'Last', never: 'no attempts',
+    create: 'Create simulation', creating: 'Building your simulation…', pickModule: 'Pick at least one module.', h4: 'My simulations', open: 'Open', retry: 'Retake', report: 'View report', avoidRecent: 'Avoid the questions you already saw in your last 10 simulations', orderTitle: 'Section order', orderHint: 'The simulation starts with the first one. Drag to reorder or use the arrows.', moveUp: 'Move up', moveDown: 'Move down', last: 'Last', never: 'no attempts',
     min: 'min', secs: 'sections',
     rtTitle: 'Installed on this machine', rtMissing: 'not installed', rtHow: 'To install another language, run in a terminal:', rtGrader: 'with grader', rtNoGrader: 'no grader yet',
     genLocalAi: 'Active generator: local AI (Ollama). Your text stays on your machine; quality depends on the model you installed and questions are drafts.', genOffline: 'Active generator: local (no AI). Your text never leaves your machine.', genAi: 'Active generator: AI (external provider with your own key). The text you add is sent to the provider and billed to your account.'
@@ -308,7 +308,7 @@ $('createBtn').onclick = async () => {
   $('createBtn').disabled = true; $('createMsg').textContent = T('creating');
   try {
     const exam = await post('/api/exams', {seniority: $('seniority').value, language: $('language').value, version: $('version').value ? Number($('version').value) : null,
-      pace: $('pace').value, modules, banks, title: $('title').value, lang});
+      pace: $('pace').value, avoid_recent: $('avoid').checked, modules, banks, title: $('title').value, lang});
     location.href = '/exam?id=' + encodeURIComponent(exam.id);
   } catch (e) {
     $('createMsg').textContent = T('err') + ': ' + e.message + (e.data && e.data.notes ? ' — ' + e.data.notes.map(n => n.text).join(' ') : '');

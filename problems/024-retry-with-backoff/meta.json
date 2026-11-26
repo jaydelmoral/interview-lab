@@ -1,0 +1,86 @@
+{
+  "id": "024-retry-with-backoff",
+  "title": "Retry with Exponential Backoff",
+  "class": "Solution",
+  "signature": "static <T> T retry(Supplier<T> action, int maxAttempts, long baseDelayMs, LongConsumer sleeper)",
+  "time_limit_min": 30,
+  "module": "coding",
+  "level": "sr",
+  "language": "java",
+  "min_java": 8,
+  "domain": "microservices",
+  "tags": [
+    "resilience",
+    "retry",
+    "exceptions",
+    "generics",
+    "microservices"
+  ],
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "id": "success",
+      "category": "Problem solving",
+      "title": "A first-time success returns the value without waiting",
+      "points": 20,
+      "fail_why": "Espera o reintenta aunque la acción funcionó a la primera.",
+      "fail_how": "Si action.get() no lanza, devuelve su valor de inmediato (incluso null) sin llamar a sleeper.",
+      "fail_why_en": "It waits or retries even though the action worked the first time.",
+      "fail_how_en": "If action.get() does not throw, return its value right away (even null) without calling the sleeper."
+    },
+    {
+      "id": "recovers",
+      "category": "Problem solving",
+      "title": "It retries after failures, waits 100 ms then 200 ms, and returns the first success",
+      "points": 30,
+      "fail_why": "No reintenta, devuelve otro valor o las esperas no son las pedidas (base, base*2, base*4...).",
+      "fail_how": "Ciclo de 1 a maxAttempts: intenta; si falla y no es el último intento, llama a sleeper.accept(base * 2^(intento-1)).",
+      "fail_why_en": "It does not retry, returns another value or the waits are not the requested ones (base, base*2, base*4...).",
+      "fail_how_en": "Loop from 1 to maxAttempts: try; if it fails and it is not the last attempt, call sleeper.accept(base * 2^(attempt-1))."
+    },
+    {
+      "id": "exhausted",
+      "category": "Problem solving",
+      "title": "After the last failed attempt it throws the last exception, without a final wait",
+      "points": 30,
+      "fail_why": "Al agotar los intentos no lanza la última excepción, o espera una vez de más.",
+      "fail_how": "Guarda la última RuntimeException y relánzala al terminar el ciclo; no llames a sleeper después del último intento.",
+      "fail_why_en": "When attempts run out it does not throw the last exception, or waits one time too many.",
+      "fail_how_en": "Keep the last RuntimeException and rethrow it when the loop ends; do not call the sleeper after the last attempt."
+    },
+    {
+      "id": "cap",
+      "category": "Reliability",
+      "title": "Each wait is capped at 30 seconds, with no overflow",
+      "points": 25,
+      "fail_why": "Las esperas crecen sin límite (o se desbordan) con muchos intentos.",
+      "fail_how": "Limita cada espera con Math.min(30_000, ...) y evita desbordar el long al duplicar: corta el cálculo cuando ya llegaste al tope.",
+      "fail_why_en": "Waits grow without limit (or overflow) with many attempts.",
+      "fail_how_en": "Cap each wait with Math.min(30_000, ...) and avoid overflowing the long when doubling: stop computing once you reached the cap."
+    },
+    {
+      "id": "invalid",
+      "category": "Reliability",
+      "title": "maxAttempts below 1 is rejected before running anything",
+      "points": 15,
+      "fail_why": "Con maxAttempts < 1 ejecuta la acción o no lanza IllegalArgumentException.",
+      "fail_how": "Valida primero: if (maxAttempts < 1) throw new IllegalArgumentException(...).",
+      "fail_why_en": "With maxAttempts < 1 it runs the action or does not throw IllegalArgumentException.",
+      "fail_how_en": "Validate first: if (maxAttempts < 1) throw new IllegalArgumentException(...)."
+    },
+    {
+      "id": "errors",
+      "category": "Reliability",
+      "title": "Only RuntimeException is retried: an Error escapes at once",
+      "points": 20,
+      "fail_why": "Reintenta también los Error (por ejemplo AssertionError, OutOfMemoryError).",
+      "fail_how": "Captura solo RuntimeException; los Error indican fallas graves de la JVM y deben propagarse sin reintentos.",
+      "fail_why_en": "It also retries Errors (for example AssertionError, OutOfMemoryError).",
+      "fail_how_en": "Catch RuntimeException only; Errors signal serious JVM failures and must propagate without retries."
+    }
+  ],
+  "static_checks": {},
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original"
+}

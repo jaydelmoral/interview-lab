@@ -1,0 +1,77 @@
+{
+  "id": "017-printer-singleton",
+  "title": "One Printer for the Whole Application",
+  "class": "Printer",
+  "signature": "static Printer getInstance(); void print(String message)",
+  "time_limit_min": 20,
+  "module": "coding",
+  "level": "mid",
+  "language": "java",
+  "min_java": 8,
+  "domain": "office",
+  "tags": [
+    "singleton",
+    "design-patterns",
+    "thread-safety",
+    "encapsulation"
+  ],
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "id": "same_instance",
+      "category": "Problem solving",
+      "title": "getInstance() always returns the same object",
+      "points": 30,
+      "fail_why": "Cada llamada a getInstance() devuelve un objeto distinto (o null).",
+      "fail_how": "Guarda la instancia en un campo static y devuélvela siempre: static final Printer INSTANCE = new Printer();",
+      "fail_why_en": "Every call to getInstance() returns a different object (or null).",
+      "fail_how_en": "Keep the instance in a static field and always return it: static final Printer INSTANCE = new Printer();"
+    },
+    {
+      "id": "prints",
+      "category": "Problem solving",
+      "title": "print writes the message and a line break to standard output",
+      "points": 30,
+      "fail_why": "print no escribe el mensaje tal cual seguido de un salto de línea en System.out.",
+      "fail_how": "Usa System.out.println(message). Se prueba redirigiendo System.out, así que escribe en System.out en el momento de la llamada, no en una referencia guardada antes.",
+      "fail_why_en": "print does not write the message followed by a line break to System.out.",
+      "fail_how_en": "Use System.out.println(message). The test redirects System.out, so write to System.out at call time, not to a reference saved earlier."
+    },
+    {
+      "id": "null_arg",
+      "category": "Reliability",
+      "title": "print rejects a null message with IllegalArgumentException",
+      "points": 15,
+      "fail_why": "print(null) no lanza IllegalArgumentException (imprime 'null' o lanza otra excepción).",
+      "fail_how": "Valida el argumento al inicio: if (message == null) throw new IllegalArgumentException(\"message must not be null\");",
+      "fail_why_en": "print(null) does not throw IllegalArgumentException (it prints 'null' or throws something else).",
+      "fail_how_en": "Validate the argument first: if (message == null) throw new IllegalArgumentException(\"message must not be null\");"
+    },
+    {
+      "id": "threads",
+      "category": "Reliability",
+      "title": "Sixty-four threads asking at once still get one single instance (thread-safe)",
+      "points": 40,
+      "fail_why": "Con muchos hilos pidiendo la instancia a la vez se crearon varias: la inicialización perezosa no es segura entre hilos.",
+      "fail_how": "Opciones seguras: inicialización ansiosa (static final), idiom de clase interna 'holder', un enum de un solo valor, o synchronized en getInstance(). Evita el 'if (instance == null) instance = new ...' sin sincronizar.",
+      "fail_why_en": "Several instances were created when many threads asked at once: the lazy initialization is not thread-safe.",
+      "fail_how_en": "Safe options: eager initialization (static final), the 'holder' inner class idiom, a single-value enum, or synchronized on getInstance(). Avoid the unsynchronized 'if (instance == null) instance = new ...'."
+    },
+    {
+      "id": "private_constructor",
+      "category": "Language knowledge",
+      "title": "The constructor is private, so nobody else can create a Printer",
+      "points": 25,
+      "fail_why": "El constructor no es private: cualquiera puede hacer new Printer() y romper la garantía de una sola instancia.",
+      "fail_how": "Declara private Printer() { }. Esa es la pieza que hace que el patrón Singleton se cumpla por diseño.",
+      "fail_why_en": "The constructor is not private: anyone can write new Printer() and break the single-instance guarantee.",
+      "fail_how_en": "Declare private Printer() { }. That is the piece that enforces the Singleton by design."
+    }
+  ],
+  "static_checks": {
+    "private_constructor": "private\\s+Printer\\s*\\(|enum\\s+Printer"
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original"
+}

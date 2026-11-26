@@ -1,0 +1,86 @@
+{
+  "id": "022-money-value-class",
+  "title": "Money as a Value Object",
+  "class": "Money",
+  "signature": "static Money of(String currency, long cents); Money add(Money other); int compareTo(Money o)",
+  "time_limit_min": 25,
+  "module": "coding",
+  "level": "mid",
+  "language": "java",
+  "min_java": 8,
+  "domain": "payments",
+  "tags": [
+    "equals-hashcode",
+    "immutability",
+    "comparable",
+    "value-object",
+    "payments"
+  ],
+  "timeout_ms": 3000,
+  "tests": [
+    {
+      "id": "equality",
+      "category": "Problem solving",
+      "title": "Two Money objects with the same currency and amount are equal",
+      "points": 35,
+      "fail_why": "equals/hashCode no comparan por valor: dos Money iguales se tratan como distintos (por ejemplo, dentro de un HashSet).",
+      "fail_how": "Sobrescribe equals y hashCode juntos con los mismos campos (moneda y centavos). Objects.equals y Objects.hash lo simplifican. equals debe aceptar null y otros tipos sin lanzar.",
+      "fail_why_en": "equals/hashCode do not compare by value: two equal Money objects are treated as different (for example inside a HashSet).",
+      "fail_how_en": "Override equals and hashCode together with the same fields (currency and cents). Objects.equals and Objects.hash make it short. equals must accept null and other types without throwing."
+    },
+    {
+      "id": "add",
+      "category": "Problem solving",
+      "title": "add returns a new Money and rejects different currencies",
+      "points": 30,
+      "fail_why": "add modifica el objeto original, no suma bien o acepta monedas distintas.",
+      "fail_how": "Devuelve Money.of(currency, cents + other.cents) sin tocar los originales; si las monedas difieren, lanza IllegalArgumentException.",
+      "fail_why_en": "add changes the original object, does not add correctly or accepts different currencies.",
+      "fail_how_en": "Return Money.of(currency, cents + other.cents) without touching the originals; if the currencies differ, throw IllegalArgumentException."
+    },
+    {
+      "id": "format",
+      "category": "Problem solving",
+      "title": "toString prints the currency and the amount with two decimals",
+      "points": 25,
+      "fail_why": "toString no produce el formato pedido (por ejemplo 'USD 12.50' o 'USD -3.07').",
+      "fail_how": "Separa enteros y centavos: Math.abs(cents) / 100 y Math.abs(cents) % 100 con %02d, y pon el signo '-' delante si es negativo.",
+      "fail_why_en": "toString does not produce the requested format (for example 'USD 12.50' or 'USD -3.07').",
+      "fail_how_en": "Split whole units and cents: Math.abs(cents) / 100 and Math.abs(cents) % 100 with %02d, and put the '-' sign in front if negative."
+    },
+    {
+      "id": "validation",
+      "category": "Reliability",
+      "title": "Invalid currency codes are rejected",
+      "points": 25,
+      "fail_why": "Se aceptan monedas nulas, vacías o con un formato que no son tres letras mayúsculas.",
+      "fail_how": "En of(...) valida con currency != null && currency.matches(\"[A-Z]{3}\") y lanza IllegalArgumentException si no cumple.",
+      "fail_why_en": "Null, empty or badly formatted currencies (not three upper-case letters) are accepted.",
+      "fail_how_en": "In of(...) validate with currency != null && currency.matches(\"[A-Z]{3}\") and throw IllegalArgumentException if it fails."
+    },
+    {
+      "id": "compare",
+      "category": "Problem solving",
+      "title": "Money can be sorted and only compares amounts of the same currency",
+      "points": 25,
+      "fail_why": "compareTo no ordena por monto, o permite comparar monedas distintas.",
+      "fail_how": "implements Comparable<Money>: compara los centavos con Long.compare y lanza IllegalArgumentException si las monedas son distintas.",
+      "fail_why_en": "compareTo does not sort by amount, or allows comparing different currencies.",
+      "fail_how_en": "implements Comparable<Money>: compare the cents with Long.compare and throw IllegalArgumentException if the currencies differ."
+    },
+    {
+      "id": "immutable",
+      "category": "Language knowledge",
+      "title": "The class is immutable: final class and private final fields",
+      "points": 40,
+      "fail_why": "La clase no es inmutable: no es final o tiene campos que no son private final.",
+      "fail_how": "Un objeto de valor no debe cambiar: class final, campos private final y sin setters; las operaciones devuelven objetos nuevos.",
+      "fail_why_en": "The class is not immutable: it is not final or it has fields that are not private final.",
+      "fail_how_en": "A value object must not change: final class, private final fields and no setters; operations return new objects."
+    }
+  ],
+  "static_checks": {},
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original"
+}

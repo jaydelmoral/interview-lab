@@ -1,0 +1,77 @@
+{
+  "id": "021-repeated-invoices",
+  "title": "Repeated Invoice Numbers",
+  "class": "Solution",
+  "signature": "static List<String> repeatedInvoices(List<String> invoiceIds)",
+  "time_limit_min": 20,
+  "module": "coding",
+  "level": "mid",
+  "language": "java",
+  "min_java": 8,
+  "domain": "accounting",
+  "tags": [
+    "hashset",
+    "big-o",
+    "lists",
+    "accounting"
+  ],
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "id": "small",
+      "category": "Problem solving",
+      "title": "The solution finds the repeated invoice numbers",
+      "points": 40,
+      "fail_why": "El resultado del ejemplo no coincide.",
+      "fail_how": "Recorre la lista una vez con un HashSet de vistos: si add devuelve false, ya se había visto.",
+      "fail_why_en": "The example's result does not match.",
+      "fail_how_en": "Walk the list once with a HashSet of seen values: if add returns false it was already seen."
+    },
+    {
+      "id": "order",
+      "category": "Problem solving",
+      "title": "Each repeated number is listed once, in the order its repetition is detected",
+      "points": 35,
+      "fail_why": "El orden o los duplicados de la respuesta no son los pedidos.",
+      "fail_how": "Usa dos conjuntos: 'vistos' y 'ya reportados'. Reporta un número solo la primera vez que aparece repetido, es decir, en su segunda aparición.",
+      "fail_why_en": "The order or the duplicates in the answer are not the requested ones.",
+      "fail_how_en": "Use two sets: 'seen' and 'already reported'. Report a number only the first time it shows up repeated, that is, at its second occurrence."
+    },
+    {
+      "id": "contract",
+      "category": "Reliability",
+      "title": "Case matters, the input is not modified and no repetitions give an empty list",
+      "points": 30,
+      "fail_why": "Normalizas mayúsculas, modificas la entrada o devuelves null.",
+      "fail_how": "Los números son texto exacto: 'f-1' y 'F-1' son distintos. Devuelve siempre una lista nueva.",
+      "fail_why_en": "You normalize case, modify the input or return null.",
+      "fail_how_en": "Numbers are exact text: 'f-1' and 'F-1' are different. Always return a new list."
+    },
+    {
+      "id": "large",
+      "category": "Problem solving",
+      "title": "The solution stays fast with 300,000 invoices",
+      "points": 40,
+      "fail_why": "Tu solución es cuadrática (por ejemplo list.contains dentro de un ciclo) y se pasa del tiempo.",
+      "fail_how": "contains sobre una lista es O(n): dentro de un ciclo da O(n²). Un HashSet hace add/contains en O(1) promedio y deja todo en O(n).",
+      "fail_why_en": "Your solution is quadratic (for example list.contains inside a loop) and exceeds the time limit.",
+      "fail_how_en": "contains on a list is O(n): inside a loop it gives O(n²). A HashSet does add/contains in O(1) on average and keeps everything O(n)."
+    },
+    {
+      "id": "set",
+      "category": "Language knowledge",
+      "title": "The solution uses a Set",
+      "points": 25,
+      "fail_why": "La prueba espera que uses un Set para recordar lo visto.",
+      "fail_how": "HashSet<String> seen = new HashSet<>(); if (!seen.add(id)) ...  es el idioma estándar para detectar repetidos.",
+      "fail_why_en": "The test expects a Set to remember what was seen.",
+      "fail_how_en": "HashSet<String> seen = new HashSet<>(); if (!seen.add(id)) ...  is the standard idiom to detect repeats."
+    }
+  ],
+  "static_checks": {
+    "set": "Set<|HashSet|LinkedHashSet|TreeSet"
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original"
+}

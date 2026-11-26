@@ -1,0 +1,77 @@
+{
+  "id": "015-leading-digit-filter",
+  "title": "Tracking Codes Starting With 1",
+  "class": "Solution",
+  "signature": "static List<Integer> startingWithOne(List<Integer> numbers)",
+  "time_limit_min": 15,
+  "module": "coding",
+  "level": "jr",
+  "language": "java",
+  "min_java": 8,
+  "domain": "logistics",
+  "tags": [
+    "streams",
+    "filter",
+    "lambda",
+    "logistics"
+  ],
+  "timeout_ms": 2000,
+  "tests": [
+    {
+      "id": "small",
+      "category": "Problem solving",
+      "title": "The solution returns the codes whose first digit is 1",
+      "points": 40,
+      "fail_why": "Ni el ejemplo del enunciado da el resultado esperado.",
+      "fail_how": "Traza a mano [120, 35, 1, -17, 902, 1999, 21, -250]: deben quedar 120, 1, -17 y 1999, en ese orden.",
+      "fail_why_en": "Not even the statement's example gives the expected result.",
+      "fail_how_en": "Trace [120, 35, 1, -17, 902, 1999, 21, -250] by hand: 120, 1, -17 and 1999 must remain, in that order."
+    },
+    {
+      "id": "edges",
+      "category": "Reliability",
+      "title": "The solution handles negatives, zero and the extremes of int",
+      "points": 30,
+      "fail_why": "El signo menos cuenta como si fuera un dígito, o 0, 10 o los límites de int se tratan mal.",
+      "fail_how": "Trabaja con el valor absoluto de los dígitos: Integer.toString(n) y quita el '-', o divide entre 10 sobre Math.abs. Cuidado con Integer.MIN_VALUE: su valor absoluto no cabe en int.",
+      "fail_why_en": "The minus sign is counted as a digit, or 0, 10 or the int limits are mishandled.",
+      "fail_how_en": "Work with the digits of the absolute value: Integer.toString(n) minus the '-', or divide by 10 on Math.abs. Beware of Integer.MIN_VALUE: its absolute value does not fit in an int."
+    },
+    {
+      "id": "contract",
+      "category": "Reliability",
+      "title": "The solution returns a new list, never null, and leaves the input untouched",
+      "points": 25,
+      "fail_why": "Modificas la lista de entrada (falla con una lista inmutable) o devuelves null con una lista vacía.",
+      "fail_how": "Con Streams es natural: filtra y recolecta con Collectors.toList() sobre una lista nueva; nunca llames a remove sobre la entrada.",
+      "fail_why_en": "You modify the input list (it fails with an immutable list) or return null for an empty list.",
+      "fail_how_en": "Streams make this natural: filter and collect into a new list with Collectors.toList(); never call remove on the input."
+    },
+    {
+      "id": "large",
+      "category": "Problem solving",
+      "title": "The solution stays fast with one million codes",
+      "points": 35,
+      "fail_why": "Tu solución es más lenta que O(n): se pasa del tiempo con un millón de códigos.",
+      "fail_how": "Una sola pasada es suficiente: filter + collect. Evita ordenar o buscar dentro de la lista en cada elemento.",
+      "fail_why_en": "Your solution is slower than O(n): it exceeds the time limit with one million codes.",
+      "fail_how_en": "One pass is enough: filter + collect. Avoid sorting or searching inside the list for each element."
+    },
+    {
+      "id": "streams",
+      "category": "Language knowledge",
+      "title": "The solution uses the Stream API",
+      "points": 40,
+      "fail_why": "La prueba espera que uses Streams (stream(), filter, collect) en lugar de un for con if.",
+      "fail_how": "Escribe: numbers.stream().filter(n -> ...).collect(Collectors.toList()); en una entrevista di en voz alta por qué prefieres el estilo declarativo.",
+      "fail_why_en": "The test expects the Stream API (stream(), filter, collect) instead of a for loop with an if.",
+      "fail_how_en": "Write: numbers.stream().filter(n -> ...).collect(Collectors.toList()); in an interview say out loud why you prefer the declarative style."
+    }
+  ],
+  "static_checks": {
+    "streams": "\\.stream\\(\\)|Stream\\.|IntStream"
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original"
+}

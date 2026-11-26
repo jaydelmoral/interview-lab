@@ -33,6 +33,9 @@ GRACE_SECONDS = 15.0       # network/auto-submit slack after a section's deadlin
 MAX_SECTIONS = 30
 
 
+RECENT_EXAMS = 10                                           # how many past simulations count as "recently seen"
+
+
 def _clean_config(cfg: dict) -> dict:
     """Untrusted exam preferences -> the types the domain rules expect. Wrong types fall back to defaults, never to a 500."""
     text = lambda v, default="": v if isinstance(v, str) else default    # noqa: E731
@@ -42,7 +45,7 @@ def _clean_config(cfg: dict) -> dict:
             "modules": [m for m in cfg["modules"] if isinstance(m, str)], "pace": text(cfg.get("pace"), "standard") or "standard",
             "banks": [b for b in (cfg.get("banks") if isinstance(cfg.get("banks"), list) else []) if isinstance(b, str)][:50],
             "counts": {k: min(v, 200) for k, v in counts.items() if isinstance(k, str) and isinstance(v, int) and not isinstance(v, bool)},
-            "title": text(cfg.get("title"))}
+            "title": text(cfg.get("title")), "avoid_recent": cfg.get("avoid_recent") is not False}
 
 
 def _clean_section(x: dict) -> dict:
@@ -108,7 +111,12 @@ class ExamService:
     def create(self, cfg: dict, lang: str) -> dict:
         if not isinstance(cfg.get("modules"), list) or not cfg["modules"]:
             raise InvalidRequest("choose at least one module")
-        exam = rules.build(_clean_config(cfg), self.catalog.candidates())
+        config = _clean_config(cfg)
+        recent = []
+        if config["avoid_recent"]:                           # what the last simulations already showed, newest first
+            for e in self.exams.list()[:RECENT_EXAMS]:
+                recent.append({rules.item_key(ref) for s in e.get("sections", []) for ref in s.get("items", []) if isinstance(ref, dict) and "t" in ref})
+        exam = rules.build(config, self.catalog.candidates(), seen=recent)
         if not exam["sections"]:
             raise Unprocessable("nothing to build with those filters",
                                 {"notes": [{"module": n["module"], "text": rules.pick(n, lang)} for n in exam["notes"]]})
