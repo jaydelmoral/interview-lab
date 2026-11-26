@@ -123,6 +123,17 @@ html[data-theme="light"] .logo-l{display:block}
 .mod.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .mod.off{opacity:.5;cursor:not-allowed}
 .mod input{margin-top:5px}
+.orderbox{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.orderbox h3{margin:0 0 4px;font-size:15px}
+.orderbox p{margin:0 0 10px}
+.orderbox ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.orderbox li{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:grab}
+.orderbox li.drag{opacity:.45}
+.orderbox li.over{border-color:var(--gold)}
+.orderbox .grip{color:var(--muted);letter-spacing:-2px}
+.orderbox .num{min-width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--gold) 20%,transparent);color:var(--gold-ink)}
+.orderbox .mv{margin-left:auto;display:flex;gap:6px}
+.orderbox .mv button{padding:2px 10px;min-width:34px}
 .mod b{display:block;font-weight:500;color:var(--fg-strong)}
 .note{border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);padding:10px 16px;background:var(--warnbg);border-radius:14px;font-size:14px;margin:12px 0}
 .err{color:var(--bad)} .ok{color:var(--ok)}
@@ -318,6 +329,31 @@ details.miss .why-txt{color:var(--muted);font-size:13.5px;margin:8px 0 2px}
 .codegrid textarea,main.practice textarea#code{min-height:360px;background:var(--code-bg);color:var(--code-fg);white-space:pre;tab-size:4;border-radius:16px}
 /* optional Monaco editor (see editor.js) */
 .monaco-host{height:360px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+/* ---- exam runner: sticky timer bar and IDE-like coding area ---- */
+body.coding .wrap{max-width:1760px}
+.runbar{position:sticky;top:var(--appbar-h,62px);z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;margin:0 0 14px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.runbar h3{margin:0;font-size:16px}
+.runbar .row{margin:0}
+.runbar .timer{font-size:19px;padding:2px 14px}
+.codeide{display:grid;grid-template-columns:minmax(260px,var(--stmt-w,38%)) 10px minmax(0,1fr);gap:0 8px;align-items:start}
+.codeide .statement{position:sticky;top:calc(var(--appbar-h,62px) + 72px);max-height:calc(100vh - 170px);overflow:auto}
+.codeide .splitter{align-self:stretch;justify-self:center;width:4px;min-height:120px;border-radius:6px;background:var(--line);cursor:col-resize;touch-action:none}
+.codeide .splitter:hover,.codeide .splitter:focus-visible{background:var(--gold);outline:none}
+.codeide .monaco-host{height:max(500px,calc(100vh - 440px))}
+.codeide textarea#code{min-height:max(500px,calc(100vh - 440px))}
+.codeide .toolbar{margin:0 0 8px;align-items:center}
+.codeide .toolbar .sp{flex:1}
+.codeide.xl{grid-template-columns:minmax(0,1fr)}
+.codeide.xl .statement,.codeide.xl .splitter{display:none}
+.codeide.xl .monaco-host,.codeide.xl textarea#code{height:calc(100vh - 270px);min-height:480px}
+@media (max-width:900px){
+  .codeide{grid-template-columns:minmax(0,1fr)}
+  .codeide .splitter{display:none}
+  .codeide .statement{position:static;max-height:none}
+  .codeide .monaco-host,.codeide textarea#code{height:70vh;min-height:70vh}
+  .runbar{flex-wrap:wrap}
+}
+
 textarea.qans{min-height:56px;height:56px;font-size:13.5px}
 .tests{list-style:none;padding:0;margin:0}
 .tests li{padding:11px 14px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;background:var(--surface)}

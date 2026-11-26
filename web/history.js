@@ -8,7 +8,8 @@ addStrings({
     avg: 'prom.', last: 'último', weak: 'Temas que más fallas', weakNone: 'Aún no hay preguntas falladas registradas.', times: n => (n === 1 ? '1 vez' : n + ' veces'),
     time: 'Tiempo usado vs. asignado, por módulo', code: 'Práctica de código y quiz', problem: 'Ejercicio', attempts: 'Intentos', best: 'Mejor', now: 'Último', improved: 'Cambio',
     recent: 'Simulacros recientes', date: 'Fecha', exam: 'Simulacro', result: 'Resultado', sections: 'Secciones', passed: 'aprobadas', detail: 'Detalle', hide: 'Ocultar',
-    missed: 'Preguntas falladas en este simulacro', noMissed: 'No hay preguntas falladas registradas.', expected: 'Respuesta correcta', loading: 'Cargando…'
+    missed: 'Preguntas falladas en este simulacro', noMissed: 'No hay preguntas falladas registradas.', expected: 'Respuesta correcta', loading: 'Cargando…',
+    onlyExam: 'Reporte de un solo simulacro: se muestran solo sus intentos.', allHistory: 'Ver todo el histórico', noRunsExam: 'Este simulacro aún no tiene intentos terminados.'
   },
   en: {
     eyebrow: 'History', title: 'Your progress over time', sub: 'Everything is stored on your machine (SQLite). Here you see trends, weak modules and every past simulation.',
@@ -19,11 +20,13 @@ addStrings({
     avg: 'avg', last: 'latest', weak: 'Topics you miss most', weakNone: 'No missed questions recorded yet.', times: n => (n === 1 ? '1 time' : n + ' times'),
     time: 'Time used vs. allotted, by module', code: 'Code and quiz practice', problem: 'Exercise', attempts: 'Attempts', best: 'Best', now: 'Latest', improved: 'Change',
     recent: 'Recent simulations', date: 'Date', exam: 'Simulation', result: 'Result', sections: 'Sections', passed: 'passed', detail: 'Details', hide: 'Hide',
-    missed: 'Questions missed in this simulation', noMissed: 'No missed questions recorded.', expected: 'Correct answer', loading: 'Loading…'
+    missed: 'Questions missed in this simulation', noMissed: 'No missed questions recorded.', expected: 'Correct answer', loading: 'Loading…',
+    onlyExam: 'Report of a single simulation: only its attempts are shown.', allHistory: 'See the whole history', noRunsExam: 'This simulation has no finished attempts yet.'
   }
 });
 
-let DATA = null;
+let DATA = null, opened = false;
+const EXAM = new URLSearchParams(location.search).get('exam');   // set when the page was opened from "My simulations": only that simulation's attempts
 const lv = p => (p >= 80 ? 'strong' : p >= 60 ? 'mid' : 'weak');
 const fmt = (x, d = 0) => (x == null ? '—' : Number(x).toFixed(d).replace(/\.0+$/, ''));
 const arrow = d => (d == null ? '<span class="flat">—</span>' : d > 0.5 ? `<span class="up">▲ ${fmt(d)}</span>` : d < -0.5 ? `<span class="down">▼ ${fmt(Math.abs(d))}</span>` : '<span class="flat">＝ 0</span>');
@@ -48,8 +51,9 @@ function trendChart(trend){
 
 function render(){
   const d = DATA, k = d.kpis, root = $('root');
+  const banner = EXAM ? `<div class="note" style="margin-bottom:16px">${esc(T('onlyExam'))} <a href="/history">${esc(T('allHistory'))}</a></div>` : '';
   if (!k.runs && !k.attempts) {
-    root.innerHTML = `<div class="card empty"><h3>${esc(T('emptyT'))}</h3><p class="muted">${esc(T('emptyP'))}</p><div class="row" style="justify-content:center"><a class="btn primary lg" href="/#crear">${esc(T('emptyCta'))}</a></div></div>`;
+    root.innerHTML = banner + `<div class="card empty"><h3>${esc(T('emptyT'))}</h3><p class="muted">${esc(EXAM ? T('noRunsExam') : T('emptyP'))}</p><div class="row" style="justify-content:center"><a class="btn primary lg" href="/#crear">${esc(T('emptyCta'))}</a></div></div>`;
     return;
   }
   const kpi = (v, l, sub, cls = 's4') => `<div class="panel kpi ${cls}"><div class="v">${v}</div><div class="l">${esc(l)}${sub ? ' · ' + sub : ''}</div></div>`;
@@ -65,7 +69,7 @@ function render(){
   const recent = d.recent.length ? `<table class="tbl"><thead><tr><th>${esc(T('date'))}</th><th>${esc(T('exam'))}</th><th>${esc(T('result'))}</th><th>${esc(T('sections'))}</th><th></th></tr></thead><tbody>${d.recent.map(r =>
       `<tr class="click" data-run="${r.id}"><td>${esc(r.finished_at.slice(0, 16))}</td><td>${esc(r.title)}<br><span class="muted">${esc((r.seniority || '').toUpperCase())} ${esc(r.language || '')}${r.version ? ' ' + r.version : ''}</span></td>
       <td class="t-${lv(r.overall)}">${fmt(r.overall)}%</td><td>${r.sections_passed}/${r.sections_total} ${esc(T('passed'))}</td><td class="muted">${esc(T('detail'))} ›</td></tr><tr class="det" data-for="${r.id}" style="display:none"><td colspan="5"></td></tr>`).join('')}</tbody></table>` : '';
-  root.innerHTML = `<div class="dash"><div class="dash-body">
+  root.innerHTML = banner + `<div class="dash"><div class="dash-body">
     ${kpi(k.runs, T('kRuns'), '')}${kpi(fmt(k.avg_overall) + '%', T('kAvg'), k.delta == null ? '' : arrow(k.delta) + ' <span class="muted">' + esc(T('vsPrev')) + '</span>')}
     ${kpi(fmt(k.best_overall) + '%', T('kBest'), '')}${kpi(fmt(k.last_overall) + '%', T('kLast'), '')}
     ${kpi(fmt(k.minutes_used) + '<small>' + esc(T('min')) + '</small>', T('kTime'), '')}${kpi(k.attempts, T('kAttempts'), '')}
@@ -77,6 +81,7 @@ function render(){
     ${recent ? `<div class="panel s12"><h4>${esc(T('recent'))}</h4>${recent}</div>` : ''}
   </div></div>`;
   root.querySelectorAll('tr.click').forEach(tr => tr.onclick = () => toggleRun(tr.dataset.run));
+  if (EXAM && !opened && d.recent.length) { opened = true; toggleRun(String(d.recent[0].id)); }   // the latest attempt opens on its own: what was missed
 }
 
 async function toggleRun(id){
@@ -97,6 +102,6 @@ function applyI18n(){
 }
 (async function init(){
   await renderChrome('history', applyI18n);
-  try { DATA = await api('/api/history'); } catch (e) { $('root').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+  try { DATA = await api('/api/history' + (EXAM ? '?exam=' + encodeURIComponent(EXAM) : '')); } catch (e) { $('root').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
   applyI18n();
 })();

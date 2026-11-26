@@ -468,8 +468,13 @@ class HistoryService:
     def __init__(self, history):
         self.history = history
 
-    def overview(self) -> dict:
-        return analytics.summarize(self.history.runs(PROFILE, with_details=True), self.history.attempts(PROFILE))
+    def overview(self, exam_id=None) -> dict:
+        """The whole dashboard, or, with `exam_id`, the same dashboard restricted to the finished runs of that one simulation
+        (code attempts are not tied to a simulation, so they are left out of that view)."""
+        runs, attempts = self.history.runs(PROFILE, with_details=True), self.history.attempts(PROFILE)
+        if exam_id:
+            runs, attempts = [r for r in runs if r["exam_id"] == exam_id], []
+        return analytics.summarize(runs, attempts)
 
     def run(self, run_id) -> dict:
         r = self.history.run(PROFILE, run_id) if isinstance(run_id, int) else None

@@ -1,6 +1,6 @@
 # Spec 0001: Usability batch
 
-- **Status:** Draft
+- **Status:** Done (2026-11-25)
 - **Date:** 2026-11-25
 - **Owner:** Javier Morales Barrera
 
@@ -43,6 +43,9 @@ The only new input is the `exam` query parameter (validated). No new execution.
 
 ## Open questions
 None blocking.
+
+## Result (2026-11-25)
+Built on branch `lote-1-usabilidad`; 153 tests pass (7 new in `tests/test_lote1.py`). Checked in the owner's real Chrome (via the local tunnel, 2560x1233, light theme, Spanish): criteria 1, 2, 3, 6, 7 and the IDE layout (splitter, font size, expand) pass, including dragging and the arrow buttons of the section order, the sticky bar at the top of a 3,600 px question section, the second Finish button, and criterion 7 (code submitted and the section finished at once keeps its 325/325 score). Not yet checked by a person on a phone (390 px) or in the dark theme: the rules exist (`@media (max-width:900px)`), but nobody has seen them. Editor height: 100vh minus 440 px (at least 500 px) so the Submit row stays reachable.
 
 ## Resumen (ES)
 Cinco mejoras de uso: botón "Ver reporte" en cada simulacro que ya hiciste (abre el histórico filtrado con lo que fallaste), elegir el orden de las secciones al crear el simulacro (arrastrar o con botones subir/bajar), una zona de código grande tipo IDE con panel de enunciado a un lado, temporizador y botón Terminar siempre visibles al hacer scroll, y un segundo botón Terminar al final de las preguntas. No cambia cómo se califica ni la base de datos.

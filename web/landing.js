@@ -38,7 +38,7 @@ addStrings({
     bankAdd: 'Agregar a mi banco', bankWorking: 'Leyendo y generando preguntas…', bankDone: (n, e) => `Banco creado con ${n} preguntas.${e ? ' Hubo errores en ' + e + ' enlace(s).' : ''}`,
     bankNote: 'Generación básica sin IA: llena huecos con términos técnicos y crea tarjetas de los títulos. Úsalo con material que puedas estudiar para ti; respeta los derechos de autor y las condiciones de cada sitio. Con un modelo de IA las preguntas serán mejores (está en el plan).',
     bankItems: n => `${n} preguntas`, bankDel: 'Borrar', bankDelConfirm: '¿Borrar este banco?', bankUse: 'incluir', noBanks: 'Aún no tienes bancos.', fetchOff: 'La lectura de enlaces está desactivada en este equipo; pega tus apuntes.',
-    create: 'Crear simulacro', creating: 'Armando tu simulacro…', pickModule: 'Elige al menos un módulo.', h4: 'Mis simulacros', open: 'Abrir', retry: 'Repetir', last: 'Último', never: 'sin intentos',
+    create: 'Crear simulacro', creating: 'Armando tu simulacro…', pickModule: 'Elige al menos un módulo.', h4: 'Mis simulacros', open: 'Abrir', retry: 'Repetir', report: 'Ver reporte', orderTitle: 'Orden de las secciones', orderHint: 'El simulacro empieza por la primera. Arrastra para cambiar el orden o usa las flechas.', moveUp: 'Subir', moveDown: 'Bajar', last: 'Último', never: 'sin intentos',
     min: 'min', secs: 'secciones',
     rtTitle: 'Instalado en este equipo', rtMissing: 'sin instalar', rtHow: 'Para instalar otro lenguaje, usa en una terminal:', rtGrader: 'con calificador', rtNoGrader: 'sin calificador aún',
     genLocalAi: 'Generador activo: IA local (Ollama). Tu texto no sale de tu equipo; la calidad depende del modelo que tengas instalado y las preguntas salen como borrador.', genOffline: 'Generador activo: local (sin IA). Tu texto no sale de tu equipo.', genAi: 'Generador activo: IA (proveedor externo con tu propia llave). El texto que agregues se envía al proveedor y el costo es de tu cuenta.'
@@ -82,7 +82,7 @@ addStrings({
     bankAdd: 'Add to my bank', bankWorking: 'Reading and generating questions…', bankDone: (n, e) => `Bank created with ${n} questions.${e ? ' Errors in ' + e + ' link(s).' : ''}`,
     bankNote: 'Basic generation without AI: it blanks out technical terms and makes flashcards from headings. Use it with material you may study for yourself; respect copyright and each site\'s terms. With an AI model the questions will be better (it is on the plan).',
     bankItems: n => `${n} questions`, bankDel: 'Delete', bankDelConfirm: 'Delete this bank?', bankUse: 'include', noBanks: 'You have no banks yet.', fetchOff: 'Fetching links is disabled on this machine; paste your notes.',
-    create: 'Create simulation', creating: 'Building your simulation…', pickModule: 'Pick at least one module.', h4: 'My simulations', open: 'Open', retry: 'Retake', last: 'Last', never: 'no attempts',
+    create: 'Create simulation', creating: 'Building your simulation…', pickModule: 'Pick at least one module.', h4: 'My simulations', open: 'Open', retry: 'Retake', report: 'View report', orderTitle: 'Section order', orderHint: 'The simulation starts with the first one. Drag to reorder or use the arrows.', moveUp: 'Move up', moveDown: 'Move down', last: 'Last', never: 'no attempts',
     min: 'min', secs: 'sections',
     rtTitle: 'Installed on this machine', rtMissing: 'not installed', rtHow: 'To install another language, run in a terminal:', rtGrader: 'with grader', rtNoGrader: 'no grader yet',
     genLocalAi: 'Active generator: local AI (Ollama). Your text stays on your machine; quality depends on the model you installed and questions are drafts.', genOffline: 'Active generator: local (no AI). Your text never leaves your machine.', genAi: 'Active generator: AI (external provider with your own key). The text you add is sent to the provider and billed to your account.'
@@ -173,6 +173,37 @@ function langNote(){
   n.style.display = msg ? '' : 'none'; n.textContent = msg;
 }
 
+/* The order of the sections is the user's: ORDER lists the checked modules in the order they will run. Newly checked modules join at
+   the end, unchecked ones leave; the list can be reordered by dragging or with the arrows (keyboard and touch friendly). */
+let ORDER = [], dragFrom = -1;
+const checkedIds = () => [...document.querySelectorAll('#modules input:checked')].map(i => i.value);
+function syncOrder(){
+  const on = new Set(checkedIds());
+  ORDER = ORDER.filter(id => on.has(id)).concat(checkedIds().filter(id => !ORDER.includes(id)));
+  drawOrder();
+}
+function moveOrder(from, to){
+  if (from === to || from < 0 || to < 0 || from >= ORDER.length || to >= ORDER.length) return;
+  const [m] = ORDER.splice(from, 1); ORDER.splice(to, 0, m); drawOrder();
+}
+function drawOrder(){
+  $('orderBox').style.display = ORDER.length > 1 ? '' : 'none';
+  $('order').innerHTML = ORDER.map((id, i) => {
+    const m = MODS.find(x => x.id === id) || {title: id};
+    return `<li draggable="true" data-i="${i}"><span class="grip" aria-hidden="true">⋮⋮</span><span class="num">${i + 1}</span><b>${esc(m.title)}</b>
+      <span class="mv"><button type="button" data-up="${i}" aria-label="${esc(T('moveUp'))}" ${i === 0 ? 'disabled' : ''}>↑</button><button type="button" data-down="${i}" aria-label="${esc(T('moveDown'))}" ${i === ORDER.length - 1 ? 'disabled' : ''}>↓</button></span></li>`;
+  }).join('');
+}
+$('order').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.up !== undefined) moveOrder(Number(b.dataset.up), Number(b.dataset.up) - 1);
+  else if (b.dataset.down !== undefined) moveOrder(Number(b.dataset.down), Number(b.dataset.down) + 1);
+});
+$('order').addEventListener('dragstart', e => { const li = e.target.closest('li'); if (!li) return; dragFrom = Number(li.dataset.i); li.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragFrom)); });
+$('order').addEventListener('dragover', e => { if (dragFrom >= 0) { e.preventDefault(); const li = e.target.closest('li'); document.querySelectorAll('#order li.over').forEach(x => x.classList.remove('over')); if (li) li.classList.add('over'); } });
+$('order').addEventListener('drop', e => { e.preventDefault(); const li = e.target.closest('li'); if (li && dragFrom >= 0) moveOrder(dragFrom, Number(li.dataset.i)); dragFrom = -1; });
+$('order').addEventListener('dragend', () => { dragFrom = -1; document.querySelectorAll('#order li').forEach(x => x.classList.remove('drag', 'over')); });
+
 function renderModules(){
   const checked = new Set([...document.querySelectorAll('#modules input:checked')].map(i => i.value));
   const first = !document.querySelector('#modules input');
@@ -186,7 +217,8 @@ function renderModules(){
       <span><b>${esc(m.title)}</b><span class="muted">${disabled ? esc(T('mNone')) : esc(T('mCount')(count))}</span>
       ${det ? `<br><span class="chip hit">${esc(T('mDetected'))}: ${esc(det.join(', '))}</span>` : ''}</span></label>`;
   }).join('') + `<label class="mod off"><input type="checkbox" disabled><span><b>${esc(T('soon'))}</b></span></label>`;
-  document.querySelectorAll('#modules input').forEach(i => i.onchange = () => i.closest('.mod').classList.toggle('on', i.checked));
+  document.querySelectorAll('#modules input').forEach(i => i.onchange = () => { i.closest('.mod').classList.toggle('on', i.checked); syncOrder(); });
+  syncOrder();
 }
 
 function renderFound(){
@@ -261,7 +293,7 @@ $('bankBtn').onclick = async () => {
     if ((r.errors || []).length) $('bankMsg').title = r.errors.map(e => e.url + ': ' + e.error).join('\n');
     $('links').value = ''; $('notes').value = ''; $('bankTitle').value = '';
     await loadBanks();
-    const my = document.querySelector('#modules input[value="mybank"]'); if (my) { my.checked = true; my.closest('.mod').classList.add('on'); }
+    const my = document.querySelector('#modules input[value="mybank"]'); if (my) { my.checked = true; my.closest('.mod').classList.add('on'); syncOrder(); }
   } catch (e) {
     $('bankMsg').textContent = T('err') + ': ' + e.message + (e.data && e.data.errors ? ' — ' + e.data.errors.map(x => x.error).join('; ') : '');
   }
@@ -270,7 +302,7 @@ $('bankBtn').onclick = async () => {
 
 /* ---- create and list simulations ---- */
 $('createBtn').onclick = async () => {
-  const modules = [...document.querySelectorAll('#modules input:checked')].map(i => i.value);
+  syncOrder(); const modules = ORDER.slice();             // the order the user arranged
   if (!modules.length) { $('createMsg').textContent = T('pickModule'); return; }
   const banks = [...document.querySelectorAll('.bankUse:checked')].map(i => i.value);
   $('createBtn').disabled = true; $('createMsg').textContent = T('creating');
@@ -289,7 +321,7 @@ async function loadExams(){
   $('exams').innerHTML = list.map(e => `<div class="item"><div><b>${esc(e.title || e.config.modules.join(' · '))}</b>
     <span class="muted">· ${esc(e.created)} · ${esc(e.config.seniority.toUpperCase())} ${esc(e.config.language)}${e.config.version ? ' ' + e.config.version : ''} · ${e.total_minutes} ${esc(T('min'))}</span><br>
     <span class="muted">${esc(T('last'))}: ${e.last ? Math.round(100 * e.last.score / Math.max(1, e.last.max)) + '% (' + esc(e.last.when) + ')' : esc(T('never'))}</span></div>
-    <a href="/exam?id=${encodeURIComponent(e.id)}"><button>${esc(e.last ? T('retry') : T('open'))}</button></a></div>`).join('');
+    <div class="row" style="margin:0">${e.last ? `<a href="/history?exam=${encodeURIComponent(e.id)}"><button>${esc(T('report'))}</button></a>` : ''}<a href="/exam?id=${encodeURIComponent(e.id)}"><button>${esc(e.last ? T('retry') : T('open'))}</button></a></div></div>`).join('');
 }
 
 /* ---- the animated O (ADR-0022). Only runs for brands with an isotype and when motion is allowed.

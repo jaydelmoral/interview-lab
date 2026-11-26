@@ -7,11 +7,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
 
-from ..application.errors import NotFound
+from ..application.errors import InvalidRequest, NotFound
 
 STATIC_TYPES = {".png": "image/png", ".json": "application/json; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".ttf": "font/ttf", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".map": "application/json"}
 PAGES = {"/": "landing.html", "/index.html": "landing.html", "/practice": "index.html", "/exam": "exam.html", "/history": "history.html"}
 ASSETS = {"/common.js", "/common.css", "/theme.js", "/editor.js", "/exam.js", "/history.js", "/index.js", "/landing.js", "/fonts/Outfit-latin-400-600.woff2"}
+EXAM_ID = re.compile(r"^\d{8}-\d{6}-[0-9a-f]{4}$")        # same shape as the ids the exam repository hands out
 BRAND_FILE = re.compile(r"^/brand/([a-z0-9._-]+\.(?:png|json))$")
 
 
@@ -128,7 +129,10 @@ class Handlers:
 
     # ---- history and analytics
     def history_overview(self, req: Request):
-        return self.history.overview()
+        exam = req.query.get("exam")
+        if exam is not None and not EXAM_ID.match(exam):
+            raise InvalidRequest("invalid exam id")
+        return self.history.overview(exam)
 
     def history_run(self, req: Request):
         return self.history.run(int(req.params["id"]))

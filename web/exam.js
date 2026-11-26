@@ -7,7 +7,7 @@ addStrings({
     noCompile: 'No compiló.', why: 'Por qué falló', how: 'Cómo mejorar', best: 'Mejor puntaje', problem: 'Ejercicio', loading: 'Cargando…',
     reportTitle: 'Reporte final', overall: 'Resultado global', perSection: 'Por sección', weak: 'Temas a reforzar', none: 'Sin temas débiles detectados.', review: 'Repasa', good: 'Bien',
     retake: 'Repetir este simulacro', another: 'Crear otro simulacro', notes: 'Avisos', notFound: 'No se encontró ese simulacro.', quizHint: 'Escribe exactamente lo que imprimirá el fragmento, o el nombre de la excepción.',
-    multiHint: 'Elige todas las correctas', singleHint: 'Elige una', score: 'Puntaje',
+    multiHint: 'Elige todas las correctas', singleHint: 'Elige una', score: 'Puntaje', expand: 'Ampliar editor', collapse: 'Mostrar enunciado', fontSmaller: 'Letra más pequeña', fontLarger: 'Letra más grande', split: 'Cambiar el ancho del enunciado',
     draft: 'Borrador', draftHint: 'Pregunta escrita con IA, aún sin revisión humana: contrástala con las fuentes antes de fiarte.', sourcesLbl: 'Fuentes',
     saveFail: 'No se pudo guardar este simulacro en el historial. El reporte de abajo está completo; puedes reintentar el guardado.', saveRetry: 'Reintentar guardado', saveBusy: 'Guardando…', saveOk: 'Guardado en el historial.'
   },
@@ -19,7 +19,7 @@ addStrings({
     noCompile: 'It did not compile.', why: 'Why it failed', how: 'How to improve', best: 'Best score', problem: 'Exercise', loading: 'Loading…',
     reportTitle: 'Final report', overall: 'Overall result', perSection: 'By section', weak: 'Topics to reinforce', none: 'No weak topics detected.', review: 'Review', good: 'Good',
     retake: 'Retake this simulation', another: 'Create another simulation', notes: 'Notes', notFound: 'That simulation was not found.', quizHint: 'Write exactly what the snippet prints, or the exception name.',
-    multiHint: 'Pick all correct answers', singleHint: 'Pick one', score: 'Score',
+    multiHint: 'Pick all correct answers', singleHint: 'Pick one', score: 'Score', expand: 'Expand editor', collapse: 'Show statement', fontSmaller: 'Smaller font', fontLarger: 'Larger font', split: 'Resize the statement',
     draft: 'Draft', draftHint: 'AI-written question not yet reviewed by a human: check it against the sources before relying on it.', sourcesLbl: 'Sources',
     saveFail: 'This simulation could not be saved to the history. The report below is complete; you can retry saving.', saveRetry: 'Retry saving', saveBusy: 'Saving…', saveOk: 'Saved to the history.'
   }
@@ -42,6 +42,9 @@ function saveProg(){
     ? {idx, RESULTS, WEAK, endAt, answers, codeBest, sent: runSaved, attempt: attemptId}
     : {idx: idx + 1, RESULTS, WEAK, endAt: 0, answers: {}, codeBest: {}, sent: runSaved, attempt: attemptId});
 }
+
+/* Both Finish buttons (the one in the sticky bar and the one after the last question) share one state. */
+function setFinishDisabled(v){ document.querySelectorAll('#finishBtn, .finishBtn2').forEach(b => { b.disabled = v; }); }
 
 function fatal(msg){ $('fatal').style.display = ''; $('fatal').textContent = msg; }
 
@@ -88,7 +91,8 @@ async function startSection(i, saved){
   hideTip();
   const sec = EXAM.sections[idx], isCode = sec.items.length && sec.items[0].type === 'code';
   $('start').style.display = 'none'; $('report').style.display = 'none'; $('runner').style.display = '';
-  $('finishBtn').textContent = T('finishSec'); $('finishBtn').disabled = false;
+  document.body.classList.toggle('coding', !!isCode);
+  $('finishBtn').textContent = T('finishSec'); setFinishDisabled(false);
   $('secTitle').textContent = sec.title;
   drawSteps();
   endAt = Date.now() + left;
@@ -130,8 +134,9 @@ function renderQuestions(results){
     }
     if (r) h += `<div class="qres ${r.correct ? 'ok' : 'err'}">${r.correct ? '✅ ' + esc(T('right')) : '❌ ' + esc(T('wrong'))}${r.correct ? '' : ' — ' + esc(T('expected')) + ': <code>' + esc(r.expected).replace(/\n/g, ' ⏎ ') + '</code>'}${r.explanation ? '<br>' + esc(r.explanation) : ''}${(r.sources || []).length ? '<br><span class="muted">' + esc(T('sourcesLbl')) + ': ' + r.sources.map(s => `<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>`).join(' · ') + '</span>' : ''}</div>`;
     return h + '</div>';
-  }).join('') + (results ? `<div class="row"><b>${esc(T('score'))}: ${results.score}/${results.max}</b></div>` : '') + '</div>';
+  }).join('') + (results ? `<div class="row"><b>${esc(T('score'))}: ${results.score}/${results.max}</b></div>` : `<div class="row" style="justify-content:flex-end"><button class="finishBtn2">${esc(T('finishSec'))}</button></div>`) + '</div>';
   if (!results) {
+    const f2 = $('body').querySelector('.finishBtn2'); if (f2) f2.onclick = () => finishSection(false);
     const reveal = btn => { const q = btn.closest('.q'); q.querySelector('.faceA').style.display = 'block'; q.querySelector('.selfr').style.display = 'flex'; btn.disabled = true; };
     $('body').querySelectorAll('.showA').forEach(btn => {
       btn.onclick = () => reveal(btn);
@@ -165,10 +170,13 @@ async function renderCode(){
   let p; try { p = await problemFor(it.id); } catch (e) { return fatal(e.message); }
   const tabs = sec.items.map((x, i) => `<button data-i="${i}" class="${i === codeIdx ? 'primary' : ''}">${esc(T('problem'))} ${i + 1}${codeBest[x.key] ? ' · ' + Math.round(100 * codeBest[x.key].score / codeBest[x.key].max) + '%' : ''}</button>`).join(' ');
   $('body').innerHTML = `<div class="card"><div class="row" style="margin-top:0">${tabs}</div></div>
-    <div class="codegrid"><div class="card statement">
+    <div class="codeide" id="ide"><div class="card statement">
       <div class="row" style="margin:0 0 10px"><button id="trBtn"></button><label id="hoverLbl" class="muted"><input type="checkbox" id="hoverChk" style="width:auto"> <span id="hoverTxt"></span></label></div>
       <div id="stmt"></div></div>
-    <div><div class="card"><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="code"></textarea>
+    <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" tabindex="0" aria-label="${esc(T('split'))}"></div>
+    <div class="editorcol"><div class="card"><div class="row toolbar"><span class="muted">Java</span><span class="sp"></span>
+      <button id="fontDn" aria-label="${esc(T('fontSmaller'))}">A−</button><button id="fontUp" aria-label="${esc(T('fontLarger'))}">A+</button><button id="expandBtn"></button></div>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="code"></textarea>
       <div class="row"><button class="primary" id="submitBtn">${esc(T('submit'))}</button><button id="resetBtn">${esc(T('reset'))}</button><span class="muted" id="status"></span></div></div>
       <div id="result"></div></div></div>`;
   $('body').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { saveDraft(); codeIdx = Number(b.dataset.i); renderCode(); });
@@ -183,7 +191,28 @@ async function renderCode(){
   $('code').value = store('draft:' + p.id) || p.starter;
   $('code').addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); const t = e.target, s = t.selectionStart; t.value = t.value.slice(0, s) + '    ' + t.value.slice(t.selectionEnd); t.selectionStart = t.selectionEnd = s + 4; } });
   $('code').addEventListener('input', saveDraft);
-  EditorKit.attach($('code'), 'java');          // optional Monaco; silently stays a textarea if not installed
+  /* IDE layout: draggable splitter, expandable editor, font size. All preferences are per browser (localStorage). */
+  const ide = $('ide');
+  let fs = Math.min(24, Math.max(11, Number(store('editorFont')) || 14)), monacoEditor = null;
+  const applyFont = () => { if (monacoEditor) monacoEditor.updateOptions({fontSize: fs}); $('code').style.fontSize = fs + 'px'; store('editorFont', fs); };
+  $('fontUp').onclick = () => { fs = Math.min(24, fs + 1); applyFont(); };
+  $('fontDn').onclick = () => { fs = Math.max(11, fs - 1); applyFont(); };
+  const drawExpand = () => { $('expandBtn').textContent = ide.classList.contains('xl') ? T('collapse') : T('expand'); };
+  if (store('ideXl')) ide.classList.add('xl');
+  drawExpand();
+  $('expandBtn').onclick = () => { ide.classList.toggle('xl'); store('ideXl', ide.classList.contains('xl')); drawExpand(); };
+  const setW = w => { const max = ide.clientWidth - 360; ide.style.setProperty('--stmt-w', Math.max(240, Math.min(max, w)) + 'px'); };
+  const savedW = Number(store('ideStmtW')); if (savedW) setW(savedW);
+  $('splitter').onpointerdown = e => {
+    e.preventDefault(); $('splitter').setPointerCapture(e.pointerId);
+    const move = ev => setW(ev.clientX - ide.getBoundingClientRect().left);
+    const up = () => { $('splitter').removeEventListener('pointermove', move); $('splitter').removeEventListener('pointerup', up); store('ideStmtW', parseInt(getComputedStyle(ide).getPropertyValue('--stmt-w')) || 0); };
+    $('splitter').addEventListener('pointermove', move); $('splitter').addEventListener('pointerup', up);
+  };
+  $('splitter').onkeydown = e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault();
+    const cur = $('ide').firstElementChild.getBoundingClientRect().width; setW(cur + (e.key === 'ArrowRight' ? 24 : -24)); store('ideStmtW', Math.round($('ide').firstElementChild.getBoundingClientRect().width)); };
+  EditorKit.attach($('code'), 'java').then(ed => { monacoEditor = ed; applyFont(); });   // optional Monaco; silently stays a textarea if not installed
+  applyFont();
   $('resetBtn').onclick = () => { if (confirm(T('resetConfirm'))) $('code').value = p.starter; };
   $('submitBtn').onclick = async () => {
     saveDraft(); $('submitBtn').disabled = true; $('status').textContent = T('running');
@@ -228,7 +257,7 @@ function timeUsed(sec, auto){
 }
 async function finishSection(auto){
   if (!auto && !confirm(T('finishConfirm'))) return;
-  clearInterval(tick); $('finishBtn').disabled = true; $('fatal').style.display = 'none';
+  clearInterval(tick); setFinishDisabled(true); $('fatal').style.display = 'none';
   open = false;
   const sec = EXAM.sections[idx];
   let rec;
@@ -253,7 +282,7 @@ async function finishSection(auto){
         return {section: sec.title, q: it.q || ((it.topic ? it.topic + ': ' : '') + String(it.code || '').split('\n')[0]), expected: r.expected, explanation: r.explanation, tags: r.tags || [], sources: r.sources || []}; });
       rec = {module: sec.module, title: sec.title, score: rep.score, max: Math.max(rep.max, 1), pct: rep.max ? rep.score / rep.max : 0, weak: rep.weak || [], done: rep.score, total: rep.max, cats: {}, missed, ...timeUsed(sec, auto)};
       RESULTS[idx] = rec; (rep.weak || []).forEach(w => { WEAK[w] = (WEAK[w] || 0) + 1; });
-    } catch (e) { open = true; $('finishBtn').disabled = false; return fatal(e.message); }   // the answers are still on screen: let the user retry
+    } catch (e) { open = true; setFinishDisabled(false); return fatal(e.message); }   // the answers are still on screen: let the user retry
   }
   if (auto) $('secTitle').textContent = sec.title + ' — ' + T('timeUp');
   drawSteps(); saveProg();           // open is false: this stores "continue with the next section"
@@ -310,7 +339,7 @@ async function showReport(){
   if (reportShown) return;           // a double click must not paint the report twice
   reportShown = true;
   hideTip(); window.scrollTo(0, 0);
-  clearInterval(tick); $('runner').style.display = 'none'; $('start').style.display = 'none'; $('report').style.display = '';
+  clearInterval(tick); document.body.classList.remove('coding'); $('runner').style.display = 'none'; $('start').style.display = 'none'; $('report').style.display = '';
   $('report').innerHTML = `<div id="saveNote" class="noprint"></div><div class="section-head" style="margin:8px auto 26px"><span class="eyebrow">${esc(T('reportTitle'))}</span></div>` + renderDashboard(dashFromResults()) +
     `<div class="row noprint" style="justify-content:center;margin-top:24px"><button class="primary lg" id="retakeBtn">${esc(T('retake'))}</button><a class="btn lg" href="/">${esc(T('another'))}</a><button class="lg" id="printBtn">${esc(T('dPrint'))}</button></div>`;
   // retaking discards the saved progress, so it waits until the run is safely in the history
