@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
@@ -16,6 +17,8 @@ from ..adapters.offline_generator import OfflineQuestionGenerator
 from ..adapters.ollama_generator import OllamaQuestionGenerator
 from ..adapters.pdf_text import PdftotextExtractor
 from ..adapters.runtimes import RuntimeCatalog
+from ..adapters.sql_engines import MariaDbEngine, SqliteEngine
+from ..adapters.sql_grader import GraderRouter, SqlGrader, SqlSets
 from ..adapters.sqlite_history import SqliteHistory
 from ..adapters.web_fetcher import SafeUrlFetcher
 from ..application.errors import AppError, Forbidden, InvalidRequest, NotFound, Unprocessable
@@ -32,7 +35,15 @@ STATUS = {NotFound: 404, InvalidRequest: 400, Forbidden: 403, Unprocessable: 422
 def compose(settings: Settings, grader=None) -> Handlers:
     """Composition root: the only place that knows which concrete adapter implements each port."""
     problems = FsProblems(settings.root, settings.home)
-    catalog = FsCatalog(settings.root, settings.home, problems, settings.packs_dir)
+    sql_engines = {"sqlite": SqliteEngine()}
+    if os.environ.get("ILAB_MARIADB_CONTAINER"):                    # optional: a MariaDB container, see docker-compose.yml (profile "mariadb")
+        maria = MariaDbEngine()
+        if maria.available():
+            sql_engines["mariadb"] = maria
+        else:
+            log.warning("ILAB_MARIADB_CONTAINER is set but the MariaDB container does not answer: MariaDB exercises are not offered")
+    sql_grader = SqlGrader(problems, SqlSets(settings.root, settings.home), sql_engines)
+    catalog = FsCatalog(settings.root, settings.home, problems, settings.packs_dir, engines=lambda: set(sql_engines))
     offline = OfflineQuestionGenerator()
     generator, ai_enabled = offline, False
     if settings.ai_provider in ("anthropic", "ollama"):
@@ -47,8 +58,8 @@ def compose(settings: Settings, grader=None) -> Handlers:
             log.warning("AI generator disabled: %s", e)
     history = SqliteHistory(settings.home / "ilab.db")
     history.import_legacy(settings.home / "runs", settings.home / "exams")      # one-time, idempotent
-    practice = PracticeService(problems, grader or JavaCodeGrader(settings.root, settings.home), JsonlLog(settings.home / "runs" / "results.jsonl"),
-                               settings.home / "runs" / "attempts", settings.max_code_bytes, history)
+    practice = PracticeService(problems, GraderRouter(problems, grader or JavaCodeGrader(settings.root, settings.home), sql_grader),
+                               JsonlLog(settings.home / "runs" / "results.jsonl"), settings.home / "runs" / "attempts", settings.max_code_bytes, history, sql_grader)
     return Handlers(settings, AnalysisService(PdftotextExtractor()), ExamService(catalog, FsExamRepository(settings.home), FsAttemptRepository(settings.home), history, problems),
                     BankService(FsBankRepository(settings.home), SafeUrlFetcher(), generator, offline, settings.allow_fetch),
                     practice, ai_enabled, generator.name, HistoryService(history), RuntimeCatalog(settings.root))

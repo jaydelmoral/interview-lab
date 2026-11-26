@@ -406,8 +406,9 @@ class BankService:
 class PracticeService:
     """Use cases of the free-practice screen: list/get problems, grade code on the JVM, grade the output quiz."""
 
-    def __init__(self, problems, grader, results, attempts_dir: Path, max_code: int, history=None):
+    def __init__(self, problems, grader, results, attempts_dir: Path, max_code: int, history=None, sql=None):
         self.problems, self.grader, self.results, self.history = problems, grader, results, history
+        self.sql = sql                                      # the SQL grader: runs queries for the Run button and describes the tables
         self.attempts_dir, self.max_code, self._lock = Path(attempts_dir), max_code, threading.Lock()   # one grading at a time
 
     def list(self) -> list:
@@ -417,7 +418,16 @@ class PracticeService:
         p = self.problems.public(pid, lang)
         if not p:
             raise NotFound("not found")
+        if p.get("language") == "sql" and self.sql:
+            p["tables"] = self.sql.describe(pid)
         return p
+
+    def run_sql(self, pid, query) -> dict:
+        """The Run button: the query on the visible data, nothing graded or stored."""
+        meta = self.problems.meta(pid) if isinstance(pid, str) else None
+        if not meta or meta.get("language") != "sql" or not isinstance(query, str) or not self.sql:
+            raise InvalidRequest("invalid request")
+        return self.sql.run(pid, query)
 
     def _kind(self, pid: str) -> str:
         m = self.problems.meta(pid)
@@ -459,10 +469,11 @@ class PracticeService:
         folder.mkdir(parents=True, exist_ok=True)
         with self._lock:                                     # the file is written under the lock: two submissions never share a name
             stamp, n = time.strftime("%Y%m%d-%H%M%S"), 1
-            path = folder / (stamp + ".java")
+            ext = ".sql" if (self.problems.meta(pid) or {}).get("language") == "sql" else ".java"
+            path = folder / (stamp + ext)
             while path.exists():                             # same problem twice within one second
                 n += 1
-                path = folder / f"{stamp}-{n}.java"
+                path = folder / f"{stamp}-{n}{ext}"
             path.write_text(code)
             report = self.grader.grade(pid, path, lang)
         self._log(report)

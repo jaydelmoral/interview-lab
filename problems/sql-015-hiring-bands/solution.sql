@@ -1,0 +1,1 @@
+SELECT band, COUNT(*) AS headcount FROM (SELECT CASE WHEN SUBSTR(hire_date, 1, 4) < '2018' THEN 'veteran' WHEN SUBSTR(hire_date, 1, 4) < '2022' THEN 'established' ELSE 'new' END AS band FROM employees) t GROUP BY band ORDER BY headcount DESC, band;

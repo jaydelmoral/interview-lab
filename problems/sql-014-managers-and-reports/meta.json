@@ -1,0 +1,55 @@
+{
+  "id": "sql-014-managers-and-reports",
+  "title": "Managers and Their Direct Reports",
+  "time_limit_min": 15,
+  "module": "sql-lab",
+  "level": "mid",
+  "language": "sql",
+  "min_java": 0,
+  "dataset": "hr",
+  "ordered": true,
+  "domain": "hr",
+  "tags": [
+    "self-join",
+    "group-by",
+    "hr"
+  ],
+  "tests": [
+    {
+      "id": "sample",
+      "category": "Problem solving",
+      "title": "The query returns the expected rows on the sample data",
+      "points": 40,
+      "fail_why": "El resultado no coincide con el esperado en los datos de ejemplo.",
+      "fail_how": "Compara tus columnas, filtros, agrupaciones y el orden con lo que pide el enunciado; usa Ejecutar para ver tu resultado.",
+      "fail_why_en": "The result does not match the expected one on the sample data.",
+      "fail_how_en": "Compare your columns, filters, groupings and ordering with what the statement asks; use Run to see your result."
+    },
+    {
+      "id": "hidden",
+      "category": "Reliability",
+      "title": "The query also works on other data (hidden dataset)",
+      "points": 45,
+      "fail_why": "La consulta funciona con los datos de ejemplo pero no con otros: probablemente depende de valores concretos del ejemplo.",
+      "fail_how": "No fijes ids, nombres ni fechas del ejemplo; expresa la regla del enunciado para cualquier dato. Piensa en empates, grupos vacíos y NULL.",
+      "fail_why_en": "The query works on the sample data but not on other data: it probably depends on specific values of the example.",
+      "fail_how_en": "Do not hard-code ids, names or dates from the example; express the statement's rule for any data. Think about ties, empty groups and NULL."
+    },
+    {
+      "id": "technique",
+      "category": "Language knowledge",
+      "title": "The query uses a self join on employees",
+      "points": 15,
+      "fail_why": "El ejercicio espera a self join on employees y la consulta no lo usa.",
+      "fail_how": "Repasa la lección de este ejercicio: a self join on employees es la herramienta para este tipo de pregunta.",
+      "fail_why_en": "The exercise expects a self join on employees, and the query does not use it.",
+      "fail_how_en": "Review the lesson of this exercise: a self join on employees is the tool for this kind of question."
+    }
+  ],
+  "static_checks": {
+    "technique": "JOIN\\s+employees"
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original"
+}

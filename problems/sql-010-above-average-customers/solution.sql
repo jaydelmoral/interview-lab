@@ -1,0 +1,1 @@
+WITH spend AS (SELECT c.id, c.name, SUM(p.price * oi.quantity) AS total FROM customers c JOIN orders o ON o.customer_id = c.id JOIN order_items oi ON oi.order_id = o.id JOIN products p ON p.id = oi.product_id WHERE o.status = 'paid' GROUP BY c.id, c.name) SELECT name, ROUND(total, 2) AS total FROM spend WHERE total > (SELECT AVG(total) FROM spend) ORDER BY total DESC, name;

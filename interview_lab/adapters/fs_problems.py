@@ -40,7 +40,7 @@ class FsProblems:
             try:
                 m = json.loads((d / "meta.json").read_text())
                 out.append({"id": m["id"], "title": m["title"], "time_limit_min": m["time_limit_min"], "tags": m["tags"],
-                            "kind": m.get("kind", "code"), "domain": m.get("domain", ""), "source": source,
+                            "kind": m.get("kind", "code"), "language": m.get("language", "java"), "domain": m.get("domain", ""), "source": source,
                             "has_es": (d / "problem.es.md").exists() or m.get("kind") == "quiz"})
             except Exception:
                 continue                  # a malformed user problem must not break the list
@@ -63,6 +63,12 @@ class FsProblems:
             return base | {"kind": "quiz", "questions": [
                 {"id": q["id"], "topic": q.get("topic_en") if lang == "en" and q.get("topic_en") else q["topic"], "code": q["code"]} for q in qs]}
         es = d / "problem.es.md"
-        return base | {"kind": "code", "statement": (d / "problem.md").read_text(),
-                       "statement_es": es.read_text() if es.exists() else None, "starter": (d / "starter.java").read_text(),
-                       "tests": [{"title": t["title"], "category": t["category"], "points": t["points"]} for t in m["tests"]]}
+        language = m.get("language", "java")
+        out = base | {"kind": "code", "language": language, "statement": (d / "problem.md").read_text(),
+                      "statement_es": es.read_text() if es.exists() else None,
+                      "starter": (d / ("starter.sql" if language == "sql" else "starter.java")).read_text(),
+                      "tests": [{"title": t["title"], "category": t["category"], "points": t["points"]} for t in m["tests"]]}
+        if language == "sql":                                  # a short lesson card (concept + example) and the dataset's name
+            read = lambda f: (d / f).read_text() if (d / f).exists() else None   # noqa: E731
+            out |= {"lesson": read("lesson.md"), "lesson_es": read("lesson.es.md"), "dataset": m.get("dataset", ""), "engine": m.get("engine", "sqlite")}
+        return out

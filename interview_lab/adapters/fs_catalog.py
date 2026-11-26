@@ -49,8 +49,9 @@ def _tags(v) -> list:
 
 
 class FsCatalog:
-    def __init__(self, root: Path, home: Path, problems: FsProblems, packs_dir: Path = None):
+    def __init__(self, root: Path, home: Path, problems: FsProblems, packs_dir: Path = None, engines=lambda: {"sqlite"}):
         self.root, self.home, self.problems = Path(root), Path(home), problems
+        self.engines = engines                    # () -> names of the SQL engines that are running: exercises for the others are not offered
         self.packs_dir = Path(packs_dir) if packs_dir else self.root / "packs"
 
     def _json_files(self, *parts):
@@ -98,6 +99,8 @@ class FsCatalog:
                                 "level": _level(q.get("level")), "min_java": _int(q.get("min_java"), 8), "language": "java",
                                 "tags": _tags([q.get("topic", "")]), "minutes": MIN_PER_ITEM["output"]})
             else:
+                if m.get("language") == "sql" and m.get("engine", "sqlite") not in self.engines():
+                    continue
                 out.append({"ref": {"t": "code", "id": d.name}, "module": str(m.get("module", "coding")), "level": _level(m.get("level")),
                             "min_java": _int(m.get("min_java"), 8), "language": m.get("language", "java"), "tags": _tags(m.get("tags")),
                             "minutes": _int(m.get("time_limit_min"), 20)})

@@ -1,0 +1,1 @@
+SELECT priority, ROUND(100.0 * SUM(CASE WHEN resolution_hours > 24 THEN 1 ELSE 0 END) / COUNT(*), 1) AS breach_pct FROM tickets WHERE status = 'closed' GROUP BY priority ORDER BY breach_pct DESC, priority;

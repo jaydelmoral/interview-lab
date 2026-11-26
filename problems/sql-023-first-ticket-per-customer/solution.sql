@@ -1,0 +1,1 @@
+SELECT name, id AS ticket_id, opened_at FROM (SELECT c.name, t.id, t.opened_at, ROW_NUMBER() OVER (PARTITION BY c.id ORDER BY t.opened_at, t.id) AS rn FROM customers c JOIN tickets t ON t.customer_id = c.id) x WHERE rn = 1 ORDER BY name;

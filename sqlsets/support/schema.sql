@@ -1,0 +1,19 @@
+CREATE TABLE agents (
+  id INTEGER PRIMARY KEY,
+  name VARCHAR(60) NOT NULL,
+  team VARCHAR(20) NOT NULL
+);
+CREATE TABLE customers (
+  id INTEGER PRIMARY KEY,
+  name VARCHAR(60) NOT NULL,
+  plan VARCHAR(12) NOT NULL
+);
+CREATE TABLE tickets (
+  id INTEGER PRIMARY KEY,
+  customer_id INTEGER NOT NULL,
+  agent_id INTEGER NOT NULL,
+  priority VARCHAR(10) NOT NULL,
+  status VARCHAR(10) NOT NULL,
+  opened_at DATE NOT NULL,
+  resolution_hours INTEGER
+);

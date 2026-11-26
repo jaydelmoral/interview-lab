@@ -1,0 +1,26 @@
+CREATE TABLE customers (
+  id INTEGER PRIMARY KEY,
+  name VARCHAR(60) NOT NULL,
+  city VARCHAR(40) NOT NULL,
+  signup_date DATE NOT NULL,
+  vip INTEGER NOT NULL
+);
+CREATE TABLE products (
+  id INTEGER PRIMARY KEY,
+  name VARCHAR(60) NOT NULL,
+  category VARCHAR(30) NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  stock INTEGER NOT NULL
+);
+CREATE TABLE orders (
+  id INTEGER PRIMARY KEY,
+  customer_id INTEGER NOT NULL,
+  order_date DATE NOT NULL,
+  status VARCHAR(12) NOT NULL
+);
+CREATE TABLE order_items (
+  id INTEGER PRIMARY KEY,
+  order_id INTEGER NOT NULL,
+  product_id INTEGER NOT NULL,
+  quantity INTEGER NOT NULL
+);

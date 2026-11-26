@@ -452,3 +452,12 @@ body.landing{overflow-x:clip}
 .fold[open]>summary{margin-bottom:14px}
 .mini{min-height:190px}
 #exams{max-height:340px;overflow:auto;padding-right:4px}   /* a long list of simulations scrolls inside its card instead of lengthening the page */
+
+/* ---- SQL exercises (spec 0003) ---- */
+.sqlpane{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.sqlpane h3{margin:0;font-size:15px}
+.sqltbl{margin:10px 0 14px;font-size:13px}
+.sqltbl .tbl{margin-top:6px;font-size:12.5px}
+.sqltbl i{font-style:normal;opacity:.65;font-size:11px}
+.sqlout{max-height:340px;overflow:auto}
+.sqlout .tbl{font-size:13px}

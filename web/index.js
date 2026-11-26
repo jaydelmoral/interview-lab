@@ -78,7 +78,7 @@ function wireHover(es){
 }
 
 async function loadList(keep){
-  const list = await (await fetch('/api/problems')).json();
+  const list = (await (await fetch('/api/problems')).json()).filter(p => p.language !== 'sql');   // SQL exercises run inside simulations (the free-practice page is Java only for now)
   const opt = p => `<option value="${esc(p.id)}">${esc(p.title)} · ${p.time_limit_min} min</option>`;
   const b = list.filter(p => p.source === 'builtin'), u = list.filter(p => p.source === 'user');
   $('sel').innerHTML = (u.length ? `<optgroup label="${esc(T('builtin'))}">` + b.map(opt).join('') + `</optgroup><optgroup label="${esc(T('mine'))}">` + u.map(opt).join('') + '</optgroup>'

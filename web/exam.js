@@ -7,7 +7,7 @@ addStrings({
     noCompile: 'No compiló.', why: 'Por qué falló', how: 'Cómo mejorar', best: 'Mejor puntaje', problem: 'Ejercicio', loading: 'Cargando…',
     reportTitle: 'Reporte final', overall: 'Resultado global', perSection: 'Por sección', weak: 'Temas a reforzar', none: 'Sin temas débiles detectados.', review: 'Repasa', good: 'Bien',
     retake: 'Repetir este simulacro', another: 'Crear otro simulacro', notes: 'Avisos', notFound: 'No se encontró ese simulacro.', quizHint: 'Escribe exactamente lo que imprimirá el fragmento, o el nombre de la excepción.',
-    multiHint: 'Elige todas las correctas', singleHint: 'Elige una', score: 'Puntaje', expand: 'Ampliar editor', collapse: 'Mostrar enunciado', fontSmaller: 'Letra más pequeña', fontLarger: 'Letra más grande', split: 'Cambiar el ancho del enunciado',
+    run: 'Ejecutar', runWait: 'Ejecutando…', yourQuery: 'Resultado de tu consulta', nRows: n => (n === 1 ? '1 fila' : n + ' filas'), cut: 'Se muestran solo las primeras filas.', noRun: 'La consulta no se pudo ejecutar.', lesson: 'Lección', tablesT: 'Tablas de datos', sampleRows: 'Primeras filas', multiHint: 'Elige todas las correctas', singleHint: 'Elige una', score: 'Puntaje', expand: 'Ampliar editor', collapse: 'Mostrar enunciado', fontSmaller: 'Letra más pequeña', fontLarger: 'Letra más grande', split: 'Cambiar el ancho del enunciado',
     draft: 'Borrador', draftHint: 'Pregunta escrita con IA, aún sin revisión humana: contrástala con las fuentes antes de fiarte.', sourcesLbl: 'Fuentes',
     saveFail: 'No se pudo guardar este simulacro en el historial. El reporte de abajo está completo; puedes reintentar el guardado.', saveRetry: 'Reintentar guardado', saveBusy: 'Guardando…', saveOk: 'Guardado en el historial.'
   },
@@ -19,7 +19,7 @@ addStrings({
     noCompile: 'It did not compile.', why: 'Why it failed', how: 'How to improve', best: 'Best score', problem: 'Exercise', loading: 'Loading…',
     reportTitle: 'Final report', overall: 'Overall result', perSection: 'By section', weak: 'Topics to reinforce', none: 'No weak topics detected.', review: 'Review', good: 'Good',
     retake: 'Retake this simulation', another: 'Create another simulation', notes: 'Notes', notFound: 'That simulation was not found.', quizHint: 'Write exactly what the snippet prints, or the exception name.',
-    multiHint: 'Pick all correct answers', singleHint: 'Pick one', score: 'Score', expand: 'Expand editor', collapse: 'Show statement', fontSmaller: 'Smaller font', fontLarger: 'Larger font', split: 'Resize the statement',
+    run: 'Run', runWait: 'Running…', yourQuery: 'Your query result', nRows: n => (n === 1 ? '1 row' : n + ' rows'), cut: 'Only the first rows are shown.', noRun: 'The query could not run.', lesson: 'Lesson', tablesT: 'Data tables', sampleRows: 'First rows', multiHint: 'Pick all correct answers', singleHint: 'Pick one', score: 'Score', expand: 'Expand editor', collapse: 'Show statement', fontSmaller: 'Smaller font', fontLarger: 'Larger font', split: 'Resize the statement',
     draft: 'Draft', draftHint: 'AI-written question not yet reviewed by a human: check it against the sources before relying on it.', sourcesLbl: 'Sources',
     saveFail: 'This simulation could not be saved to the history. The report below is complete; you can retry saving.', saveRetry: 'Retry saving', saveBusy: 'Saving…', saveOk: 'Saved to the history.'
   }
@@ -168,22 +168,24 @@ async function renderCode(){
   const sec = EXAM.sections[idx], it = sec.items[codeIdx];
   $('body').innerHTML = `<div class="card"><p class="muted">${esc(T('loading'))}</p></div>`;
   let p; try { p = await problemFor(it.id); } catch (e) { return fatal(e.message); }
+  const isSql = p.language === 'sql';
   const tabs = sec.items.map((x, i) => `<button data-i="${i}" class="${i === codeIdx ? 'primary' : ''}">${esc(T('problem'))} ${i + 1}${codeBest[x.key] ? ' · ' + Math.round(100 * codeBest[x.key].score / codeBest[x.key].max) + '%' : ''}</button>`).join(' ');
   $('body').innerHTML = `<div class="card"><div class="row" style="margin-top:0">${tabs}</div></div>
     <div class="codeide" id="ide"><div class="card statement">
       <div class="row" style="margin:0 0 10px"><button id="trBtn"></button><label id="hoverLbl" class="muted"><input type="checkbox" id="hoverChk" style="width:auto"> <span id="hoverTxt"></span></label></div>
-      <div id="stmt"></div></div>
+      <div id="stmt"></div>${isSql ? '<details class="fold sqlpane" open><summary><h3>' + esc(T('lesson')) + '</h3></summary><div id="lesson"></div></details><details class="fold sqlpane" open><summary><h3>' + esc(T('tablesT')) + '</h3></summary><div id="tables"></div></details>' : ''}</div>
     <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" tabindex="0" aria-label="${esc(T('split'))}"></div>
-    <div class="editorcol"><div class="card"><div class="row toolbar"><span class="muted">Java</span><span class="sp"></span>
+    <div class="editorcol"><div class="card"><div class="row toolbar"><span class="muted">${isSql ? 'SQL' : 'Java'}</span><span class="sp"></span>
       <button id="fontDn" aria-label="${esc(T('fontSmaller'))}">A−</button><button id="fontUp" aria-label="${esc(T('fontLarger'))}">A+</button><button id="expandBtn"></button></div>
       <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="code"></textarea>
-      <div class="row"><button class="primary" id="submitBtn">${esc(T('submit'))}</button><button id="resetBtn">${esc(T('reset'))}</button><span class="muted" id="status"></span></div></div>
-      <div id="result"></div></div></div>`;
+      <div class="row">${isSql ? `<button id="runBtn">${esc(T('run'))}</button>` : ''}<button class="primary" id="submitBtn">${esc(T('submit'))}</button><button id="resetBtn">${esc(T('reset'))}</button><span class="muted" id="status"></span></div></div>
+      <div id="runOut"></div><div id="result"></div></div></div>`;
   $('body').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { saveDraft(); codeIdx = Number(b.dataset.i); renderCode(); });
   const drawStmt = () => {
     renderStatementInto($('stmt'), p, stmtMode, hoverOn);
     $('trBtn').textContent = stmtMode === 'es' ? T('original') : T('translate'); $('trBtn').disabled = !p.statement_es; $('trBtn').title = p.statement_es ? '' : T('noTr');
     $('hoverLbl').style.display = (stmtMode === 'en' && p.statement_es) ? '' : 'none'; $('hoverTxt').textContent = T('hover'); $('hoverChk').checked = hoverOn;
+    if (isSql) { renderStatementInto($('lesson'), {statement: p.lesson || '', statement_es: p.lesson_es}, stmtMode, false); $('tables').innerHTML = (p.tables || []).map(sqlTable).join(''); }
   };
   drawStmt();
   $('trBtn').onclick = () => { stmtMode = stmtMode === 'es' ? 'en' : 'es'; store('stmtMode', stmtMode); hideTip(); drawStmt(); };
@@ -211,7 +213,13 @@ async function renderCode(){
   };
   $('splitter').onkeydown = e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault();
     const cur = $('ide').firstElementChild.getBoundingClientRect().width; setW(cur + (e.key === 'ArrowRight' ? 24 : -24)); store('ideStmtW', Math.round($('ide').firstElementChild.getBoundingClientRect().width)); };
-  EditorKit.attach($('code'), 'java').then(ed => { monacoEditor = ed; applyFont(); });   // optional Monaco; silently stays a textarea if not installed
+  if (isSql) $('runBtn').onclick = async () => {
+    saveDraft(); $('runBtn').disabled = true; $('status').textContent = T('runWait');
+    try { showRun(await post('/api/sql/run', {problem: p.id, query: $('code').value})); $('status').textContent = ''; }
+    catch (e) { $('status').textContent = T('err') + ': ' + e.message; }
+    $('runBtn').disabled = false;
+  };
+  EditorKit.attach($('code'), isSql ? 'sql' : 'java').then(ed => { monacoEditor = ed; applyFont(); });   // optional Monaco; silently stays a textarea if not installed
   applyFont();
   $('resetBtn').onclick = () => { if (confirm(T('resetConfirm'))) $('code').value = p.starter; };
   $('submitBtn').onclick = async () => {
@@ -241,10 +249,22 @@ function recordCode(key, r){
   codeBest[key] = {score: r.score, max: r.max, passed: r.tests.filter(t => t.passed).length, total: r.tests.length, cats};
   if (open) saveProg();               // a grade that lands after the section was closed must not overwrite its saved state
 }
+/* SQL helpers: the tables of the exercise's dataset, and the output of the Run button */
+function sqlTable(t){
+  const rows = t.sample && t.sample.rows ? t.sample.rows : [];
+  return `<div class="sqltbl"><b>${esc(t.name)}</b> <span class="muted">${t.columns.map(c => esc(c.name) + ' <i>' + esc(c.type) + '</i>').join(' · ')}</span>
+    ${rows.length ? `<table class="tbl"><thead><tr>${t.sample.columns.map(c => '<th>' + esc(c) + '</th>').join('')}</tr></thead><tbody>${rows.map(r => '<tr>' + r.map(v => '<td>' + esc(v === null ? 'NULL' : v) + '</td>').join('') + '</tr>').join('')}</tbody></table>` : ''}</div>`;
+}
+function showRun(r){
+  if (!r.ok) { $('runOut').innerHTML = `<div class="card"><p><b>${esc(T('noRun'))}</b></p><div class="errbox">${esc(r.error)}</div></div>`; return; }
+  $('runOut').innerHTML = `<div class="card"><h3>${esc(T('yourQuery'))} <span class="muted">· ${esc(T('nRows')(r.rows.length))} · ${r.ms} ms</span></h3>
+    <div class="sqlout"><table class="tbl"><thead><tr>${r.columns.map(c => '<th>' + esc(c) + '</th>').join('')}</tr></thead><tbody>${r.rows.map(row => '<tr>' + row.map(v => '<td>' + (v === null ? '<i class="muted">NULL</i>' : esc(v)) + '</td>').join('') + '</tr>').join('')}</tbody></table></div>
+    ${r.truncated ? `<p class="muted">${esc(T('cut'))}</p>` : ''}</div>`;
+}
 function showCodeResult(r){
   const pct = Math.round(100 * r.score / r.max);
   let h = `<div class="card"><h2>${esc(T('score'))}</h2><div style="font-size:26px;font-weight:800">${r.score}/${r.max} · ${pct}%</div>`;
-  if (!r.compile.ok) h += `<p><b>${esc(T('noCompile'))}</b></p><div class="errbox">${esc(r.compile.message)}</div>`;
+  if (!r.compile.ok) h += `<p><b>${esc(T(r.problem && /^sql-/.test(r.problem) ? 'noRun' : 'noCompile'))}</b></p><div class="errbox">${esc(r.compile.message)}</div>`;
   h += '<ul class="tests" style="margin-top:12px">' + r.tests.map(t => `<li class="${t.passed ? 'pass' : 'fail'}"><span class="muted">${esc(t.category)} · +${t.points} pts · ${t.ms} ms</span><br>${t.passed ? '✅' : '❌'} ${esc(t.title)}
     ${t.passed ? '' : `<div class="why"><span class="muted">${esc(t.detail)}</span><b>${esc(T('why'))}</b>${esc(t.fail_why)}<b>${esc(T('how'))}</b>${esc(t.fail_how)}</div>`}</li>`).join('') + '</ul></div>';
   $('result').innerHTML = h;

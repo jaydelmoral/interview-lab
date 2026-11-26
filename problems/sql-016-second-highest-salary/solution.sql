@@ -1,0 +1,1 @@
+SELECT department, salary FROM (SELECT d.name AS department, e.salary, DENSE_RANK() OVER (PARTITION BY e.department_id ORDER BY e.salary DESC) AS rk FROM employees e JOIN departments d ON d.id = e.department_id) t WHERE rk = 2 GROUP BY department, salary ORDER BY department;

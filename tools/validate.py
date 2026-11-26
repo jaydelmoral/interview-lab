@@ -86,7 +86,7 @@ def validate(pdir: Path, run: bool):
     allow = {a.lower() for a in meta.get("lint_allow", [])}
 
     texts = {"meta.json": (pdir / "meta.json").read_text()}
-    for f in ("problem.md", "problem.es.md", "starter.java", "Harness.java"):
+    for f in ("problem.md", "problem.es.md", "starter.java", "Harness.java", "lesson.md", "lesson.es.md", "starter.sql", "solution.sql"):
         if (pdir / f).exists():
             texts[f] = (pdir / f).read_text()
     for f in (pdir / "reference").glob("*.java") if (pdir / "reference").is_dir() else []:
@@ -105,6 +105,8 @@ def validate(pdir: Path, run: bool):
             err(f"quiz.json invalid: {e}")
         return issues
 
+    if meta.get("language") == "sql":
+        return issues + validate_sql(pdir, meta, run and not issues_have_error(issues))
     for k in CODE_REQUIRED:
         if k not in meta:
             err(f"meta.json: missing '{k}'")
@@ -143,6 +145,66 @@ def validate(pdir: Path, run: bool):
                 err("the starter template already scores 100%: tests are too weak")
         except Exception as e:
             err(f"could not run the grader: {e}")
+    return issues
+
+
+def validate_sql(pdir: Path, meta: dict, run: bool):
+    """SQL exercises: files, a dataset with visible and hidden rows, tests that are fair (the reference passes, the starter and a hard-coded
+    answer do not). ILAB_VALIDATE_ENGINE=mariadb runs the same checks on the MariaDB container instead of SQLite."""
+    issues = []
+    err = lambda m: issues.append(("ERROR", m))  # noqa: E731
+    for f in ("problem.md", "problem.es.md", "lesson.md", "lesson.es.md", "starter.sql", "solution.sql"):
+        if not (pdir / f).exists():
+            err(f"missing file {f}")
+    ds = ROOT / "sqlsets" / str(meta.get("dataset"))
+    for f in ("schema.sql", "data.sql", "data_hidden.sql"):
+        if not (ds / f).is_file():
+            err(f"dataset '{meta.get('dataset')}': missing {f}")
+    for t in meta.get("tests", []):
+        for k in TEST_KEYS:
+            if k not in t:
+                err(f"test '{t.get('id')}': missing '{k}'")
+    if {t.get("id") for t in meta.get("tests", [])} < {"sample", "hidden"}:
+        err("an SQL exercise needs the tests 'sample' and 'hidden'")
+    for a, b in (("problem.md", "problem.es.md"), ("lesson.md", "lesson.es.md")):
+        if (pdir / a).exists() and (pdir / b).exists() and len(blocks((pdir / a).read_text())) != len(blocks((pdir / b).read_text())):
+            issues.append(("WARN", f"{a} and {b} have a different number of blocks"))
+    if issues_have_error(issues) or not run:
+        return issues
+    sys.path.insert(0, str(ROOT))
+    from interview_lab.adapters.fs_problems import FsProblems
+    from interview_lab.adapters.sql_engines import MariaDbEngine, SqliteEngine, SqlError
+    from interview_lab.adapters.sql_grader import SqlGrader, SqlSets
+    name = os.environ.get("ILAB_VALIDATE_ENGINE", "sqlite")
+    engine = MariaDbEngine() if name == "mariadb" else SqliteEngine()
+    if meta.get("engine", "sqlite") != "sqlite" and meta.get("engine") != name:
+        return issues                                           # an exercise for another engine: not checked here
+    grader = SqlGrader(FsProblems(ROOT, Path(tempfile.gettempdir()) / "ilab-validate"), SqlSets(ROOT, Path(tempfile.gettempdir()) / "ilab-validate"), {meta.get("engine", "sqlite"): engine})
+    try:
+        ref = grader.grade(pdir.name, pdir / "solution.sql", lang="en")
+        for t in ref["tests"]:
+            if not t["passed"]:
+                err(f"reference solution fails test '{t['id']}': {t['detail']}")
+        if grader.grade(pdir.name, pdir / "starter.sql", lang="en")["score"] == ref["max"]:
+            err("the starter template already scores 100%: tests are too weak")
+        seeds = lambda hidden: grader.sets.seeds(meta["dataset"], hidden)   # noqa: E731
+        solution = (pdir / "solution.sql").read_text()
+        vis, hid = engine.run(seeds(False), solution), engine.run(seeds(True), solution)
+        if not vis["rows"] or not hid["rows"]:
+            err("the reference returns no rows on the visible or on the hidden data: the exercise proves nothing")
+        elif vis["rows"] == hid["rows"]:
+            err("the reference returns the same rows on the visible and the hidden data: hard-coding would pass")
+        else:
+            literal = " UNION ALL ".join("SELECT " + ", ".join(("'" + str(v).replace("'", "''") + "'") if isinstance(v, str) else str(v) for v in r) for r in vis["rows"])
+            tmp = Path(tempfile.mkdtemp()) / "hardcoded.sql"
+            tmp.write_text(literal)
+            hard = {t["id"]: t["passed"] for t in grader.grade(pdir.name, tmp, lang="en")["tests"]}
+            if hard.get("hidden"):
+                err("a query that hard-codes the visible answer passes the hidden test")
+    except SqlError as e:
+        err(f"the exercise could not be run: {e}")
+    except Exception as e:                                      # noqa: BLE001
+        err(f"could not run the SQL grader: {e}")
     return issues
 
 

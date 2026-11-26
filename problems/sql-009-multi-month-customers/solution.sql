@@ -1,0 +1,1 @@
+SELECT c.name, COUNT(DISTINCT SUBSTR(o.order_date, 1, 7)) AS months FROM customers c JOIN orders o ON o.customer_id = c.id WHERE o.status <> 'cancelled' GROUP BY c.id, c.name HAVING COUNT(DISTINCT SUBSTR(o.order_date, 1, 7)) >= 2 ORDER BY months DESC, c.name;

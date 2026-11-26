@@ -152,6 +152,9 @@ class Handlers:
             self.exams.record_code(target, report)
         return report
 
+    def sql_run(self, req: Request):
+        return self.practice.run_sql(req.body.get("problem"), req.body.get("query"))
+
     def grade_quiz(self, req: Request):
         return self.practice.grade_quiz(req.body.get("problem"), req.body.get("answers"), req.lang)
 
@@ -182,6 +185,7 @@ def build_routes(h: Handlers) -> list:
         r("POST", r"/api/exams/(?P<id>[^/]+)/answers", h.exam_answers),
         r("POST", r"/api/exams/(?P<id>[^/]+)/finish", h.exam_finish),
         r("POST", "/api/banks", h.bank_create),
+        r("POST", "/api/sql/run", h.sql_run),
         r("POST", "/api/grade", h.grade_code),
         r("POST", "/api/quiz", h.grade_quiz),
         r("DELETE", r"/api/banks/(?P<id>[^/]+)", h.bank_delete),

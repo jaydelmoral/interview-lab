@@ -1,0 +1,1 @@
+SELECT e.name, d.name AS department, e.salary FROM employees e JOIN departments d ON d.id = e.department_id WHERE e.salary > (SELECT AVG(e2.salary) FROM employees e2 WHERE e2.department_id = e.department_id) ORDER BY d.name, e.salary DESC, e.name;

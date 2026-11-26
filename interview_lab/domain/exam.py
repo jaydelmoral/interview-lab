@@ -14,11 +14,12 @@ import time
 from typing import Callable, Optional
 
 LEVELS = {"jr": 0, "mid": 1, "sr": 2, "staff": 3, "principal": 4, "any": 1}
-MODULE_ORDER = ["coding", "java-trivia", "sql", "qa", "microservices", "devops", "architecture", "security", "unix", "mybank"]
+MODULE_ORDER = ["coding", "java-trivia", "sql", "sql-lab", "qa", "microservices", "devops", "architecture", "security", "unix", "mybank"]
 TITLES = {
     "coding": {"es": "Código y Big O", "en": "Coding and Big O"},
     "java-trivia": {"es": "Predice la salida (Java)", "en": "Predict the output (Java)"},
     "sql": {"es": "SQL", "en": "SQL"},
+    "sql-lab": {"es": "SQL práctico (consultas con datos de negocio)", "en": "Hands-on SQL (queries on business data)"},
     "qa": {"es": "QA: TDD y BDD", "en": "QA: TDD and BDD"},
     "microservices": {"es": "Microservicios", "en": "Microservices"},
     "devops": {"es": "DevOps", "en": "DevOps"},
@@ -28,7 +29,7 @@ TITLES = {
     "mybank": {"es": "Mi banco (enlaces y notas)", "en": "My bank (links and notes)"},
 }
 MIN_PER_ITEM = {"mcq": 1.5, "output": 1.0, "flash": 1.0}          # standard timers; coding uses each problem's own limit
-DEFAULT_COUNT = {"coding": {"jr": 2, "mid": 2, "sr": 3, "staff": 3, "principal": 3}, "java-trivia": 10, "mybank": 10, "default": 8}
+DEFAULT_COUNT = {"coding": {"jr": 2, "mid": 2, "sr": 3, "staff": 3, "principal": 3}, "sql-lab": 3, "java-trivia": 10, "mybank": 10, "default": 8}
 PACE = {"tight": 0.8, "standard": 1.0, "relaxed": 1.25}
 JAVA_ONLY_MODULES = ("coding", "java-trivia")
 
