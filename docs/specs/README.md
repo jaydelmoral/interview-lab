@@ -1,0 +1,28 @@
+# Specs (light spec-driven development)
+
+Every medium or large change starts as a short spec in this folder. A spec is approved by the product owner **before** code is written; the code, the tests and the ADR (when a design decision is made) follow from it.
+
+**Flow:** spec (Draft) → owner approves (Approved) → tests derived from the acceptance criteria → code → ADR if a decision was made → spec marked Done with the commit range.
+
+Small fixes (a typo, a one-line bug) do not need a spec.
+
+## Template
+1. **Context** — what hurts today, in two or three sentences.
+2. **Goals / Non-goals** — what this batch delivers and what it deliberately does not.
+3. **Decisions** — choices already made, with the reason.
+4. **Acceptance criteria** — Given / When / Then, each one checkable by a test or a manual step.
+5. **Verification** — automated tests, manual browser check, measurements.
+6. **Security and content rules** — new inputs, new execution, licensing and premium separation.
+7. **Open questions** — only what still blocks.
+8. **Resumen (ES)** — a short summary so the owner can approve in Spanish.
+
+## Batches
+
+| Spec | Batch | Status |
+|---|---|---|
+| [0001](0001-usability-batch.md) | Usability: report from "My simulations", section order, large editor, sticky timer, second Finish button | Draft |
+| [0002](0002-landing-and-variety.md) | Landing layout and question variety (no repeats), new coding exercises | Draft |
+| [0003](0003-sql-practice-and-java-certification.md) | Business-case SQL practice (SQLite, optional MariaDB) and Java 17/21/25 certification questions | Draft |
+| [0004](0004-microservices-and-containers.md) | Microservices project exercises and a Docker / Kubernetes module | Draft |
+
+Order of work: 0001 → 0002 → 0003 → 0004. Each batch ends merged to `main` only after its acceptance criteria pass and the owner has seen it in a real browser.

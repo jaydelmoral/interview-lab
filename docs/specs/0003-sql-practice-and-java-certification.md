@@ -1,0 +1,56 @@
+# Spec 0003: Business-case SQL practice and Java certification questions
+
+- **Status:** Draft
+- **Date:** 2026-11-25
+- **Owner:** Javier Morales Barrera
+
+## Context
+The SQL module is five multiple-choice questions per bank: nobody writes SQL. The owner wants lesson-plus-exercise practice on business schemas (sales, employees, products), run for real, with an optional MySQL/MariaDB container for advanced queries. The "Predict the output (Java)" module asks the user to type a result; the owner wants certification-style multiple choice for Java 17, 21 and 25.
+
+## Goals
+1. SQL practice: a short lesson, an exercise, a SQL editor, **Run** (shows the result table) and **Submit** (graded).
+2. Two engines behind one port: SQLite by default, MariaDB in a container as an option.
+3. A new Java certification module with multiple-choice questions for Java 17, 21 and 25.
+
+## Non-goals
+No DDL or data-changing exercises in the first release (read-only queries only). No copying of lessons or exercises from Coddy or any other platform; the screenshot is a reference for the *format* (lesson, example, exercise). No official exam questions or "dumps".
+
+## Decisions
+**SQL engine**
+- Port `SqlEngine.run(schema_id, query, dataset) -> rows | error`. Adapters: `SqliteEngine` (stdlib `sqlite3`, default, no setup) and `MariaDbEngine` (optional).
+- `SqliteEngine`: a fresh in-memory database per execution, loaded from the exercise's seed script; an *authorizer* allows only `SELECT` and reads (no `ATTACH`, `PRAGMA`, `load_extension`, writes); a progress handler stops the query after 2 s; one statement only; at most 200 rows returned.
+- `MariaDbEngine`: the stdlib has no MySQL driver and the product is stdlib-only, so queries go through `docker exec <container> mariadb --batch` with a read-only user, `max_statement_time`, no network for the container, memory and CPU limits. It is started by `docker compose --profile mariadb up`; without it, the exercises marked `engine: mariadb` are simply not offered. It is validated in CI (a service container) and on the owner's machine; this server has no Docker.
+- Exercises are dialect-neutral by default and run on both; those needing MySQL/MariaDB-only features carry `engine: mariadb`.
+- **Hidden second dataset.** Each exercise has a visible dataset and a hidden one with different rows. A submission passes only if its result equals the expected result on both, so hard-coded answers fail.
+- Result comparison: same columns and same rows; order matters only when the exercise asks for an order.
+
+**SQL content (original schemas and data, synthetic)**
+Three business schemas: *shop* (customers, products, orders, order_items), *hr* (employees, departments, salaries), *support* (tickets, agents, customers). First release: 24 exercises across levels (selection and filtering, joins, grouping and HAVING, subqueries, CASE including `CASE` in `ORDER BY`, CTEs, window functions), each with a lesson card (concept, example, TL;DR), expected output, solution and explanation. A new item type `sql` is added to the exam model; the SQL module can mix `sql` items and the existing multiple-choice ones.
+
+**Java certification module**
+- New module `java-cert` ("Java certification, 17 / 21 / 25"). The old `java-trivia` stays available as legacy practice but is no longer in the default module list.
+- Single-answer and multiple-answer ("choose two") questions with a code snippet, 4–5 plausible options (the length-bias validator applies), explanation, official source (JLS, JDK documentation, JEP) and `min_java` so the form's Java version filters them.
+- First release: about 60 questions (20 per version). Topics by version are listed from the official release notes before writing: 17 (records, sealed classes, switch expressions, text blocks, pattern matching for `instanceof`), 21 (record patterns, pattern matching for `switch`, sequenced collections, virtual threads), 25 (the features finalized in that release, taken from the JDK 25 release notes).
+- Questions whose answer depends on running code are verified on the JVM. This server has JDK 21: JDK 25 questions stay `draft` and flagged *unverified* until a JDK 25 is available; they are not offered by default until then.
+
+## Acceptance criteria
+1. *Given* an SQL exercise, *when* I press Run with a valid query, *then* I see the result table; with an invalid one, the engine's message, without a stack trace.
+2. *Given* a query with `DROP`, `ATTACH`, `PRAGMA` or two statements, *then* it is rejected with a clear message and nothing changes.
+3. *Given* `SELECT * FROM a CROSS JOIN a CROSS JOIN a ...` that would run too long, *then* it stops within about 2 s with a timeout message and the server stays responsive.
+4. *Given* a query that hard-codes the visible answer, *when* I submit, *then* it fails on the hidden dataset.
+5. *Given* the MariaDB profile is not running, *then* no `engine: mariadb` exercise is offered and nothing errors.
+6. *Given* every SQL exercise, *then* its reference solution passes on both datasets in SQLite (and on MariaDB in CI when applicable) and a wrong solution fails.
+7. *Given* the form with Java 17 selected, *then* no question with `min_java` 21 or 25 appears.
+8. *Given* `tools/validate_bank.py --strict-quality`, *then* the new questions pass, and every question names an official source.
+
+## Verification
+Python tests for 1–5 and 7 using the throwaway server helpers; `tools/validate.py` extended to run every exercise's reference and wrong solutions; a CI job for MariaDB; the owner tries three exercises and the container on his Mac and records it here.
+
+## Security and content rules
+User SQL is executed code: the authorizer, timeout, row cap and read-only user are mandatory, and a test covers each. Seeds and lessons are original. Certification questions follow `docs/CONTENT-GUIDELINES.md`: public topics only, own wording, official sources, no logos, an explicit non-affiliation note. Premium content stays outside this repository.
+
+## Open questions
+- MariaDB or MySQL as the container image: MariaDB is proposed (compatible syntax, simpler licensing); confirm when the batch starts.
+
+## Resumen (ES)
+SQL con lección + ejercicio + editor + botón Ejecutar (ves la tabla) + Enviar (se califica), sobre tablas de negocio (ventas, empleados, soporte), 24 ejercicios iniciales. Funciona sin instalar nada con SQLite; si quieres MySQL/MariaDB, se activa un contenedor opcional. Cada ejercicio se prueba con datos ocultos distintos para que no se pueda "hacer trampa", y las consultas peligrosas o muy lentas se bloquean. El módulo "Predice la salida" se reemplaza por uno de preguntas de opción múltiple para Java 17, 21 y 25 (unas 60); las de Java 25 quedan marcadas como sin verificar hasta contar con un JDK 25.

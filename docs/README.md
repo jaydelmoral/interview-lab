@@ -9,4 +9,5 @@
 | [API.md](API.md) | HTTP endpoints |
 | [SECURITY-MODEL.md](SECURITY-MODEL.md) | Threat model and mitigations |
 | [CONTENT-GUIDELINES.md](CONTENT-GUIDELINES.md) | How to write exercises without legal trouble |
+| [specs/](specs/README.md) | Short specs written and approved before each batch of work |
 | [ROADMAP.md](ROADMAP.md) | What is next |
