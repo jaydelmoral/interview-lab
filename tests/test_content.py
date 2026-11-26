@@ -51,7 +51,7 @@ class Grading(unittest.TestCase):
     def test_reference_solutions_score_100_and_starters_do_not(self):
         for d in PROBLEMS:
             m = json.loads((d / "meta.json").read_text())
-            if m.get("kind") == "quiz":
+            if m.get("kind") == "quiz" or m.get("language") == "sql":      # SQL exercises are graded by tests/test_sql.py and tools/validate.py
                 continue
             with self.subTest(problem=d.name):
                 ref = sorted((d / "reference").glob("*.java"))[0]
