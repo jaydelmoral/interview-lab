@@ -215,13 +215,15 @@ def issues_have_error(issues):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     run = "--no-run" not in sys.argv
-    if run and not (G.shutil.which("javac") and G.shutil.which("java")):
+    if run and "--sql-only" not in sys.argv and not (G.shutil.which("javac") and G.shutil.which("java")):
         print("JDK 21 not found: running with --no-run")
         run = False
     dirs = []
     for base in G.PROBLEM_DIRS:
         if base.is_dir():
             dirs += [d for d in sorted(base.iterdir()) if (d / "meta.json").exists()]
+    if "--sql-only" in sys.argv:                      # for the MariaDB job: only the SQL exercises
+        dirs = [d for d in dirs if json.loads((d / "meta.json").read_text()).get("language") == "sql"]
     if args:
         dirs = [d for d in dirs if d.name in args]
         if not dirs:

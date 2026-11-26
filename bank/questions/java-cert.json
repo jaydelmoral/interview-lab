@@ -1,0 +1,720 @@
+[
+ {
+  "id": "jcert-17-001",
+  "type": "mcq",
+  "module": "java-cert",
+  "level": "jr",
+  "lang": "java",
+  "min_java": 17,
+  "tags": [
+   "java-17",
+   "records"
+  ],
+  "cert": {
+   "program": "Java SE 17 certification topics",
+   "topic": "Records"
+  },
+  "q": {
+   "en": "What does this program print?",
+   "es": "¿Qué imprime este programa?"
+  },
+  "options": [
+   {
+    "en": "Point(x=1, y=2)",
+    "es": "Point(x=1, y=2)"
+   },
+   {
+    "en": "Point[x=1, y=2]",
+    "es": "Point[x=1, y=2]"
+   },
+   {
+    "en": "Point{x=1, y=2}",
+    "es": "Point{x=1, y=2}"
+   },
+   {
+    "en": "Main$Point@7a81197d",
+    "es": "Main$Point@7a81197d"
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "explain": {
+   "en": "A record gets a generated toString that shows its name and its components in the form Point[x=1, y=2].",
+   "es": "Un record recibe un toString generado que muestra su nombre y sus componentes con la forma Point[x=1, y=2]."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "Java SE 17: Record Classes",
+    "url": "https://docs.oracle.com/en/java/javase/17/language/records.html"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  },
+  "code": "public class Main {\n    record Point(int x, int y) { }\n\n    public static void main(String[] args) {\n        System.out.println(new Point(1, 2));\n    }\n}"
+ },
+ {
+  "id": "jcert-17-002",
+  "type": "mcq",
+  "module": "java-cert",
+  "level": "mid",
+  "lang": "java",
+  "min_java": 17,
+  "tags": [
+   "java-17",
+   "text-blocks",
+   "strings"
+  ],
+  "cert": {
+   "program": "Java SE 17 certification topics",
+   "topic": "Text blocks"
+  },
+  "q": {
+   "en": "What does this program print?",
+   "es": "¿Qué imprime este programa?"
+  },
+  "options": [
+   {
+    "en": "[[    Hello], [      World]]",
+    "es": "[[    Hello], [      World]]"
+   },
+   {
+    "en": "[[Hello], [World]]",
+    "es": "[[Hello], [World]]"
+   },
+   {
+    "en": "[[Hello], [  World]]",
+    "es": "[[Hello], [  World]]"
+   },
+   {
+    "en": "[[Hello], [  World], []]",
+    "es": "[[Hello], [  World], []]"
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "explain": {
+   "en": "The compiler removes the incidental indentation shared by all lines (the least indented line decides it), so Hello loses all its spaces and World keeps its 2 extra ones.",
+   "es": "El compilador quita la sangría incidental común a todas las líneas (la menos sangrada manda), así que Hello pierde todos sus espacios y World conserva sus 2 extra."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "Java SE 17: Programmer's Guide to Text Blocks",
+    "url": "https://docs.oracle.com/en/java/javase/17/text-blocks/index.html"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  },
+  "code": "public class Main {\n    public static void main(String[] args) {\n        String s = \"\"\"\n            Hello\n              World\"\"\";\n        System.out.println(s.lines().map(l -> \"[\" + l + \"]\").toList());\n    }\n}"
+ },
+ {
+  "id": "jcert-17-004",
+  "type": "mcq",
+  "module": "java-cert",
+  "level": "jr",
+  "lang": "java",
+  "min_java": 17,
+  "tags": [
+   "java-17",
+   "instanceof",
+   "pattern-matching"
+  ],
+  "cert": {
+   "program": "Java SE 17 certification topics",
+   "topic": "Pattern matching for instanceof"
+  },
+  "q": {
+   "en": "What does this program print?",
+   "es": "¿Qué imprime este programa?"
+  },
+  "options": [
+   {
+    "en": "no",
+    "es": "no"
+   },
+   {
+    "en": "17 JAVA",
+    "es": "17 JAVA"
+   },
+   {
+    "en": "JAVA17",
+    "es": "JAVA17"
+   },
+   {
+    "en": "JAVA 17",
+    "es": "JAVA 17"
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "explain": {
+   "en": "The pattern variable s is bound when o is a String, and it is in scope in the rest of the && condition and in the if branch. The text has 7 characters, so the branch runs.",
+   "es": "La variable de patrón s se enlaza cuando o es un String, y está en alcance en el resto de la condición && y en la rama if. El texto tiene 7 caracteres, así que corre la rama."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "Java SE 17: Pattern Matching for instanceof",
+    "url": "https://docs.oracle.com/en/java/javase/17/language/pattern-matching-instanceof-operator.html"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  },
+  "code": "public class Main {\n    public static void main(String[] args) {\n        Object o = \"Java 17\";\n        if (o instanceof String s && s.length() > 5) {\n            System.out.println(s.toUpperCase());\n        } else {\n            System.out.println(\"no\");\n        }\n    }\n}"
+ },
+ {
+  "id": "jcert-17-010",
+  "type": "mcq",
+  "module": "java-cert",
+  "level": "mid",
+  "lang": "java",
+  "min_java": 17,
+  "tags": [
+   "java-17",
+   "integer",
+   "equality"
+  ],
+  "cert": {
+   "program": "Java SE 17 certification topics",
+   "topic": "Wrapper caching"
+  },
+  "q": {
+   "en": "What does this program print?",
+   "es": "¿Qué imprime este programa?"
+  },
+  "options": [
+   {
+    "en": "true true",
+    "es": "true true"
+   },
+   {
+    "en": "false false",
+    "es": "false false"
+   },
+   {
+    "en": "false true",
+    "es": "false true"
+   },
+   {
+    "en": "true false",
+    "es": "true false"
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "explain": {
+   "en": "Boxing uses Integer.valueOf, which caches the values from -128 to 127; == compares references, so 127 is shared and 128 produces two objects.",
+   "es": "El encapsulado usa Integer.valueOf, que guarda en caché de -128 a 127; == compara referencias, así que 127 se comparte y 128 produce dos objetos."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "JLS 17, 5.1.7 Boxing Conversion",
+    "url": "https://docs.oracle.com/javase/specs/jls/se17/html/jls-5.html#jls-5.1.7"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  },
+  "code": "public class Main {\n    public static void main(String[] args) {\n        Integer a = 127, b = 127;\n        Integer c = 128, d = 128;\n        System.out.println((a == b) + \" \" + (c == d));\n    }\n}"
+ },
+ {
+  "id": "jcert-17-012",
+  "type": "mcq",
+  "module": "java-cert",
+  "level": "mid",
+  "lang": "java",
+  "min_java": 17,
+  "tags": [
+   "java-17",
+   "exceptions",
+   "finally"
+  ],
+  "cert": {
+   "program": "Java SE 17 certification topics",
+   "topic": "try/finally"
+  },
+  "q": {
+   "en": "What does this program print?",
+   "es": "¿Qué imprime este programa?"
+  },
+  "options": [
+   {
+    "en": "F1",
+    "es": "F1"
+   },
+   {
+    "en": "1F",
+    "es": "1F"
+   },
+   {
+    "en": "1",
+    "es": "1"
+   },
+   {
+    "en": "F",
+    "es": "F"
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "explain": {
+   "en": "The return value is computed first, then finally runs (printing F), and only then does the method return 1 to the caller, which prints it.",
+   "es": "El valor de retorno se calcula primero, luego corre finally (imprime F) y solo después el método devuelve 1 a quien lo llamó, que lo imprime."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "JLS 17, 14.20.2 try-finally",
+    "url": "https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html#jls-14.20.2"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  },
+  "code": "public class Main {\n    static int f() {\n        try {\n            return 1;\n        } finally {\n            System.out.print(\"F\");\n        }\n    }\n\n    public static void main(String[] args) {\n        System.out.println(f());\n    }\n}"
+ },
+ {
+  "id": "jcert-17-016",
+  "type": "mcq",
+  "module": "java-cert",
+  "level": "jr",
+  "lang": "java",
+  "min_java": 17,
+  "tags": [
+   "java-17",
+   "strings"
+  ],
+  "cert": {
+   "program": "Java SE 17 certification topics",
+   "topic": "String immutability"
+  },
+  "q": {
+   "en": "What does this program print?",
+   "es": "¿Qué imprime este programa?"
+  },
+  "options": [
+   {
+    "en": "abc",
+    "es": "abc"
+   },
+   {
+    "en": "a",
+    "es": "a"
+   },
+   {
+    "en": "ac",
+    "es": "ac"
+   },
+   {
+    "en": "ab",
+    "es": "ab"
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "explain": {
+   "en": "Strings are immutable: s.concat(\"b\") returns a new String that nobody keeps, while s += \"c\" assigns the new String to s.",
+   "es": "Los String son inmutables: s.concat(\"b\") devuelve un String nuevo que nadie guarda, mientras que s += \"c\" asigna el nuevo String a s."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "Java SE 17 API: String",
+    "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/String.html"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  },
+  "code": "public class Main {\n    public static void main(String[] args) {\n        String s = \"a\";\n        s.concat(\"b\");\n        s += \"c\";\n        System.out.println(s);\n    }\n}"
+ },
+ {
+  "id": "jcert-21-001",
+  "type": "mcq",
+  "module": "java-cert",
+  "level": "mid",
+  "lang": "java",
+  "min_java": 21,
+  "tags": [
+   "java-21",
+   "records",
+   "pattern-matching"
+  ],
+  "cert": {
+   "program": "Java SE 21 certification topics",
+   "topic": "Record patterns"
+  },
+  "q": {
+   "en": "What does this program print?",
+   "es": "¿Qué imprime este programa?"
+  },
+  "options": [
+   {
+    "en": "34",
+    "es": "34"
+   },
+   {
+    "en": "12",
+    "es": "12"
+   },
+   {
+    "en": "7",
+    "es": "7"
+   },
+   {
+    "en": "Nothing is printed",
+    "es": "Nothing is printed"
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "explain": {
+   "en": "A record pattern checks the type and deconstructs the components into the variables x and y; they are ints, so x + y is 7 (not string concatenation).",
+   "es": "Un patrón de record comprueba el tipo y descompone los componentes en las variables x e y; son int, así que x + y es 7 (no una concatenación de texto)."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "Java SE 21: Record Patterns",
+    "url": "https://docs.oracle.com/en/java/javase/21/language/record-patterns.html"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  },
+  "code": "public class Main {\n    record Point(int x, int y) { }\n\n    public static void main(String[] args) {\n        Object o = new Point(3, 4);\n        if (o instanceof Point(int x, int y)) {\n            System.out.println(x + y);\n        }\n    }\n}"
+ },
+ {
+  "id": "jcert-21-002",
+  "type": "mcq",
+  "module": "java-cert",
+  "level": "mid",
+  "lang": "java",
+  "min_java": 21,
+  "tags": [
+   "java-21",
+   "switch",
+   "pattern-matching",
+   "guards"
+  ],
+  "cert": {
+   "program": "Java SE 21 certification topics",
+   "topic": "Pattern matching for switch"
+  },
+  "q": {
+   "en": "What does this program print?",
+   "es": "¿Qué imprime este programa?"
+  },
+  "options": [
+   {
+    "en": "int int str other",
+    "es": "int int str other"
+   },
+   {
+    "en": "big big str other",
+    "es": "big big str other"
+   },
+   {
+    "en": "int big str other",
+    "es": "int big str other"
+   },
+   {
+    "en": "int big str str",
+    "es": "int big str str"
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "explain": {
+   "en": "Cases are tried in order: a guard (when) refines a pattern. 5 fails the guard and matches the plain Integer case; 50 passes the guard; 2.0 is a Double, so it falls to default.",
+   "es": "Los casos se prueban en orden: una guarda (when) afina un patrón. 5 no cumple la guarda y entra al caso Integer simple; 50 cumple la guarda; 2.0 es un Double, así que va a default."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "Java SE 21: Pattern Matching for switch",
+    "url": "https://docs.oracle.com/en/java/javase/21/language/pattern-matching-switch-expressions-and-statements.html"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  },
+  "code": "public class Main {\n    static String f(Object o) {\n        return switch (o) {\n            case Integer i when i > 10 -> \"big\";\n            case Integer i -> \"int\";\n            case String s -> \"str\";\n            default -> \"other\";\n        };\n    }\n\n    public static void main(String[] args) {\n        System.out.println(f(5) + \" \" + f(50) + \" \" + f(\"x\") + \" \" + f(2.0));\n    }\n}"
+ },
+ {
+  "id": "jcert-21-004",
+  "type": "mcq",
+  "module": "java-cert",
+  "level": "mid",
+  "lang": "java",
+  "min_java": 21,
+  "tags": [
+   "java-21",
+   "collections",
+   "sequenced"
+  ],
+  "cert": {
+   "program": "Java SE 21 certification topics",
+   "topic": "Sequenced collections"
+  },
+  "q": {
+   "en": "What does this program print?",
+   "es": "¿Qué imprime este programa?"
+  },
+  "options": [
+   {
+    "en": "[0, 1, 2, 3]",
+    "es": "[0, 1, 2, 3]"
+   },
+   {
+    "en": "[3, 2, 1, 0]",
+    "es": "[3, 2, 1, 0]"
+   },
+   {
+    "en": "[3, 2, 1]",
+    "es": "[3, 2, 1]"
+   },
+   {
+    "en": "[1, 2, 3, 0]",
+    "es": "[1, 2, 3, 0]"
+   }
+  ],
+  "answer": [
+   1
+  ],
+  "explain": {
+   "en": "Java 21 adds addFirst and reversed() to List through SequencedCollection: the list becomes [0, 1, 2, 3] and reversed() shows it backwards as a view.",
+   "es": "Java 21 agrega addFirst y reversed() a List mediante SequencedCollection: la lista queda [0, 1, 2, 3] y reversed() la muestra al revés como una vista."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "JEP 431: Sequenced Collections",
+    "url": "https://openjdk.org/jeps/431"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  },
+  "code": "import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> l = new ArrayList<>(List.of(1, 2, 3));\n        l.addFirst(0);\n        System.out.println(l.reversed());\n    }\n}"
+ },
+ {
+  "id": "jcert-21-005",
+  "type": "mcq",
+  "module": "java-cert",
+  "level": "mid",
+  "lang": "java",
+  "min_java": 21,
+  "tags": [
+   "java-21",
+   "concurrency",
+   "virtual-threads"
+  ],
+  "cert": {
+   "program": "Java SE 21 certification topics",
+   "topic": "Virtual threads"
+  },
+  "q": {
+   "en": "What does this program print?",
+   "es": "¿Qué imprime este programa?"
+  },
+  "options": [
+   {
+    "en": "true false",
+    "es": "true false"
+   },
+   {
+    "en": "false true",
+    "es": "false true"
+   },
+   {
+    "en": "true true",
+    "es": "true true"
+   },
+   {
+    "en": "false false",
+    "es": "false false"
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "explain": {
+   "en": "A virtual thread is always a daemon thread: it never keeps the JVM alive, and that cannot be changed.",
+   "es": "Un hilo virtual es siempre un hilo daemon: nunca mantiene viva la JVM y eso no se puede cambiar."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "JEP 444: Virtual Threads",
+    "url": "https://openjdk.org/jeps/444"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  },
+  "code": "public class Main {\n    public static void main(String[] args) {\n        Thread t = Thread.ofVirtual().unstarted(() -> { });\n        System.out.println(t.isVirtual() + \" \" + t.isDaemon());\n    }\n}"
+ },
+ {
+  "id": "jcert-21-008",
+  "type": "mcq",
+  "module": "java-cert",
+  "level": "jr",
+  "lang": "java",
+  "min_java": 21,
+  "tags": [
+   "java-21",
+   "math"
+  ],
+  "cert": {
+   "program": "Java SE 21 certification topics",
+   "topic": "Math.clamp"
+  },
+  "q": {
+   "en": "What does this program print?",
+   "es": "¿Qué imprime este programa?"
+  },
+  "options": [
+   {
+    "en": "15 -5",
+    "es": "15 -5"
+   },
+   {
+    "en": "10 10",
+    "es": "10 10"
+   },
+   {
+    "en": "10 0",
+    "es": "10 0"
+   },
+   {
+    "en": "0 0",
+    "es": "0 0"
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "explain": {
+   "en": "Math.clamp(value, min, max), added in Java 21, limits the value to the range: 15 becomes 10 and -5 becomes 0.",
+   "es": "Math.clamp(valor, mín, máx), agregado en Java 21, limita el valor al rango: 15 pasa a 10 y -5 pasa a 0."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "Java SE 21 API: Math.clamp",
+    "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  },
+  "code": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(Math.clamp(15, 0, 10) + \" \" + Math.clamp(-5L, 0, 10));\n    }\n}"
+ },
+ {
+  "id": "jcert-21-010",
+  "type": "mcq",
+  "module": "java-cert",
+  "level": "sr",
+  "lang": "java",
+  "min_java": 21,
+  "tags": [
+   "java-21",
+   "records",
+   "pattern-matching"
+  ],
+  "cert": {
+   "program": "Java SE 21 certification topics",
+   "topic": "Nested record patterns"
+  },
+  "q": {
+   "en": "What does this program print?",
+   "es": "¿Qué imprime este programa?"
+  },
+  "options": [
+   {
+    "en": "1",
+    "es": "1"
+   },
+   {
+    "en": "Nothing is printed",
+    "es": "Nothing is printed"
+   },
+   {
+    "en": "2",
+    "es": "2"
+   },
+   {
+    "en": "It does not compile",
+    "es": "It does not compile"
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "explain": {
+   "en": "Record patterns nest: the outer Box matches, its content matches the inner Box, and that content is a String bound to s, whose length is 2.",
+   "es": "Los patrones de record se anidan: el Box externo coincide, su contenido coincide con el Box interno y ese contenido es un String enlazado a s, cuya longitud es 2."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "Java SE 21: Record Patterns",
+    "url": "https://docs.oracle.com/en/java/javase/21/language/record-patterns.html"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  },
+  "code": "public class Main {\n    record Box(Object content) { }\n\n    public static void main(String[] args) {\n        Object o = new Box(new Box(\"hi\"));\n        if (o instanceof Box(Box(String s))) {\n            System.out.println(s.length());\n        }\n    }\n}"
+ }
+]

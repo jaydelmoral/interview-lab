@@ -8,7 +8,7 @@ addStrings({
     reportTitle: 'Reporte final', overall: 'Resultado global', perSection: 'Por sección', weak: 'Temas a reforzar', none: 'Sin temas débiles detectados.', review: 'Repasa', good: 'Bien',
     retake: 'Repetir este simulacro', another: 'Crear otro simulacro', notes: 'Avisos', notFound: 'No se encontró ese simulacro.', quizHint: 'Escribe exactamente lo que imprimirá el fragmento, o el nombre de la excepción.',
     run: 'Ejecutar', runWait: 'Ejecutando…', yourQuery: 'Resultado de tu consulta', nRows: n => (n === 1 ? '1 fila' : n + ' filas'), cut: 'Se muestran solo las primeras filas.', noRun: 'La consulta no se pudo ejecutar.', lesson: 'Lección', tablesT: 'Tablas de datos', sampleRows: 'Primeras filas', multiHint: 'Elige todas las correctas', singleHint: 'Elige una', score: 'Puntaje', expand: 'Ampliar editor', collapse: 'Mostrar enunciado', fontSmaller: 'Letra más pequeña', fontLarger: 'Letra más grande', split: 'Cambiar el ancho del enunciado',
-    draft: 'Borrador', draftHint: 'Pregunta escrita con IA, aún sin revisión humana: contrástala con las fuentes antes de fiarte.', sourcesLbl: 'Fuentes',
+    unverified: 'Sin verificar', unverifiedHint: 'Esta pregunta trata una función de una versión de Java que aún no se pudo ejecutar para comprobar la respuesta: contrástala con las fuentes.', draft: 'Borrador', draftHint: 'Pregunta escrita con IA, aún sin revisión humana: contrástala con las fuentes antes de fiarte.', sourcesLbl: 'Fuentes',
     saveFail: 'No se pudo guardar este simulacro en el historial. El reporte de abajo está completo; puedes reintentar el guardado.', saveRetry: 'Reintentar guardado', saveBusy: 'Guardando…', saveOk: 'Guardado en el historial.'
   },
   en: {
@@ -20,7 +20,7 @@ addStrings({
     reportTitle: 'Final report', overall: 'Overall result', perSection: 'By section', weak: 'Topics to reinforce', none: 'No weak topics detected.', review: 'Review', good: 'Good',
     retake: 'Retake this simulation', another: 'Create another simulation', notes: 'Notes', notFound: 'That simulation was not found.', quizHint: 'Write exactly what the snippet prints, or the exception name.',
     run: 'Run', runWait: 'Running…', yourQuery: 'Your query result', nRows: n => (n === 1 ? '1 row' : n + ' rows'), cut: 'Only the first rows are shown.', noRun: 'The query could not run.', lesson: 'Lesson', tablesT: 'Data tables', sampleRows: 'First rows', multiHint: 'Pick all correct answers', singleHint: 'Pick one', score: 'Score', expand: 'Expand editor', collapse: 'Show statement', fontSmaller: 'Smaller font', fontLarger: 'Larger font', split: 'Resize the statement',
-    draft: 'Draft', draftHint: 'AI-written question not yet reviewed by a human: check it against the sources before relying on it.', sourcesLbl: 'Sources',
+    unverified: 'Unverified', unverifiedHint: 'This question is about a feature of a Java version the answer could not be run against: check it against the sources.', draft: 'Draft', draftHint: 'AI-written question not yet reviewed by a human: check it against the sources before relying on it.', sourcesLbl: 'Sources',
     saveFail: 'This simulation could not be saved to the history. The report below is complete; you can retry saving.', saveRetry: 'Retry saving', saveBusy: 'Saving…', saveOk: 'Saved to the history.'
   }
 });
@@ -118,10 +118,10 @@ function renderQuestions(results){
   (results ? results.items : []).forEach(r => byKey[r.key] = r);
   $('body').innerHTML = '<div class="card">' + sec.items.map((it, n) => {
     const r = byKey[it.key], lock = results ? 'disabled' : '';
-    const badge = it.type === 'mcq' && it.review && it.review !== 'reviewed' ? ` <span class="chip" title="${esc(T('draftHint'))}">${esc(T('draft'))}</span>` : '';
+    const badge = (it.type === 'mcq' && it.review && it.review !== 'reviewed' ? ` <span class="chip" title="${esc(T('draftHint'))}">${esc(T('draft'))}</span>` : '') + (it.unverified ? ` <span class="chip" title="${esc(T('unverifiedHint'))}">${esc(T('unverified'))}</span>` : '');
     let h = `<div class="q" data-key="${esc(it.key)}"><div class="cat">${n + 1}. ${esc(it.topic || '')}${badge}</div>`;
     if (it.type === 'mcq') {
-      h += `<p><b>${esc(it.q)}</b> <span class="muted">(${esc(T(it.multi ? 'multiHint' : 'singleHint'))})</span></p>` + it.options.map((o, k) => {
+      h += `<p><b>${esc(it.q)}</b> <span class="muted">(${esc(T(it.multi ? 'multiHint' : 'singleHint'))})</span></p>` + (it.code ? `<pre class="qcode"><code>${esc(it.code)}</code></pre>` : '') + it.options.map((o, k) => {
         const cls = r ? ((r.expected_index || []).includes(k) ? 'right' : (answers[it.key] && [].concat(answers[it.key]).includes(k) ? 'wrong' : '')) : '';
         const chk = [].concat(answers[it.key] === undefined ? [] : answers[it.key]).includes(k) ? 'checked' : '';
         return `<label class="opt ${cls}"><input type="${it.multi ? 'checkbox' : 'radio'}" name="${esc(it.key)}" value="${k}" ${chk} ${lock}><span>${esc(o)}</span></label>`;

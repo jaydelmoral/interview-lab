@@ -19,3 +19,27 @@ services:
     cpus: 2.0
     user: "${ILAB_UID:-1000}:${ILAB_GID:-1000}"   # so the container can write to ./workspace (Linux: ILAB_UID=$(id -u) ILAB_GID=$(id -g))
     restart: unless-stopped
+
+  # Optional MariaDB for the SQL exercises that need real MySQL/MariaDB (docker compose --profile mariadb up -d).
+  # It publishes no port and sits on an internal network: it is only reachable through `docker exec` from the same computer.
+  # Use it when you run the app directly (python3 server.py) with ILAB_MARIADB_CONTAINER=ilab-mariadb; see docs/INSTALL.md.
+  mariadb:
+    profiles: ["mariadb"]
+    image: mariadb:11
+    container_name: ilab-mariadb
+    environment:
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"      # safe here: nothing outside the container can connect
+    volumes:
+      - ./docker/mariadb-init.sql:/docker-entrypoint-initdb.d/10-ilab-readonly.sql:ro
+    networks: [sql]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 512m
+    cpus: 1.0
+    restart: unless-stopped
+
+networks:
+  sql:
+    internal: true                                # no route to the outside world
+

@@ -14,10 +14,11 @@ import time
 from typing import Callable, Optional
 
 LEVELS = {"jr": 0, "mid": 1, "sr": 2, "staff": 3, "principal": 4, "any": 1}
-MODULE_ORDER = ["coding", "java-trivia", "sql", "sql-lab", "qa", "microservices", "devops", "architecture", "security", "unix", "mybank"]
+MODULE_ORDER = ["coding", "java-trivia", "java-cert", "sql", "sql-lab", "qa", "microservices", "devops", "architecture", "security", "unix", "mybank"]
 TITLES = {
     "coding": {"es": "Código y Big O", "en": "Coding and Big O"},
     "java-trivia": {"es": "Predice la salida (Java)", "en": "Predict the output (Java)"},
+    "java-cert": {"es": "Java: preguntas tipo certificación (17 / 21 / 25)", "en": "Java: certification-style questions (17 / 21 / 25)"},
     "sql": {"es": "SQL", "en": "SQL"},
     "sql-lab": {"es": "SQL práctico (consultas con datos de negocio)", "en": "Hands-on SQL (queries on business data)"},
     "qa": {"es": "QA: TDD y BDD", "en": "QA: TDD and BDD"},
@@ -29,9 +30,9 @@ TITLES = {
     "mybank": {"es": "Mi banco (enlaces y notas)", "en": "My bank (links and notes)"},
 }
 MIN_PER_ITEM = {"mcq": 1.5, "output": 1.0, "flash": 1.0}          # standard timers; coding uses each problem's own limit
-DEFAULT_COUNT = {"coding": {"jr": 2, "mid": 2, "sr": 3, "staff": 3, "principal": 3}, "sql-lab": 3, "java-trivia": 10, "mybank": 10, "default": 8}
+DEFAULT_COUNT = {"coding": {"jr": 2, "mid": 2, "sr": 3, "staff": 3, "principal": 3}, "sql-lab": 3, "java-trivia": 10, "java-cert": 10, "mybank": 10, "default": 8}
 PACE = {"tight": 0.8, "standard": 1.0, "relaxed": 1.25}
-JAVA_ONLY_MODULES = ("coding", "java-trivia")
+JAVA_ONLY_MODULES = ("coding", "java-trivia", "java-cert")
 
 Resolver = Callable[[dict], Optional[dict]]
 
@@ -166,8 +167,13 @@ def public_item(exam_id: str, ref: dict, item: Optional[dict], lang: str) -> Opt
     if t == "flash":
         return {"key": key, "type": "flash", "q": pick(item["q"], lang), "a": pick(item["a"], lang)}
     order = option_order(exam_id, key, len(item["options"]))
-    return {"key": key, "type": "mcq", "q": pick(item["q"], lang), "review": (item.get("review") or {}).get("status", "draft"),
-            "options": [pick(item["options"][i], lang) for i in order], "multi": len(item["answer"]) > 1}
+    out = {"key": key, "type": "mcq", "q": pick(item["q"], lang), "review": (item.get("review") or {}).get("status", "draft"),
+           "options": [pick(item["options"][i], lang) for i in order], "multi": len(item["answer"]) > 1}
+    if isinstance(item.get("code"), str) and item["code"].strip():      # a snippet shown under the question (certification-style questions)
+        out["code"] = item["code"]
+    if item.get("unverified"):
+        out["unverified"] = True
+    return out
 
 
 def public_exam(exam: dict, resolve: Resolver, lang: str) -> dict:

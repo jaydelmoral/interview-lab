@@ -107,7 +107,7 @@ class FsCatalog:
         for lst in self._question_lists():
             for q in self._valid(lst):
                 out.append({"ref": {"t": "mcq", "id": q["id"]}, "module": str(q.get("module", "unknown")), "level": _level(q.get("level")),
-                            "min_java": 0, "language": q.get("lang", "any"), "tags": _tags(q.get("tags")), "minutes": MIN_PER_ITEM["mcq"]})
+                            "min_java": _int(q.get("min_java"), 0), "language": q.get("lang", "any"), "tags": _tags(q.get("tags")), "minutes": MIN_PER_ITEM["mcq"]})
         for bank in self._json_files("banks"):
             if not isinstance(bank, dict) or not isinstance(bank.get("id"), str):
                 continue

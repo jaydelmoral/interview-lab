@@ -1,6 +1,6 @@
 # Spec 0003: Business-case SQL practice and Java certification questions
 
-- **Status:** Draft
+- **Status:** Done, with the exceptions listed below (2026-11-25)
 - **Date:** 2026-11-25
 - **Owner:** Javier Morales Barrera
 
@@ -50,7 +50,16 @@ Python tests for 1–5 and 7 using the throwaway server helpers; `tools/validate
 User SQL is executed code: the authorizer, timeout, row cap and read-only user are mandatory, and a test covers each. Seeds and lessons are original. Certification questions follow `docs/CONTENT-GUIDELINES.md`: public topics only, own wording, official sources, no logos, an explicit non-affiliation note. Premium content stays outside this repository.
 
 ## Open questions
-- MariaDB or MySQL as the container image: MariaDB is proposed (compatible syntax, simpler licensing); confirm when the batch starts.
+None blocking (MariaDB was chosen as the container image: compatible syntax, simpler licensing).
+
+## Result (2026-11-25)
+Branch `lote-3-sql-java-cert`. Decisions that differ from the draft:
+- SQL exercises live in their **own module** `sql-lab` (not mixed into the multiple-choice `sql` module): a section is either an exercise section or a question section. Decision recorded in [ADR-0025](../architecture/adr/0025-sql-practice-engines-and-hidden-data.md).
+- An SQL exercise is a normal problem (`language: "sql"`), so scoring, attempts, history and sections are the existing ones; the free-practice page stays Java-only.
+- 24 exercises (jr 7, mid 9, sr 8) over the datasets `shop`, `hr` and `support`, all dialect-neutral (no exercise needs `engine: "mariadb"` yet).
+- Java certification: module `java-cert`, **37 questions**: 12 free in `bank/questions/java-cert.json` (6 for Java 17, 6 for 21, snippets compiled and run in `tests/test_javacert.py`) and 25 in the private pack `packs/interview-lab-java-cert` (Java 17: 10, Java 21: 8, Java 25: 7). 30 answers come from compiling with `javac --release N` and running on JDK 21; the 7 for Java 25 are flagged `unverified` (no JDK 25 here) and are not in the free set. Fewer than the draft's 60: quality over count; more can be added with the same generator.
+- Verified here: 27 SQL tests, the 5 java-cert tests, the browser check in the owner's Chrome (lesson, tables, Run, Submit = 100/100).
+- **Not verified here:** the MariaDB engine against a real container (only against a fake `docker exec` in `tests/test_sql.py`); it runs in the new CI job `mariadb` and on the owner's machine. Mobile and dark theme of the SQL screen.
 
 ## Resumen (ES)
 SQL con lección + ejercicio + editor + botón Ejecutar (ves la tabla) + Enviar (se califica), sobre tablas de negocio (ventas, empleados, soporte), 24 ejercicios iniciales. Funciona sin instalar nada con SQLite; si quieres MySQL/MariaDB, se activa un contenedor opcional. Cada ejercicio se prueba con datos ocultos distintos para que no se pueda "hacer trampa", y las consultas peligrosas o muy lentas se bloquean. El módulo "Predice la salida" se reemplaza por uno de preguntas de opción múltiple para Java 17, 21 y 25 (unas 60); las de Java 25 quedan marcadas como sin verificar hasta contar con un JDK 25.

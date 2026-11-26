@@ -124,7 +124,7 @@ class MariaDbEngine:
         db = "ilab_" + secrets.token_hex(6)
         started = time.monotonic()
         try:
-            setup = f"CREATE DATABASE `{db}`;\nUSE `{db}`;\n" + "\n".join(seeds) + f"\nGRANT SELECT ON `{db}`.* TO 'ilab_ro'@'%';\n"
+            setup = f"CREATE DATABASE `{db}`;\nUSE `{db}`;\n" + "\n".join(seeds) + f"\nGRANT SELECT ON `{db}`.* TO 'ilab_ro'@'localhost';\nGRANT SELECT ON `{db}`.* TO 'ilab_ro'@'%';\n"
             done = self._exec(["-uroot", "--batch"], setup, 30)
             if done.returncode != 0:
                 raise SqlError("the MariaDB container could not prepare the data: " + done.stderr.strip()[:200])

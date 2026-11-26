@@ -33,3 +33,23 @@ jobs:
           curl -fsS http://127.0.0.1:8765/api/problems | head -c 200
           curl -fsS -X POST http://127.0.0.1:8765/api/analyze -H 'Content-Type: application/json' -d '{"text":"Senior Java 17, Docker"}' | head -c 200
           docker logs ilab
+  mariadb:
+    # The SQL exercises are dialect-neutral: their reference solutions must give the same verdicts on MariaDB as on SQLite.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start MariaDB
+        run: |
+          docker run -d --name ilab-mariadb -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 \
+            -v "$PWD/docker/mariadb-init.sql:/docker-entrypoint-initdb.d/10-ilab-readonly.sql:ro" mariadb:11
+          for i in $(seq 1 60); do docker exec ilab-mariadb mariadb -uroot -e "SELECT 1" >/dev/null 2>&1 && break; sleep 1; done
+          docker exec ilab-mariadb mariadb -uroot -e "SELECT VERSION()"
+      - name: SQL exercises on MariaDB
+        env:
+          ILAB_VALIDATE_ENGINE: mariadb
+          ILAB_MARIADB_CONTAINER: ilab-mariadb
+        run: python3 tools/validate.py --sql-only
+

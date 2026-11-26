@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MODULES = {"sql", "qa", "microservices", "devops", "architecture", "security", "unix"}
+MODULES = {"sql", "qa", "microservices", "devops", "architecture", "security", "unix", "java-cert", "containers"}
 LEVELS = {"jr", "mid", "sr", "staff", "principal", "any"}
 REVIEW_STATUS = {"draft", "reviewed"}
 
@@ -57,6 +57,10 @@ def check_question(q: dict, where: str, errors: list) -> None:
     ans = q.get("answer")
     if not (isinstance(ans, list) and ans and all(isinstance(a, int) and 0 <= a < 4 for a in ans) and len(set(ans)) == len(ans)):
         err("answer must be a non-empty list of distinct indexes 0..3")
+    if "code" in q and not (isinstance(q["code"], str) and q["code"].strip()):
+        err("code, when present, must be a non-empty string")
+    if q.get("module") == "java-cert" and q.get("min_java") not in (17, 21, 25):
+        err("a java-cert question needs min_java 17, 21 or 25")
     if not pair_ok(q.get("explain")):
         err("explain must have non-empty 'en' and 'es'")
     # ---- MUST-HAVE: sources

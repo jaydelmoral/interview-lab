@@ -208,7 +208,7 @@ function renderModules(){
   $('modules').innerHTML = MODS.map(m => {
     const count = m.id === 'mybank' ? BANKS.reduce((a, b) => a + b.items, 0) : m.count;
     const det = DETECT[m.id];
-    const on = first ? (m.id === 'coding' || m.id === 'java-trivia') : checked.has(m.id);
+    const on = first ? (m.id === 'coding' || m.id === 'java-cert') : checked.has(m.id);
     const disabled = count === 0;
     return `<label class="mod ${on && !disabled ? 'on' : ''} ${disabled ? 'off' : ''}"><input type="checkbox" value="${esc(m.id)}" ${on && !disabled ? 'checked' : ''} ${disabled ? 'disabled' : ''}>
       <span><b>${esc(m.title)}</b><span class="muted">${disabled ? esc(T('mNone')) : esc(T('mCount')(count))}</span>

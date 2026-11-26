@@ -56,6 +56,16 @@ All settings are environment variables (none are required).
 | `ILAB_OLLAMA_URL` | `http://127.0.0.1:11434` | Local Ollama daemon. Non-loopback hosts are refused unless `ILAB_OLLAMA_ALLOW_REMOTE=1`. |
 | `ILAB_PACKS_DIR` | `./packs` | Folder with optional content packs (separate repositories, for example a private question bank). |
 
+### Optional: MariaDB for the SQL exercises
+The hands-on SQL exercises run on SQLite out of the box (standard library, nothing to install). To practise on real MariaDB/MySQL (and to get exercises that need it), start the optional container and tell the app its name:
+
+```bash
+docker compose --profile mariadb up -d          # a MariaDB with no published port, on an internal network
+ILAB_MARIADB_CONTAINER=ilab-mariadb python3 server.py
+```
+
+Use it with the **direct** installation (`python3 server.py`): the app talks to the container through `docker exec`, so it needs the `docker` command. Each run seeds a throw-away database, runs your query as a read-only user (SELECT only, with a statement time limit) and drops the database. If the container does not answer, the app starts anyway and simply does not offer the exercises that need MariaDB. `ES:` el contenedor es opcional; sin él todo corre en SQLite.
+
 ### Optional: Monaco code editor (HackerRank-style)
 ```bash
 python3 tools/fetch_monaco.py        # shows what it will download, asks for 'yes', verifies the pinned SHA-512
