@@ -1,0 +1,121 @@
+{
+  "id": "ctr-001-dockerfile-hardening",
+  "title": "Harden a Dockerfile",
+  "time_limit_min": 15,
+  "module": "containers-lab",
+  "level": "mid",
+  "language": "dockerfile",
+  "format": "dockerfile",
+  "grader": "rules",
+  "starter_file": "starter.Dockerfile",
+  "reference_file": "solution.Dockerfile",
+  "min_java": 0,
+  "domain": "devops",
+  "tags": [
+    "docker",
+    "dockerfile",
+    "security",
+    "java"
+  ],
+  "tests": [
+    {
+      "id": "pinned",
+      "category": "Reliability",
+      "title": "The base image has a fixed tag, not latest",
+      "points": 20,
+      "fail_why": "La imagen base usa :latest o no tiene etiqueta: el build cambia con el tiempo.",
+      "fail_how": "Fija una versión concreta, por ejemplo eclipse-temurin:21-jre (y mejor una variante -jre para ejecutar).",
+      "fail_why_en": "The base image uses :latest or has no tag: the build changes over time.",
+      "fail_how_en": "Pin a concrete version, for example eclipse-temurin:21-jre (a -jre variant is enough to run)."
+    },
+    {
+      "id": "nonroot",
+      "category": "Reliability",
+      "title": "The container does not run as root",
+      "points": 20,
+      "fail_why": "No hay USER, o el último USER es root: el proceso corre con todos los privilegios.",
+      "fail_how": "Crea un usuario (RUN useradd --system app) y cámbiate a él con USER app antes de CMD.",
+      "fail_why_en": "There is no USER, or the last USER is root: the process runs with full privileges.",
+      "fail_how_en": "Create a user (RUN useradd --system app) and switch to it with USER app before CMD."
+    },
+    {
+      "id": "no_add",
+      "category": "Language knowledge",
+      "title": "COPY is used instead of ADD",
+      "points": 10,
+      "fail_why": "Usas ADD donde COPY basta; ADD descomprime y descarga cosas sin avisar.",
+      "fail_how": "Usa COPY para copiar archivos locales; reserva ADD para casos que lo necesiten de verdad.",
+      "fail_why_en": "ADD is used where COPY is enough; ADD also unpacks and downloads silently.",
+      "fail_how_en": "Use COPY for local files; keep ADD for the few cases that really need it."
+    },
+    {
+      "id": "healthcheck",
+      "category": "Problem solving",
+      "title": "The image defines a HEALTHCHECK",
+      "points": 15,
+      "fail_why": "No hay HEALTHCHECK: Docker no sabe si la aplicación realmente responde.",
+      "fail_how": "Agrega HEALTHCHECK CMD ... que consulte el endpoint de salud, con --interval y --timeout.",
+      "fail_why_en": "There is no HEALTHCHECK: Docker cannot tell whether the application really answers.",
+      "fail_how_en": "Add HEALTHCHECK CMD ... that queries the health endpoint, with --interval and --timeout."
+    },
+    {
+      "id": "exec",
+      "category": "Language knowledge",
+      "title": "CMD uses the exec form (JSON array)",
+      "points": 15,
+      "fail_why": "CMD está en forma shell: el proceso Java no recibe las señales (SIGTERM) como PID 1.",
+      "fail_how": "Usa la forma exec: CMD [\"java\", \"-jar\", \"/app/app.jar\"].",
+      "fail_why_en": "CMD is in shell form: the Java process does not get the signals (SIGTERM) as PID 1.",
+      "fail_how_en": "Use the exec form: CMD [\"java\", \"-jar\", \"/app/app.jar\"]."
+    },
+    {
+      "id": "secrets",
+      "category": "Reliability",
+      "title": "No secret is written in the image",
+      "points": 15,
+      "fail_why": "Hay una contraseña escrita en ENV: queda en la imagen y en su historial para siempre.",
+      "fail_how": "Quita el ENV con la contraseña: se entrega al arrancar el contenedor (variable de entorno en tiempo de ejecución o un secret).",
+      "fail_why_en": "A password is written in ENV: it stays in the image and its history forever.",
+      "fail_how_en": "Remove the ENV with the password: provide it when the container starts (runtime variable or a secret)."
+    },
+    {
+      "id": "expose",
+      "category": "Language knowledge",
+      "title": "The image documents port 8080",
+      "points": 5,
+      "fail_why": "Falta EXPOSE 8080.",
+      "fail_how": "Agrega EXPOSE 8080 para documentar el puerto de la aplicación.",
+      "fail_why_en": "EXPOSE 8080 is missing.",
+      "fail_how_en": "Add EXPOSE 8080 to document the application's port."
+    }
+  ],
+  "rules": {
+    "pinned": {
+      "rule": "df_from_pinned"
+    },
+    "nonroot": {
+      "rule": "df_user_nonroot"
+    },
+    "no_add": {
+      "rule": "df_no_add"
+    },
+    "healthcheck": {
+      "rule": "df_healthcheck"
+    },
+    "exec": {
+      "rule": "df_exec_form"
+    },
+    "secrets": {
+      "rule": "df_no_secrets"
+    },
+    "expose": {
+      "rule": "df_expose",
+      "args": {
+        "port": 8080
+      }
+    }
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original"
+}

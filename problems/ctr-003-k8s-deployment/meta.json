@@ -1,0 +1,109 @@
+{
+  "id": "ctr-003-k8s-deployment",
+  "title": "Make a Kubernetes Deployment Production-Ready",
+  "time_limit_min": 15,
+  "module": "containers-lab",
+  "level": "mid",
+  "language": "yaml",
+  "format": "yaml",
+  "grader": "rules",
+  "starter_file": "starter.yaml",
+  "reference_file": "solution.yaml",
+  "min_java": 0,
+  "domain": "devops",
+  "tags": [
+    "kubernetes",
+    "deployment",
+    "probes",
+    "resources",
+    "security"
+  ],
+  "tests": [
+    {
+      "id": "replicas",
+      "category": "Reliability",
+      "title": "The Deployment runs at least two replicas",
+      "points": 10,
+      "fail_why": "Con una sola réplica, un reinicio o una caída deja el servicio sin atender.",
+      "fail_how": "Sube spec.replicas a 2 o más.",
+      "fail_why_en": "With a single replica a restart or a crash leaves the service unanswered.",
+      "fail_how_en": "Raise spec.replicas to 2 or more."
+    },
+    {
+      "id": "pinned",
+      "category": "Reliability",
+      "title": "The image has a fixed tag, not latest",
+      "points": 15,
+      "fail_why": "La imagen usa :latest: un despliegue puede traer una versión distinta sin avisar.",
+      "fail_how": "Fija una versión: registry.example.com/orders:1.4.2.",
+      "fail_why_en": "The image uses :latest: a rollout can bring a different version silently.",
+      "fail_how_en": "Pin a version: registry.example.com/orders:1.4.2."
+    },
+    {
+      "id": "probes",
+      "category": "Problem solving",
+      "title": "The container has a readinessProbe and a livenessProbe",
+      "points": 20,
+      "fail_why": "Faltan probes: Kubernetes no sabe cuándo el pod está listo ni cuándo reiniciarlo.",
+      "fail_how": "Agrega readinessProbe y livenessProbe (por ejemplo httpGet sobre un endpoint de salud).",
+      "fail_why_en": "Probes are missing: Kubernetes cannot tell when the pod is ready or when to restart it.",
+      "fail_how_en": "Add readinessProbe and livenessProbe (for example httpGet on a health endpoint)."
+    },
+    {
+      "id": "resources",
+      "category": "Problem solving",
+      "title": "The container declares cpu and memory requests and limits",
+      "points": 20,
+      "fail_why": "Sin requests ni limits el pod puede quedarse con toda la memoria del nodo o no ser programado bien.",
+      "fail_how": "Agrega resources.requests y resources.limits con cpu y memory.",
+      "fail_why_en": "Without requests and limits the pod can take all the node's memory or be scheduled badly.",
+      "fail_how_en": "Add resources.requests and resources.limits with cpu and memory."
+    },
+    {
+      "id": "nonroot",
+      "category": "Reliability",
+      "title": "The container cannot run as root or escalate privileges",
+      "points": 20,
+      "fail_why": "El contenedor puede correr como root o escalar privilegios.",
+      "fail_how": "Agrega securityContext con runAsNonRoot: true y allowPrivilegeEscalation: false.",
+      "fail_why_en": "The container may run as root or escalate privileges.",
+      "fail_how_en": "Add a securityContext with runAsNonRoot: true and allowPrivilegeEscalation: false."
+    },
+    {
+      "id": "secret",
+      "category": "Reliability",
+      "title": "No secret value is written in the manifest",
+      "points": 15,
+      "fail_why": "La contraseña está escrita en el manifiesto, que vive en git.",
+      "fail_how": "Usa valueFrom.secretKeyRef apuntando a un Secret en lugar de value.",
+      "fail_why_en": "The password is written in the manifest, which lives in git.",
+      "fail_how_en": "Use valueFrom.secretKeyRef pointing to a Secret instead of value."
+    }
+  ],
+  "rules": {
+    "replicas": {
+      "rule": "k8s_replicas",
+      "args": {
+        "min": 2
+      }
+    },
+    "pinned": {
+      "rule": "k8s_image_pinned"
+    },
+    "probes": {
+      "rule": "k8s_probes"
+    },
+    "resources": {
+      "rule": "k8s_resources"
+    },
+    "nonroot": {
+      "rule": "k8s_nonroot"
+    },
+    "secret": {
+      "rule": "k8s_no_plain_secret"
+    }
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original"
+}

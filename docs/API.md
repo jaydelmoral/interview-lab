@@ -42,7 +42,7 @@ Public item shapes: `code {key,type,id,title,minutes}`, `output {key,type,topic,
 | Method | Path | Body → Response |
 |---|---|---|
 | GET | `/api/problems` | → list of problems and the quiz |
-| GET | `/api/problems/{id}` | → statement (EN and ES), starter code, test names; or quiz questions. SQL exercises add `language: "sql"`, `lesson`/`lesson_es` and `tables` (name, columns and sample rows of their dataset) |
+| GET | `/api/problems/{id}` | → statement (EN and ES), starter code, test names; or quiz questions. SQL exercises add `language: "sql"`, `lesson`/`lesson_es` and `tables` (name, columns and sample rows of their dataset); multi-file exercises add `files` (`name`, `editable`, `content`) and their `/api/grade` `code` is a JSON object `{file name: text}` of the editable files; "fix the file" exercises have `language` `dockerfile` or `yaml` |
 | POST | `/api/sql/run` | `{problem, query}` → the query on the **visible** data of an SQL exercise, nothing graded or stored: `{ok: true, columns, rows (≤ 200), truncated, ms}` or `{ok: false, error}`; `400` if the problem is not an SQL exercise. Only `SELECT` runs (see ADR-0025) |
 | POST | `/api/grade` | `{problem, code (≤ 50 KB), exam?, attempt?}` (free practice sends neither; for an exam both are required and the best score of the exercise is kept for that attempt; `400` if only one is sent, or if the exercise is not in the exam, its section is not running, or its time is over) → report `{score, max, compile, tests[{id,title,passed,ms,detail,fail_why,fail_how}]}` |
 | POST | `/api/quiz` | `{problem, answers{id: text}}` → `{score, max, results[]}` |

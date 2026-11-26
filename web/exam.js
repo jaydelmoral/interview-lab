@@ -7,7 +7,7 @@ addStrings({
     noCompile: 'No compiló.', why: 'Por qué falló', how: 'Cómo mejorar', best: 'Mejor puntaje', problem: 'Ejercicio', loading: 'Cargando…',
     reportTitle: 'Reporte final', overall: 'Resultado global', perSection: 'Por sección', weak: 'Temas a reforzar', none: 'Sin temas débiles detectados.', review: 'Repasa', good: 'Bien',
     retake: 'Repetir este simulacro', another: 'Crear otro simulacro', notes: 'Avisos', notFound: 'No se encontró ese simulacro.', quizHint: 'Escribe exactamente lo que imprimirá el fragmento, o el nombre de la excepción.',
-    run: 'Ejecutar', runWait: 'Ejecutando…', yourQuery: 'Resultado de tu consulta', nRows: n => (n === 1 ? '1 fila' : n + ' filas'), cut: 'Se muestran solo las primeras filas.', noRun: 'La consulta no se pudo ejecutar.', lesson: 'Lección', tablesT: 'Tablas de datos', sampleRows: 'Primeras filas', multiHint: 'Elige todas las correctas', singleHint: 'Elige una', score: 'Puntaje', expand: 'Ampliar editor', collapse: 'Mostrar enunciado', fontSmaller: 'Letra más pequeña', fontLarger: 'Letra más grande', split: 'Cambiar el ancho del enunciado',
+    run: 'Ejecutar', runWait: 'Ejecutando…', yourQuery: 'Resultado de tu consulta', nRows: n => (n === 1 ? '1 fila' : n + ' filas'), cut: 'Se muestran solo las primeras filas.', noRun: 'La consulta no se pudo ejecutar.', noRead: 'El archivo no se pudo leer.', lesson: 'Lección', tablesT: 'Tablas de datos', sampleRows: 'Primeras filas', multiHint: 'Elige todas las correctas', singleHint: 'Elige una', score: 'Puntaje', expand: 'Ampliar editor', collapse: 'Mostrar enunciado', fontSmaller: 'Letra más pequeña', fontLarger: 'Letra más grande', split: 'Cambiar el ancho del enunciado',
     unverified: 'Sin verificar', unverifiedHint: 'Esta pregunta trata una función de una versión de Java que aún no se pudo ejecutar para comprobar la respuesta: contrástala con las fuentes.', draft: 'Borrador', draftHint: 'Pregunta escrita con IA, aún sin revisión humana: contrástala con las fuentes antes de fiarte.', sourcesLbl: 'Fuentes',
     saveFail: 'No se pudo guardar este simulacro en el historial. El reporte de abajo está completo; puedes reintentar el guardado.', saveRetry: 'Reintentar guardado', saveBusy: 'Guardando…', saveOk: 'Guardado en el historial.'
   },
@@ -19,7 +19,7 @@ addStrings({
     noCompile: 'It did not compile.', why: 'Why it failed', how: 'How to improve', best: 'Best score', problem: 'Exercise', loading: 'Loading…',
     reportTitle: 'Final report', overall: 'Overall result', perSection: 'By section', weak: 'Topics to reinforce', none: 'No weak topics detected.', review: 'Review', good: 'Good',
     retake: 'Retake this simulation', another: 'Create another simulation', notes: 'Notes', notFound: 'That simulation was not found.', quizHint: 'Write exactly what the snippet prints, or the exception name.',
-    run: 'Run', runWait: 'Running…', yourQuery: 'Your query result', nRows: n => (n === 1 ? '1 row' : n + ' rows'), cut: 'Only the first rows are shown.', noRun: 'The query could not run.', lesson: 'Lesson', tablesT: 'Data tables', sampleRows: 'First rows', multiHint: 'Pick all correct answers', singleHint: 'Pick one', score: 'Score', expand: 'Expand editor', collapse: 'Show statement', fontSmaller: 'Smaller font', fontLarger: 'Larger font', split: 'Resize the statement',
+    run: 'Run', runWait: 'Running…', yourQuery: 'Your query result', nRows: n => (n === 1 ? '1 row' : n + ' rows'), cut: 'Only the first rows are shown.', noRun: 'The query could not run.', noRead: 'The file could not be read.', lesson: 'Lesson', tablesT: 'Data tables', sampleRows: 'First rows', multiHint: 'Pick all correct answers', singleHint: 'Pick one', score: 'Score', expand: 'Expand editor', collapse: 'Show statement', fontSmaller: 'Smaller font', fontLarger: 'Larger font', split: 'Resize the statement',
     unverified: 'Unverified', unverifiedHint: 'This question is about a feature of a Java version the answer could not be run against: check it against the sources.', draft: 'Draft', draftHint: 'AI-written question not yet reviewed by a human: check it against the sources before relying on it.', sourcesLbl: 'Sources',
     saveFail: 'This simulation could not be saved to the history. The report below is complete; you can retry saving.', saveRetry: 'Retry saving', saveBusy: 'Saving…', saveOk: 'Saved to the history.'
   }
@@ -169,14 +169,16 @@ async function renderCode(){
   $('body').innerHTML = `<div class="card"><p class="muted">${esc(T('loading'))}</p></div>`;
   let p; try { p = await problemFor(it.id); } catch (e) { return fatal(e.message); }
   const isSql = p.language === 'sql';
+  const langName = {sql: 'SQL', yaml: 'YAML', dockerfile: 'Dockerfile'}[p.language] || 'Java';
   const tabs = sec.items.map((x, i) => `<button data-i="${i}" class="${i === codeIdx ? 'primary' : ''}">${esc(T('problem'))} ${i + 1}${codeBest[x.key] ? ' · ' + Math.round(100 * codeBest[x.key].score / codeBest[x.key].max) + '%' : ''}</button>`).join(' ');
   $('body').innerHTML = `<div class="card"><div class="row" style="margin-top:0">${tabs}</div></div>
     <div class="codeide" id="ide"><div class="card statement">
       <div class="row" style="margin:0 0 10px"><button id="trBtn"></button><label id="hoverLbl" class="muted"><input type="checkbox" id="hoverChk" style="width:auto"> <span id="hoverTxt"></span></label></div>
       <div id="stmt"></div>${isSql ? '<details class="fold sqlpane" open><summary><h3>' + esc(T('lesson')) + '</h3></summary><div id="lesson"></div></details><details class="fold sqlpane" open><summary><h3>' + esc(T('tablesT')) + '</h3></summary><div id="tables"></div></details>' : ''}</div>
     <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" tabindex="0" aria-label="${esc(T('split'))}"></div>
-    <div class="editorcol"><div class="card"><div class="row toolbar"><span class="muted">${isSql ? 'SQL' : 'Java'}</span><span class="sp"></span>
+    <div class="editorcol"><div class="card"><div class="row toolbar"><span class="muted">${langName}</span><span class="sp"></span>
       <button id="fontDn" aria-label="${esc(T('fontSmaller'))}">A−</button><button id="fontUp" aria-label="${esc(T('fontLarger'))}">A+</button><button id="expandBtn"></button></div>
+      ${p.files ? '<div class="row ftabs" id="ftabs"></div>' : ''}
       <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="code"></textarea>
       <div class="row">${isSql ? `<button id="runBtn">${esc(T('run'))}</button>` : ''}<button class="primary" id="submitBtn">${esc(T('submit'))}</button><button id="resetBtn">${esc(T('reset'))}</button><span class="muted" id="status"></span></div></div>
       <div id="runOut"></div><div id="result"></div></div></div>`;
@@ -190,7 +192,13 @@ async function renderCode(){
   drawStmt();
   $('trBtn').onclick = () => { stmtMode = stmtMode === 'es' ? 'en' : 'es'; store('stmtMode', stmtMode); hideTip(); drawStmt(); };
   $('hoverChk').onchange = () => { hoverOn = $('hoverChk').checked; store('hoverOn', hoverOn); drawStmt(); };
-  $('code').value = store('draft:' + p.id) || p.starter;
+  MF = null;
+  if (p.files) {                                  // a small project: tabs, given files are read-only, the others are saved and sent together
+    let saved = null; try { saved = JSON.parse(store('draft:' + p.id)); } catch (e) { saved = null; }
+    const buffers = {}; p.files.forEach(f => { buffers[f.name] = f.editable && saved && typeof saved[f.name] === 'string' ? saved[f.name] : f.content; });
+    MF = {buffers, files: p.files, current: (p.files.find(f => f.editable) || p.files[0]).name};
+    $('code').value = buffers[MF.current];
+  } else $('code').value = store('draft:' + p.id) || p.starter;
   $('code').addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); const t = e.target, s = t.selectionStart; t.value = t.value.slice(0, s) + '    ' + t.value.slice(t.selectionEnd); t.selectionStart = t.selectionEnd = s + 4; } });
   $('code').addEventListener('input', saveDraft);
   /* IDE layout: draggable splitter, expandable editor, font size. All preferences are per browser (localStorage). */
@@ -219,12 +227,20 @@ async function renderCode(){
     catch (e) { $('status').textContent = T('err') + ': ' + e.message; }
     $('runBtn').disabled = false;
   };
-  EditorKit.attach($('code'), isSql ? 'sql' : 'java').then(ed => { monacoEditor = ed; applyFont(); });   // optional Monaco; silently stays a textarea if not installed
+  const drawTabs = () => { if (MF) $('ftabs').innerHTML = MF.files.map(f => `<button type="button" data-f="${esc(f.name)}" class="${f.name === MF.current ? 'primary' : ''}">${f.editable ? '' : '🔒 '}${esc(f.name)}</button>`).join(' '); };
+  showFile = name => {                              // switch the visible file; the editor keeps one buffer per file
+    const f = MF.files.find(x => x.name === name); if (!f) return;
+    MF.buffers[MF.current] = $('code').value; MF.current = name; $('code').value = MF.buffers[name];
+    $('code').readOnly = !f.editable; if (monacoEditor) monacoEditor.updateOptions({readOnly: !f.editable});
+    drawTabs(); saveDraft();
+  };
+  if (MF) { drawTabs(); $('ftabs').onclick = e => { const b = e.target.closest('button[data-f]'); if (b) showFile(b.dataset.f); }; $('code').readOnly = !MF.files.find(f => f.name === MF.current).editable; }
+  EditorKit.attach($('code'), p.language || 'java').then(ed => { monacoEditor = ed; if (MF && ed) ed.updateOptions({readOnly: !MF.files.find(f => f.name === MF.current).editable}); applyFont(); });   // optional Monaco; silently stays a textarea if not installed
   applyFont();
-  $('resetBtn').onclick = () => { if (confirm(T('resetConfirm'))) $('code').value = p.starter; };
+  $('resetBtn').onclick = () => { if (!confirm(T('resetConfirm'))) return; if (MF) { p.files.forEach(f => { MF.buffers[f.name] = f.content; }); showFile(MF.current); } else $('code').value = p.starter; };
   $('submitBtn').onclick = async () => {
     saveDraft(); $('submitBtn').disabled = true; $('status').textContent = T('running');
-    try { grading = post('/api/grade', withAttempt({problem: p.id, code: $('code').value, lang, exam: EXAM.id})); const r = await grading; recordCode(it.key, r); showCodeResult(r); $('status').textContent = ''; drawSteps(); const tb = $('body').querySelector('[data-i="' + codeIdx + '"]'); if (tb) tb.textContent = T('problem') + ' ' + (codeIdx + 1) + ' · ' + Math.round(100 * codeBest[it.key].score / codeBest[it.key].max) + '%'; }
+    try { grading = post('/api/grade', withAttempt({problem: p.id, code: codeText(), lang, exam: EXAM.id})); const r = await grading; recordCode(it.key, r); showCodeResult(r); $('status').textContent = ''; drawSteps(); const tb = $('body').querySelector('[data-i="' + codeIdx + '"]'); if (tb) tb.textContent = T('problem') + ' ' + (codeIdx + 1) + ' · ' + Math.round(100 * codeBest[it.key].score / codeBest[it.key].max) + '%'; }
     catch (e) { $('status').textContent = T('err') + ': ' + e.message; }
     grading = null; $('submitBtn').disabled = false;
   };
@@ -240,7 +256,15 @@ function sendDraft(keepalive){
 }
 function pushDraft(){ clearTimeout(draftTimer); draftTimer = setTimeout(() => { draftTimer = null; sendDraft(false); }, 500); }
 addEventListener('pagehide', () => { if (draftTimer) { clearTimeout(draftTimer); draftTimer = null; sendDraft(true); } });   // do not lose the last change when the tab closes
-function saveDraft(){ const c = $('code'); const it = EXAM.sections[idx].items[codeIdx]; if (c && it) store('draft:' + it.id, c.value); }
+let MF = null, showFile = null;        // MF: the open multi-file exercise {buffers, files, current}
+/* What is saved and sent for the open code exercise: its text, or for a small project a JSON object with the files that can be edited. */
+function codeText(){
+  if (!MF) return $('code').value;
+  MF.buffers[MF.current] = $('code').value;
+  const out = {}; MF.files.filter(f => f.editable).forEach(f => { out[f.name] = MF.buffers[f.name]; });
+  return JSON.stringify(out);
+}
+function saveDraft(){ const c = $('code'); const it = EXAM.sections[idx].items[codeIdx]; if (c && it) store('draft:' + it.id, MF ? codeText() : c.value); }
 function recordCode(key, r){
   const prev = codeBest[key];
   if (prev && r.score <= prev.score) return;
@@ -264,7 +288,7 @@ function showRun(r){
 function showCodeResult(r){
   const pct = Math.round(100 * r.score / r.max);
   let h = `<div class="card"><h2>${esc(T('score'))}</h2><div style="font-size:26px;font-weight:800">${r.score}/${r.max} · ${pct}%</div>`;
-  if (!r.compile.ok) h += `<p><b>${esc(T(r.problem && /^sql-/.test(r.problem) ? 'noRun' : 'noCompile'))}</b></p><div class="errbox">${esc(r.compile.message)}</div>`;
+  if (!r.compile.ok) h += `<p><b>${esc(T(r.problem && /^sql-/.test(r.problem) ? 'noRun' : r.problem && /^ctr-/.test(r.problem) ? 'noRead' : 'noCompile'))}</b></p><div class="errbox">${esc(r.compile.message)}</div>`;
   h += '<ul class="tests" style="margin-top:12px">' + r.tests.map(t => `<li class="${t.passed ? 'pass' : 'fail'}"><span class="muted">${esc(t.category)} · +${t.points} pts · ${t.ms} ms</span><br>${t.passed ? '✅' : '❌'} ${esc(t.title)}
     ${t.passed ? '' : `<div class="why"><span class="muted">${esc(t.detail)}</span><b>${esc(T('why'))}</b>${esc(t.fail_why)}<b>${esc(T('how'))}</b>${esc(t.fail_how)}</div>`}</li>`).join('') + '</ul></div>';
   $('result').innerHTML = h;

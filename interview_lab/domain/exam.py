@@ -14,7 +14,7 @@ import time
 from typing import Callable, Optional
 
 LEVELS = {"jr": 0, "mid": 1, "sr": 2, "staff": 3, "principal": 4, "any": 1}
-MODULE_ORDER = ["coding", "java-trivia", "java-cert", "sql", "sql-lab", "qa", "microservices", "devops", "architecture", "security", "unix", "mybank"]
+MODULE_ORDER = ["coding", "java-trivia", "java-cert", "sql", "sql-lab", "qa", "microservices", "microservices-lab", "devops", "containers", "containers-lab", "architecture", "security", "unix", "mybank"]
 TITLES = {
     "coding": {"es": "Código y Big O", "en": "Coding and Big O"},
     "java-trivia": {"es": "Predice la salida (Java)", "en": "Predict the output (Java)"},
@@ -23,16 +23,19 @@ TITLES = {
     "sql-lab": {"es": "SQL práctico (consultas con datos de negocio)", "en": "Hands-on SQL (queries on business data)"},
     "qa": {"es": "QA: TDD y BDD", "en": "QA: TDD and BDD"},
     "microservices": {"es": "Microservicios", "en": "Microservices"},
+    "microservices-lab": {"es": "Microservicios: proyecto a medias (código y pruebas)", "en": "Microservices: unfinished project (code and tests)"},
     "devops": {"es": "DevOps", "en": "DevOps"},
+    "containers": {"es": "Docker y Kubernetes (preguntas)", "en": "Docker and Kubernetes (questions)"},
+    "containers-lab": {"es": "Docker y Kubernetes: arregla el archivo", "en": "Docker and Kubernetes: fix the file"},
     "architecture": {"es": "Arquitectura", "en": "Architecture"},
     "security": {"es": "Seguridad", "en": "Security"},
     "unix": {"es": "Unix / Linux", "en": "Unix / Linux"},
     "mybank": {"es": "Mi banco (enlaces y notas)", "en": "My bank (links and notes)"},
 }
 MIN_PER_ITEM = {"mcq": 1.5, "output": 1.0, "flash": 1.0}          # standard timers; coding uses each problem's own limit
-DEFAULT_COUNT = {"coding": {"jr": 2, "mid": 2, "sr": 3, "staff": 3, "principal": 3}, "sql-lab": 3, "java-trivia": 10, "java-cert": 10, "mybank": 10, "default": 8}
+DEFAULT_COUNT = {"coding": {"jr": 2, "mid": 2, "sr": 3, "staff": 3, "principal": 3}, "sql-lab": 3, "microservices-lab": 2, "containers-lab": 2, "containers": 10, "java-trivia": 10, "java-cert": 10, "mybank": 10, "default": 8}
 PACE = {"tight": 0.8, "standard": 1.0, "relaxed": 1.25}
-JAVA_ONLY_MODULES = ("coding", "java-trivia", "java-cert")
+JAVA_ONLY_MODULES = ("coding", "java-trivia", "java-cert", "microservices-lab")
 
 Resolver = Callable[[dict], Optional[dict]]
 

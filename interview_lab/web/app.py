@@ -9,6 +9,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 from ..adapters.anthropic_generator import AnthropicQuestionGenerator
+from ..adapters.config_grader import ConfigGrader
 from ..adapters.fs_catalog import FsCatalog
 from ..adapters.fs_problems import FsProblems
 from ..adapters.fs_repositories import FsAttemptRepository, FsBankRepository, FsExamRepository, JsonlLog
@@ -58,7 +59,7 @@ def compose(settings: Settings, grader=None) -> Handlers:
             log.warning("AI generator disabled: %s", e)
     history = SqliteHistory(settings.home / "ilab.db")
     history.import_legacy(settings.home / "runs", settings.home / "exams")      # one-time, idempotent
-    practice = PracticeService(problems, GraderRouter(problems, grader or JavaCodeGrader(settings.root, settings.home), sql_grader),
+    practice = PracticeService(problems, GraderRouter(problems, grader or JavaCodeGrader(settings.root, settings.home), sql_grader, ConfigGrader(problems)),
                                JsonlLog(settings.home / "runs" / "results.jsonl"), settings.home / "runs" / "attempts", settings.max_code_bytes, history, sql_grader)
     return Handlers(settings, AnalysisService(PdftotextExtractor()), ExamService(catalog, FsExamRepository(settings.home), FsAttemptRepository(settings.home), history, problems),
                     BankService(FsBankRepository(settings.home), SafeUrlFetcher(), generator, offline, settings.allow_fetch),

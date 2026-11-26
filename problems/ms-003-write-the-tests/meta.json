@@ -1,0 +1,127 @@
+{
+  "id": "ms-003-write-the-tests",
+  "title": "Write the Unit Tests for PricingService",
+  "time_limit_min": 30,
+  "module": "microservices-lab",
+  "level": "mid",
+  "language": "java",
+  "min_java": 17,
+  "domain": "retail",
+  "tags": [
+    "unit-testing",
+    "boundary-values",
+    "mutation-testing",
+    "microservices"
+  ],
+  "timeout_ms": 4000,
+  "files": [
+    {
+      "name": "PricingService.java",
+      "editable": false
+    },
+    {
+      "name": "PricingServiceTest.java",
+      "editable": true
+    }
+  ],
+  "tests": [
+    {
+      "id": "correct",
+      "category": "Problem solving",
+      "title": "Your tests pass on the correct PricingService",
+      "points": 23,
+      "fail_why": "Tus pruebas fallan con la implementación correcta: alguna espera un valor equivocado o no compila.",
+      "fail_how": "Revisa el enunciado de total(...) en el comentario de PricingService; calcula a mano cada valor esperado.",
+      "fail_why_en": "Your tests fail on the correct implementation: one of them expects a wrong value (or does not compile).",
+      "fail_how_en": "Re-read the comment of total(...) in PricingService; work out every expected value by hand."
+    },
+    {
+      "id": "m1",
+      "category": "Problem solving",
+      "title": "Your tests notice a wrong volume-discount boundary",
+      "points": 11,
+      "fail_why": "Tus pruebas pasan aunque la lógica esté rota (un límite equivocado del descuento por volumen): ninguna prueba lo detecta.",
+      "fail_how": "Prueba justo en los límites: 9 y 10 unidades.",
+      "fail_why_en": "Your tests still pass although the logic is broken (a wrong volume-discount boundary): no test notices it.",
+      "fail_how_en": "Test right at the boundaries: 9 and 10 units.",
+      "overlay": "mutants/m1",
+      "requires": "correct"
+    },
+    {
+      "id": "m2",
+      "category": "Problem solving",
+      "title": "Your tests notice a wrong discount for 50 units or more",
+      "points": 11,
+      "fail_why": "Tus pruebas pasan aunque la lógica esté rota (un descuento equivocado a partir de 50 unidades): ninguna prueba lo detecta.",
+      "fail_how": "Revisa también el tramo alto: 49 y 50 unidades con sus totales exactos.",
+      "fail_why_en": "Your tests still pass although the logic is broken (a wrong discount for 50 units or more): no test notices it.",
+      "fail_how_en": "Check the top tier too: 49 and 50 units with their exact totals.",
+      "overlay": "mutants/m2",
+      "requires": "correct"
+    },
+    {
+      "id": "m3",
+      "category": "Problem solving",
+      "title": "Your tests notice a coupon that only works in upper case",
+      "points": 11,
+      "fail_why": "Tus pruebas pasan aunque la lógica esté rota (un cupón que solo funciona en mayúsculas): ninguna prueba lo detecta.",
+      "fail_how": "El enunciado dice cualquier combinación de mayúsculas: prueba \"save10\".",
+      "fail_why_en": "Your tests still pass although the logic is broken (a coupon that only works in upper case): no test notices it.",
+      "fail_how_en": "The statement says any letter case: try \"save10\".",
+      "overlay": "mutants/m3",
+      "requires": "correct"
+    },
+    {
+      "id": "m4",
+      "category": "Problem solving",
+      "title": "Your tests notice a wrong tax rate",
+      "points": 11,
+      "fail_why": "Tus pruebas pasan aunque la lógica esté rota (una tasa de impuesto equivocada): ninguna prueba lo detecta.",
+      "fail_how": "Verifica un total exacto en un caso simple, como 100 centavos x 1 unidad.",
+      "fail_why_en": "Your tests still pass although the logic is broken (a wrong tax rate): no test notices it.",
+      "fail_how_en": "Assert an exact total for a simple case, such as 100 cents x 1 unit.",
+      "overlay": "mutants/m4",
+      "requires": "correct"
+    },
+    {
+      "id": "m5",
+      "category": "Problem solving",
+      "title": "Your tests notice rounding down instead of half up",
+      "points": 11,
+      "fail_why": "Tus pruebas pasan aunque la lógica esté rota (redondear hacia abajo en lugar de a la mitad hacia arriba): ninguna prueba lo detecta.",
+      "fail_how": "Busca un monto cuyo impuesto termine en .5 centavo o más, por ejemplo 49 centavos: 56.84 debe volverse 57.",
+      "fail_why_en": "Your tests still pass although the logic is broken (rounding down instead of half up): no test notices it.",
+      "fail_how_en": "Find an amount whose tax ends in .5 or more of a cent, for example 49 cents: 56.84 must become 57.",
+      "overlay": "mutants/m5",
+      "requires": "correct"
+    },
+    {
+      "id": "m6",
+      "category": "Reliability",
+      "title": "Your tests notice accepting a quantity of zero",
+      "points": 11,
+      "fail_why": "Tus pruebas pasan aunque la lógica esté rota (aceptar una cantidad de cero): ninguna prueba lo detecta.",
+      "fail_how": "Revisa las entradas inválidas: cantidad 0, cantidad -1 y precio negativo.",
+      "fail_why_en": "Your tests still pass although the logic is broken (accepting a quantity of zero): no test notices it.",
+      "fail_how_en": "Check the invalid inputs: quantity 0, quantity -1 and a negative price.",
+      "overlay": "mutants/m6",
+      "requires": "correct"
+    },
+    {
+      "id": "m7",
+      "category": "Reliability",
+      "title": "Your tests notice treating any coupon as a discount",
+      "points": 11,
+      "fail_why": "Tus pruebas pasan aunque la lógica esté rota (tratar cualquier cupón como descuento): ninguna prueba lo detecta.",
+      "fail_how": "El enunciado dice que los demás cupones no hacen nada: prueba \"OTHER\" y null.",
+      "fail_why_en": "Your tests still pass although the logic is broken (treating any coupon as a discount): no test notices it.",
+      "fail_how_en": "The statement says other coupons do nothing: try \"OTHER\" and null.",
+      "overlay": "mutants/m7",
+      "requires": "correct"
+    }
+  ],
+  "static_checks": {},
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original"
+}

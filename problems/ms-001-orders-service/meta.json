@@ -1,0 +1,106 @@
+{
+  "id": "ms-001-orders-service",
+  "title": "Orders Service with Idempotency",
+  "time_limit_min": 30,
+  "module": "microservices-lab",
+  "level": "mid",
+  "language": "java",
+  "min_java": 17,
+  "domain": "retail",
+  "tags": [
+    "microservices",
+    "idempotency",
+    "validation",
+    "ports-and-adapters",
+    "concurrency"
+  ],
+  "timeout_ms": 4000,
+  "files": [
+    {
+      "name": "Order.java",
+      "editable": false
+    },
+    {
+      "name": "OrderRepository.java",
+      "editable": false
+    },
+    {
+      "name": "IdGenerator.java",
+      "editable": false
+    },
+    {
+      "name": "InMemoryOrderRepository.java",
+      "editable": false
+    },
+    {
+      "name": "OrderService.java",
+      "editable": true
+    }
+  ],
+  "tests": [
+    {
+      "id": "total",
+      "category": "Problem solving",
+      "title": "A valid order is stored with the right id, customer and total",
+      "points": 20,
+      "fail_why": "El pedido válido no se crea con el id, cliente y total correctos.",
+      "fail_how": "El total es la suma de cantidad × precio unitario de cada línea; el id sale de ids.next().",
+      "fail_why_en": "A valid order is not created with the right id, customer and total.",
+      "fail_how_en": "The total is the sum of quantity × unit price of every line; the id comes from ids.next()."
+    },
+    {
+      "id": "validation",
+      "category": "Reliability",
+      "title": "Invalid requests are rejected with IllegalArgumentException",
+      "points": 20,
+      "fail_why": "Se aceptan solicitudes inválidas (llave o cliente vacíos, sin líneas, cantidad cero, precio negativo, sku vacío).",
+      "fail_how": "Valida antes de tocar el repositorio: llaves y cliente no vacíos, al menos una línea, cantidad > 0, precio >= 0, sku no vacío.",
+      "fail_why_en": "Invalid requests are accepted (blank key or customer, no lines, zero quantity, negative price, blank sku).",
+      "fail_how_en": "Validate before touching the repository: non-blank key and customer, at least one line, quantity > 0, price >= 0, non-blank sku."
+    },
+    {
+      "id": "idempotent",
+      "category": "Problem solving",
+      "title": "A repeated idempotency key returns the original order and creates nothing",
+      "points": 25,
+      "fail_why": "Repetir la misma llave crea otro pedido, o consume un id nuevo.",
+      "fail_how": "Busca primero por llave: si ya existe, devuélvelo sin llamar a ids.next() ni guardar otra vez.",
+      "fail_why_en": "Repeating the same key creates another order, or consumes a new id.",
+      "fail_how_en": "Look the key up first: if it exists, return it without calling ids.next() or storing again."
+    },
+    {
+      "id": "distinct",
+      "category": "Problem solving",
+      "title": "Different keys create different orders",
+      "points": 5,
+      "fail_why": "Llaves distintas no producen pedidos distintos.",
+      "fail_how": "Cada llave nueva crea su propio pedido con su propio id.",
+      "fail_why_en": "Different keys do not produce different orders.",
+      "fail_how_en": "Every new key creates its own order with its own id."
+    },
+    {
+      "id": "copy",
+      "category": "Reliability",
+      "title": "The stored order does not change if the caller later changes its list",
+      "points": 10,
+      "fail_why": "El pedido guardado cambia cuando quien llama modifica su lista de líneas.",
+      "fail_how": "Guarda una copia inmutable: List.copyOf(lines).",
+      "fail_why_en": "The stored order changes when the caller later modifies its list of lines.",
+      "fail_how_en": "Store an immutable copy: List.copyOf(lines)."
+    },
+    {
+      "id": "concurrent",
+      "category": "Reliability",
+      "title": "Sixteen simultaneous requests with the same key create a single order",
+      "points": 20,
+      "fail_why": "Con solicitudes simultáneas y la misma llave se crearon varios pedidos distintos: el 'buscar y luego guardar' no es atómico.",
+      "fail_how": "Usa repository.saveIfAbsent(...) y devuelve lo que regrese (el pedido que quedó guardado), o sincroniza el método.",
+      "fail_why_en": "Several different orders were created by simultaneous requests with the same key: 'look up, then store' is not atomic.",
+      "fail_how_en": "Use repository.saveIfAbsent(...) and return what it returns (the order that ended up stored), or synchronize the method."
+    }
+  ],
+  "static_checks": {},
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original"
+}

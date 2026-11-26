@@ -1,6 +1,6 @@
 # Spec 0004: Microservices project exercises and a Docker / Kubernetes module
 
-- **Status:** Draft
+- **Status:** Done, with the deviations listed below (2026-11-25)
 - **Date:** 2026-11-25
 - **Owner:** Javier Morales Barrera
 
@@ -46,7 +46,17 @@ Hidden tests and mutants validated on the JVM here; unit tests for the YAML subs
 Student code is compiled and run by the existing Java grader with its current limits (a new test covers the multi-file path: file names validated, no path traversal). Nothing is executed for the container exercises. Content is original, with official sources and the non-affiliation note; Docker and Kubernetes are trademarks of their owners.
 
 ## Open questions
-- JUnit 5 console as a downloaded runtime or only the helper: confirm when the batch starts.
+None blocking (JUnit: decided against it for now, see below).
+
+## Result (2026-11-25)
+Branch `lote-4-microservicios-contenedores`. Decisions, recorded in [ADR-0026](../architecture/adr/0026-multi-file-exercises-mutation-grading-and-config-rules.md):
+- **Own modules**, as with SQL: `microservices-lab` (3 multi-file exercises), `containers-lab` (4 "fix the file" exercises) and `containers` (multiple choice), instead of one mixed `containers` module, because a section is either exercises or questions.
+- **No JUnit**: the exercises use the helper `Check`; "write the tests" is graded by mutation with seven one-line variants, and mutant points count only when the student's tests pass on the correct code (so a suite that always fails earns nothing). A JUnit exercise can follow.
+- Multi-file editing: tabs, given files read-only, the submission is a JSON object of the editable files; the grader writes only the names the exercise lists.
+- YAML subset reader written in `domain/configfiles.py` (no new dependency); rules: pinned images, non-root, probes, resources, plain secrets, published database ports, healthcheck dependency, restart policy, multi-stage builds.
+- Content: 48 multiple-choice questions, **not ~60**: 12 free in `bank/questions/containers.json` (junior) and 36 in the private pack `packs/interview-lab-containers`; three questions were replaced because they overlapped the CKA/CKAD pack. All `draft`, none reviewed by a person.
+- Verified here: 222+ tests, `tools/validate.py` (56 problems), `tools/validate_bank.py --strict-quality` for the new files, and the owner's Chrome (dark theme, 2560 px wide): the multi-file tabs (read-only file, editable file), the mutation exercise scoring 100/100 with all seven variants caught, and a Dockerfile exercise scoring 100/100.
+- **Not verified:** the Kubernetes and Compose exercises in the browser (they use the same screen as the Dockerfile one and are covered by tests); the multi-file screen on a phone; the `ms-001` and `ms-002` exercises in a browser (covered by grader tests); JUnit-style exercises (not built).
 
 ## Resumen (ES)
 Microservicios: ejercicios con varios archivos sobre un mini proyecto incompleto: completar un servicio de pedidos, un cliente con reintentos y circuit breaker, y uno donde tú escribes las pruebas unitarias (se califica con "mutantes": tus pruebas deben pasar con el código correcto y fallar con versiones rotas). Nuevo módulo Docker/Kubernetes: unas 60 preguntas de opción múltiple (comandos y conceptos por nivel) y 4 ejercicios de "arreglar el archivo" (Dockerfile, compose, YAML de Kubernetes) calificados con reglas locales, sin necesitar Docker ni clúster.

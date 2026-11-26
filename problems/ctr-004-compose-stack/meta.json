@@ -1,0 +1,92 @@
+{
+  "id": "ctr-004-compose-stack",
+  "title": "Fix a Docker Compose Stack",
+  "time_limit_min": 15,
+  "module": "containers-lab",
+  "level": "mid",
+  "language": "yaml",
+  "format": "yaml",
+  "grader": "rules",
+  "starter_file": "starter.yaml",
+  "reference_file": "solution.yaml",
+  "min_java": 0,
+  "domain": "devops",
+  "tags": [
+    "docker-compose",
+    "healthcheck",
+    "secrets",
+    "networking"
+  ],
+  "tests": [
+    {
+      "id": "pinned",
+      "category": "Reliability",
+      "title": "Every image has a fixed tag, not latest",
+      "points": 20,
+      "fail_why": "Alguna imagen usa :latest: levantar el stack mañana puede traer otra versión.",
+      "fail_how": "Fija versiones, por ejemplo postgres:16 y shop-web:2.3.1.",
+      "fail_why_en": "An image uses :latest: starting the stack tomorrow may bring another version.",
+      "fail_how_en": "Pin versions, for example postgres:16 and shop-web:2.3.1."
+    },
+    {
+      "id": "db_private",
+      "category": "Reliability",
+      "title": "The database is not published to the host",
+      "points": 20,
+      "fail_why": "La base de datos publica su puerto en la máquina: cualquiera que llegue a ella puede conectarse.",
+      "fail_how": "Quita ports de la base de datos: los demás servicios la alcanzan por la red interna de Compose.",
+      "fail_why_en": "The database publishes its port on the host: anyone who reaches the machine can connect.",
+      "fail_how_en": "Remove ports from the database: the other services reach it through Compose's internal network."
+    },
+    {
+      "id": "secrets",
+      "category": "Reliability",
+      "title": "No password is written in the file",
+      "points": 20,
+      "fail_why": "Hay contraseñas escritas en el archivo, que se versiona.",
+      "fail_how": "Usa variables que vengan del entorno o de un archivo .env fuera del repositorio: ${DB_PASSWORD}.",
+      "fail_why_en": "Passwords are written in the file, which is versioned.",
+      "fail_how_en": "Use variables that come from the environment or an .env file outside the repository: ${DB_PASSWORD}."
+    },
+    {
+      "id": "health",
+      "category": "Problem solving",
+      "title": "The web service waits for a healthy database",
+      "points": 25,
+      "fail_why": "La web arranca sin esperar a que la base esté lista (depends_on simple solo espera a que el contenedor exista).",
+      "fail_how": "Agrega un healthcheck a la base de datos y en la web depends_on con condition: service_healthy.",
+      "fail_why_en": "The web service starts without waiting for the database to be ready (a plain depends_on only waits for the container to exist).",
+      "fail_how_en": "Add a healthcheck to the database and, in the web service, depends_on with condition: service_healthy."
+    },
+    {
+      "id": "restart",
+      "category": "Problem solving",
+      "title": "Every service has a restart policy",
+      "points": 15,
+      "fail_why": "Si un servicio se cae, no vuelve a levantarse.",
+      "fail_how": "Agrega restart: unless-stopped a cada servicio.",
+      "fail_why_en": "If a service crashes it does not come back.",
+      "fail_how_en": "Add restart: unless-stopped to every service."
+    }
+  ],
+  "rules": {
+    "pinned": {
+      "rule": "cmp_images_pinned"
+    },
+    "db_private": {
+      "rule": "cmp_db_private"
+    },
+    "secrets": {
+      "rule": "cmp_no_plain_secret"
+    },
+    "health": {
+      "rule": "cmp_healthcheck"
+    },
+    "restart": {
+      "rule": "cmp_restart"
+    }
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original"
+}

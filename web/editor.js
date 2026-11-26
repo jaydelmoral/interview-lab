@@ -20,7 +20,7 @@ const EditorKit = (() => {
   }
 
   const themeName = () => ((document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'vs-dark' : 'vs');
-  const langOf = l => ({java: 'java', python: 'python', javascript: 'javascript', sql: 'sql', shell: 'shell'}[l] || 'plaintext');
+  const langOf = l => ({java: 'java', python: 'python', javascript: 'javascript', sql: 'sql', shell: 'shell', yaml: 'yaml', dockerfile: 'dockerfile'}[l] || 'plaintext');
 
   /* Replace `textarea` by a Monaco editor. Interview mode: no autocompletion, no hints, like a plain whiteboard. */
   async function attach(textarea, language){

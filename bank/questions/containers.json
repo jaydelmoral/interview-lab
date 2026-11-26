@@ -1,0 +1,640 @@
+[
+ {
+  "id": "ctrq-d01",
+  "type": "mcq",
+  "module": "containers",
+  "level": "jr",
+  "lang": "any",
+  "tags": [
+   "docker",
+   "commands"
+  ],
+  "q": {
+   "en": "Which command lists ALL containers, including the stopped ones?",
+   "es": "¿Qué comando lista TODOS los contenedores, incluidos los detenidos?"
+  },
+  "options": [
+   {
+    "en": "docker ps -a",
+    "es": "docker ps -a"
+   },
+   {
+    "en": "docker ps",
+    "es": "docker ps"
+   },
+   {
+    "en": "docker images -a",
+    "es": "docker images -a"
+   },
+   {
+    "en": "docker container ls --running",
+    "es": "docker container ls --running"
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "explain": {
+   "en": "docker ps shows only running containers; -a adds the stopped ones.",
+   "es": "docker ps muestra solo los contenedores en ejecución; -a agrega los detenidos."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "docker container ls",
+    "url": "https://docs.docker.com/reference/cli/docker/container/ls/"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  }
+ },
+ {
+  "id": "ctrq-d02",
+  "type": "mcq",
+  "module": "containers",
+  "level": "jr",
+  "lang": "any",
+  "tags": [
+   "docker",
+   "networking"
+  ],
+  "q": {
+   "en": "What does `docker run -p 8080:80 nginx` do?",
+   "es": "¿Qué hace `docker run -p 8080:80 nginx`?"
+  },
+  "options": [
+   {
+    "en": "It publishes container port 80 on host port 8080",
+    "es": "Publica el puerto 80 del contenedor en el puerto 8080 del equipo"
+   },
+   {
+    "en": "It publishes host port 80 on container port 8080",
+    "es": "Publica el puerto 80 del equipo en el puerto 8080 del contenedor"
+   },
+   {
+    "en": "It exposes port 8080 to other containers only",
+    "es": "Expone el puerto 8080 solo a otros contenedores"
+   },
+   {
+    "en": "It limits the container to ports 80 through 8080",
+    "es": "Limita el contenedor a los puertos del 80 al 8080"
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "explain": {
+   "en": "The format is host:container, so traffic to host port 8080 reaches port 80 inside the container.",
+   "es": "El formato es equipo:contenedor, así que el tráfico al puerto 8080 del equipo llega al puerto 80 dentro del contenedor."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "docker run: publishing ports",
+    "url": "https://docs.docker.com/reference/cli/docker/container/run/#publish"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  }
+ },
+ {
+  "id": "ctrq-d03",
+  "type": "mcq",
+  "module": "containers",
+  "level": "jr",
+  "lang": "any",
+  "tags": [
+   "docker",
+   "logs"
+  ],
+  "q": {
+   "en": "Which command follows the logs of the container `web` live?",
+   "es": "¿Qué comando sigue en vivo los logs del contenedor `web`?"
+  },
+  "options": [
+   {
+    "en": "docker logs --tail web",
+    "es": "docker logs --tail web"
+   },
+   {
+    "en": "docker inspect -f web",
+    "es": "docker inspect -f web"
+   },
+   {
+    "en": "docker events web",
+    "es": "docker events web"
+   },
+   {
+    "en": "docker logs -f web",
+    "es": "docker logs -f web"
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "explain": {
+   "en": "-f (--follow) keeps streaming new log lines, like tail -f.",
+   "es": "-f (--follow) sigue mostrando líneas nuevas del log, como tail -f."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "docker container logs",
+    "url": "https://docs.docker.com/reference/cli/docker/container/logs/"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  }
+ },
+ {
+  "id": "ctrq-d04",
+  "type": "mcq",
+  "module": "containers",
+  "level": "jr",
+  "lang": "any",
+  "tags": [
+   "docker",
+   "exec"
+  ],
+  "q": {
+   "en": "How do you open a shell inside the already running container `web`?",
+   "es": "¿Cómo abres una shell dentro del contenedor `web` que ya está corriendo?"
+  },
+  "options": [
+   {
+    "en": "docker run -it web sh",
+    "es": "docker run -it web sh"
+   },
+   {
+    "en": "docker attach sh web",
+    "es": "docker attach sh web"
+   },
+   {
+    "en": "docker exec -it web sh",
+    "es": "docker exec -it web sh"
+   },
+   {
+    "en": "docker start -i web sh",
+    "es": "docker start -i web sh"
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "explain": {
+   "en": "exec runs a new process inside an existing container; run would create a new container.",
+   "es": "exec ejecuta un proceso nuevo dentro de un contenedor existente; run crearía otro contenedor."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "docker container exec",
+    "url": "https://docs.docker.com/reference/cli/docker/container/exec/"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  }
+ },
+ {
+  "id": "ctrq-d06",
+  "type": "mcq",
+  "module": "containers",
+  "level": "jr",
+  "lang": "any",
+  "tags": [
+   "docker",
+   "run"
+  ],
+  "q": {
+   "en": "What does the `--rm` flag of `docker run` do?",
+   "es": "¿Qué hace la bandera `--rm` de `docker run`?"
+  },
+  "options": [
+   {
+    "en": "It deletes the image after the container runs",
+    "es": "Elimina la imagen después de que el contenedor corre"
+   },
+   {
+    "en": "It removes all unused volumes on the host",
+    "es": "Elimina todos los volúmenes sin uso del equipo"
+   },
+   {
+    "en": "It runs the container in the background",
+    "es": "Ejecuta el contenedor en segundo plano"
+   },
+   {
+    "en": "It removes the container automatically when it exits",
+    "es": "Elimina el contenedor automáticamente cuando termina"
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "explain": {
+   "en": "Without --rm, stopped containers stay on disk until you remove them.",
+   "es": "Sin --rm, los contenedores detenidos siguen en disco hasta que los elimines."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "docker run: clean up (--rm)",
+    "url": "https://docs.docker.com/reference/cli/docker/container/run/#rm"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  }
+ },
+ {
+  "id": "ctrq-d07",
+  "type": "mcq",
+  "module": "containers",
+  "level": "jr",
+  "lang": "any",
+  "tags": [
+   "docker",
+   "build"
+  ],
+  "q": {
+   "en": "Which command builds an image from the Dockerfile in the current folder and names it app:1.0?",
+   "es": "¿Qué comando construye una imagen con el Dockerfile de la carpeta actual y la llama app:1.0?"
+  },
+  "options": [
+   {
+    "en": "docker build -t app:1.0 .",
+    "es": "docker build -t app:1.0 ."
+   },
+   {
+    "en": "docker build app:1.0",
+    "es": "docker build app:1.0"
+   },
+   {
+    "en": "docker create -t app:1.0 .",
+    "es": "docker create -t app:1.0 ."
+   },
+   {
+    "en": "docker image make app:1.0 .",
+    "es": "docker image make app:1.0 ."
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "explain": {
+   "en": "-t sets the name and tag; the final dot is the build context.",
+   "es": "-t fija el nombre y la etiqueta; el punto final es el contexto de construcción."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "docker build",
+    "url": "https://docs.docker.com/reference/cli/docker/buildx/build/"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  }
+ },
+ {
+  "id": "ctrq-k01",
+  "type": "mcq",
+  "module": "containers",
+  "level": "jr",
+  "lang": "any",
+  "tags": [
+   "kubernetes",
+   "kubectl"
+  ],
+  "q": {
+   "en": "Which command lists the pods of the namespace `prod`?",
+   "es": "¿Qué comando lista los pods del namespace `prod`?"
+  },
+  "options": [
+   {
+    "en": "kubectl get pods --ns prod",
+    "es": "kubectl get pods --ns prod"
+   },
+   {
+    "en": "kubectl list pods prod",
+    "es": "kubectl list pods prod"
+   },
+   {
+    "en": "kubectl pods -n prod",
+    "es": "kubectl pods -n prod"
+   },
+   {
+    "en": "kubectl get pods -n prod",
+    "es": "kubectl get pods -n prod"
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "explain": {
+   "en": "-n (--namespace) selects the namespace; without it kubectl uses the one of the current context.",
+   "es": "-n (--namespace) elige el namespace; sin él kubectl usa el del contexto actual."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "kubectl quick reference",
+    "url": "https://kubernetes.io/docs/reference/kubectl/quick-reference/"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  }
+ },
+ {
+  "id": "ctrq-k02",
+  "type": "mcq",
+  "module": "containers",
+  "level": "jr",
+  "lang": "any",
+  "tags": [
+   "kubernetes",
+   "kubectl",
+   "debugging"
+  ],
+  "q": {
+   "en": "Which command shows the details and recent events of the pod `web-1`?",
+   "es": "¿Qué comando muestra los detalles y eventos recientes del pod `web-1`?"
+  },
+  "options": [
+   {
+    "en": "kubectl describe pod web-1",
+    "es": "kubectl describe pod web-1"
+   },
+   {
+    "en": "kubectl inspect pod web-1",
+    "es": "kubectl inspect pod web-1"
+   },
+   {
+    "en": "kubectl logs --describe web-1",
+    "es": "kubectl logs --describe web-1"
+   },
+   {
+    "en": "kubectl show pod web-1",
+    "es": "kubectl show pod web-1"
+   }
+  ],
+  "answer": [
+   0
+  ],
+  "explain": {
+   "en": "describe prints the spec, the status and the events, which usually explain why a pod does not start.",
+   "es": "describe imprime la especificación, el estado y los eventos, que suelen explicar por qué un pod no arranca."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "Debug Pods",
+    "url": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  }
+ },
+ {
+  "id": "ctrq-k03",
+  "type": "mcq",
+  "module": "containers",
+  "level": "jr",
+  "lang": "any",
+  "tags": [
+   "kubernetes",
+   "kubectl",
+   "debugging"
+  ],
+  "q": {
+   "en": "Which command shows the logs of the container instance that crashed before the current one?",
+   "es": "¿Qué comando muestra los logs de la instancia del contenedor que falló antes de la actual?"
+  },
+  "options": [
+   {
+    "en": "kubectl logs web-1 --crashed",
+    "es": "kubectl logs web-1 --crashed"
+   },
+   {
+    "en": "kubectl describe logs web-1",
+    "es": "kubectl describe logs web-1"
+   },
+   {
+    "en": "kubectl logs web-1 --previous",
+    "es": "kubectl logs web-1 --previous"
+   },
+   {
+    "en": "kubectl get logs web-1 --old",
+    "es": "kubectl get logs web-1 --old"
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "explain": {
+   "en": "After a restart the current logs are of the new container; --previous reads those of the terminated one.",
+   "es": "Tras un reinicio los logs actuales son del contenedor nuevo; --previous lee los del que terminó."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "kubectl logs",
+    "url": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_logs/"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  }
+ },
+ {
+  "id": "ctrq-k04",
+  "type": "mcq",
+  "module": "containers",
+  "level": "jr",
+  "lang": "any",
+  "tags": [
+   "kubernetes",
+   "kubectl"
+  ],
+  "q": {
+   "en": "Which command creates or updates the resources described in `deploy.yaml`?",
+   "es": "¿Qué comando crea o actualiza los recursos descritos en `deploy.yaml`?"
+  },
+  "options": [
+   {
+    "en": "kubectl create --apply deploy.yaml",
+    "es": "kubectl create --apply deploy.yaml"
+   },
+   {
+    "en": "kubectl run -f deploy.yaml",
+    "es": "kubectl run -f deploy.yaml"
+   },
+   {
+    "en": "kubectl apply -f deploy.yaml",
+    "es": "kubectl apply -f deploy.yaml"
+   },
+   {
+    "en": "kubectl push deploy.yaml",
+    "es": "kubectl push deploy.yaml"
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "explain": {
+   "en": "apply is declarative: it compares the file with the cluster and changes only what differs.",
+   "es": "apply es declarativo: compara el archivo con el clúster y cambia solo lo que difiere."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "Declarative management of objects",
+    "url": "https://kubernetes.io/docs/tasks/manage-kubernetes-objects/declarative-config/"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  }
+ },
+ {
+  "id": "ctrq-k05",
+  "type": "mcq",
+  "module": "containers",
+  "level": "jr",
+  "lang": "any",
+  "tags": [
+   "kubernetes",
+   "concepts"
+  ],
+  "q": {
+   "en": "What does a Deployment add to a bare Pod?",
+   "es": "¿Qué agrega un Deployment a un Pod suelto?"
+  },
+  "options": [
+   {
+    "en": "It gives the Pod more CPU than a bare Pod gets",
+    "es": "Le da al Pod más CPU que a un Pod suelto"
+   },
+   {
+    "en": "It makes the Pod reachable from outside the cluster",
+    "es": "Hace que el Pod sea accesible desde fuera del clúster"
+   },
+   {
+    "en": "It keeps the desired number of Pods running and handles rolling updates and rollbacks",
+    "es": "Mantiene el número deseado de Pods en ejecución y gestiona actualizaciones y reversiones graduales"
+   },
+   {
+    "en": "It stores the data of the Pod outside the node",
+    "es": "Guarda los datos del Pod fuera del nodo"
+   }
+  ],
+  "answer": [
+   2
+  ],
+  "explain": {
+   "en": "A Deployment manages ReplicaSets; a bare Pod that dies is not recreated by anyone.",
+   "es": "Un Deployment gestiona ReplicaSets; un Pod suelto que muere no lo recrea nadie."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "Deployments",
+    "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  }
+ },
+ {
+  "id": "ctrq-k06",
+  "type": "mcq",
+  "module": "containers",
+  "level": "jr",
+  "lang": "any",
+  "tags": [
+   "kubernetes",
+   "kubectl"
+  ],
+  "q": {
+   "en": "Which command scales the Deployment `web` to 5 replicas?",
+   "es": "¿Qué comando escala el Deployment `web` a 5 réplicas?"
+  },
+  "options": [
+   {
+    "en": "kubectl scale web 5",
+    "es": "kubectl scale web 5"
+   },
+   {
+    "en": "kubectl resize deployment web --replicas=5",
+    "es": "kubectl resize deployment web --replicas=5"
+   },
+   {
+    "en": "kubectl set replicas web=5",
+    "es": "kubectl set replicas web=5"
+   },
+   {
+    "en": "kubectl scale deployment web --replicas=5",
+    "es": "kubectl scale deployment web --replicas=5"
+   }
+  ],
+  "answer": [
+   3
+  ],
+  "explain": {
+   "en": "scale changes spec.replicas; the Deployment controller then creates or removes Pods.",
+   "es": "scale cambia spec.replicas; el controlador del Deployment crea o elimina Pods."
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "sources": [
+   {
+    "title": "Running multiple instances",
+    "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/scale/scale-intro/"
+   }
+  ],
+  "review": {
+   "status": "draft",
+   "author": "Claude (Anthropic) — AI-authored, not yet human-reviewed",
+   "date": "2026-11-25"
+  }
+ }
+]

@@ -30,6 +30,7 @@ Un ADR documenta una decisión significativa: contexto, decisión y consecuencia
 | 0023 | [Heading typeface hosted in the app; gold as the colour of action](0023-hosted-heading-typeface-and-gold-action-colour.md) | Accepted |
 | 0024 | [AGPL-3.0 for the code, with a separate commercial licence](0024-agpl-with-commercial-licence.md) | Accepted |
 | 0025 | [SQL practice: engines behind one interface, grading on visible and hidden data](0025-sql-practice-engines-and-hidden-data.md) | Accepted |
+| 0026 | [Multi-file exercises, mutation grading and rule-based grading of configuration files](0026-multi-file-exercises-mutation-grading-and-config-rules.md) | Accepted |
 
 ## Template
 

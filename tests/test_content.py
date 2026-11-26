@@ -51,14 +51,20 @@ class Grading(unittest.TestCase):
     def test_reference_solutions_score_100_and_starters_do_not(self):
         for d in PROBLEMS:
             m = json.loads((d / "meta.json").read_text())
-            if m.get("kind") == "quiz" or m.get("language") == "sql":      # SQL exercises are graded by tests/test_sql.py and tools/validate.py
+            if m.get("kind") == "quiz" or m.get("language") == "sql" or m.get("grader") == "rules":      # graded by tests/test_sql.py, tests/test_lote4b.py and tools/validate.py
                 continue
             with self.subTest(problem=d.name):
-                ref = sorted((d / "reference").glob("*.java"))[0]
+                if m.get("files"):         # a small project: the submission is JSON {editable file: text}; the starter is the files as given
+                    tmpd = Path(tempfile.mkdtemp())
+                    ref, starter = tmpd / "ref.json", tmpd / "starter.json"
+                    ref.write_text(json.dumps({f["name"]: (d / "reference" / f["name"]).read_text() for f in m["files"] if f.get("editable")}))
+                    starter.write_text("{}")
+                else:
+                    ref, starter = sorted((d / "reference").glob("*.java"))[0], d / "starter.java"
                 rep = G.grade(d.name, ref, lang="en")
                 self.assertTrue(rep["compile"]["ok"], rep["compile"])
                 self.assertEqual(rep["max"], rep["score"], [t for t in rep["tests"] if not t["passed"]])
-                self.assertLess(G.grade(d.name, d / "starter.java")["score"], rep["max"])
+                self.assertLess(G.grade(d.name, starter)["score"], rep["max"])
 
     def test_submitted_code_does_not_see_your_environment(self):
         os.environ["ILAB_SECRET_PROBE"] = "top-secret"

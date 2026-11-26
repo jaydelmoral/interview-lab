@@ -1,0 +1,98 @@
+{
+  "id": "ms-002-circuit-breaker",
+  "title": "Circuit Breaker for a Flaky Dependency",
+  "time_limit_min": 30,
+  "module": "microservices-lab",
+  "level": "sr",
+  "language": "java",
+  "min_java": 17,
+  "domain": "microservices",
+  "tags": [
+    "microservices",
+    "resilience",
+    "circuit-breaker",
+    "state-machine",
+    "testing-with-fake-clock"
+  ],
+  "timeout_ms": 4000,
+  "files": [
+    {
+      "name": "TimeSource.java",
+      "editable": false
+    },
+    {
+      "name": "CircuitOpenException.java",
+      "editable": false
+    },
+    {
+      "name": "CircuitBreaker.java",
+      "editable": true
+    }
+  ],
+  "tests": [
+    {
+      "id": "closed",
+      "category": "Problem solving",
+      "title": "A closed circuit passes calls through and rethrows failures",
+      "points": 15,
+      "fail_why": "El circuito cerrado no devuelve el resultado de la acción o no relanza su excepción.",
+      "fail_how": "En CLOSED simplemente llama a action.get(); si falla, cuenta el fallo y relanza la misma excepción.",
+      "fail_why_en": "A closed circuit does not return the action's result or does not rethrow its exception.",
+      "fail_how_en": "While CLOSED just call action.get(); if it fails, count the failure and rethrow the same exception."
+    },
+    {
+      "id": "opens",
+      "category": "Problem solving",
+      "title": "After the threshold of consecutive failures the circuit opens and the action is no longer called",
+      "points": 25,
+      "fail_why": "El circuito no se abre tras los fallos consecutivos, o sigue llamando a la acción estando abierto.",
+      "fail_how": "Cuenta fallos consecutivos; al llegar al umbral pasa a OPEN y guarda la hora. Estando OPEN lanza CircuitOpenException sin llamar a la acción.",
+      "fail_why_en": "The circuit does not open after the consecutive failures, or it keeps calling the action while open.",
+      "fail_how_en": "Count consecutive failures; at the threshold switch to OPEN and remember the time. While OPEN throw CircuitOpenException without calling the action."
+    },
+    {
+      "id": "reset",
+      "category": "Problem solving",
+      "title": "A success resets the count of consecutive failures",
+      "points": 15,
+      "fail_why": "Un éxito no reinicia el conteo: fallos separados por un éxito abren el circuito.",
+      "fail_how": "Solo cuentan los fallos CONSECUTIVOS: en cada éxito pon el contador en 0.",
+      "fail_why_en": "A success does not reset the count: failures separated by a success open the circuit.",
+      "fail_how_en": "Only CONSECUTIVE failures count: set the counter to 0 on every success."
+    },
+    {
+      "id": "halfopen_success",
+      "category": "Problem solving",
+      "title": "After the wait one trial call is allowed, and a success closes the circuit",
+      "points": 20,
+      "fail_why": "Pasado el tiempo de espera no se permite la llamada de prueba, o un éxito no cierra el circuito.",
+      "fail_how": "Si ya pasó openMillis, permite UNA llamada (HALF_OPEN); si funciona, vuelve a CLOSED con el contador en 0.",
+      "fail_why_en": "After the wait the trial call is not allowed, or a success does not close the circuit.",
+      "fail_how_en": "If openMillis has passed, allow ONE call (HALF_OPEN); if it works, go back to CLOSED with the counter at 0."
+    },
+    {
+      "id": "halfopen_failure",
+      "category": "Problem solving",
+      "title": "A failed trial call opens the circuit again and restarts the wait",
+      "points": 20,
+      "fail_why": "Si la llamada de prueba falla el circuito no vuelve a abrirse, o la espera no se reinicia.",
+      "fail_how": "En la prueba, un fallo pasa a OPEN y guarda la hora actual: hay que esperar openMillis otra vez.",
+      "fail_why_en": "If the trial call fails the circuit does not open again, or the wait does not restart.",
+      "fail_how_en": "On the trial, a failure goes back to OPEN and stores the current time: openMillis must pass again."
+    },
+    {
+      "id": "args",
+      "category": "Reliability",
+      "title": "Invalid arguments are rejected with IllegalArgumentException",
+      "points": 5,
+      "fail_why": "No se rechazan argumentos inválidos (umbral < 1, espera negativa, reloj nulo).",
+      "fail_how": "Valida en el constructor: failureThreshold >= 1, openMillis >= 0 y clock no nulo.",
+      "fail_why_en": "Invalid arguments are not rejected (threshold < 1, negative wait, null clock).",
+      "fail_how_en": "Validate in the constructor: failureThreshold >= 1, openMillis >= 0 and a non-null clock."
+    }
+  ],
+  "static_checks": {},
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original"
+}

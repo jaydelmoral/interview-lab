@@ -107,12 +107,26 @@ def validate(pdir: Path, run: bool):
 
     if meta.get("language") == "sql":
         return issues + validate_sql(pdir, meta, run and not issues_have_error(issues))
+    if meta.get("grader") == "rules":
+        return issues + validate_rules(pdir, meta, run and not issues_have_error(issues))
     for k in CODE_REQUIRED:
         if k not in meta:
             err(f"meta.json: missing '{k}'")
-    for f in ("problem.md", "starter.java", "Harness.java"):
+    multi = meta.get("files")
+    for f in ("problem.md", "Harness.java") + (() if multi else ("starter.java",)):
         if not (pdir / f).exists():
             err(f"missing file {f}")
+    if multi:
+        for f in multi:
+            if not (pdir / "files" / f["name"]).exists():
+                err(f"missing files/{f['name']}")
+            if f.get("editable") and not (pdir / "reference" / f["name"]).exists():
+                err(f"missing reference/{f['name']} (your own correct version of the file to complete)")
+        for t in meta.get("tests", []):
+            if t.get("requires") and t["requires"] not in {x["id"] for x in meta["tests"]}:
+                err(f"test '{t.get('id')}': requires an unknown test")
+            if t.get("overlay") and not (pdir / t["overlay"]).is_dir():
+                err(f"test '{t.get('id')}': overlay folder {t['overlay']} is missing")
     ref = sorted((pdir / "reference").glob("*.java")) if (pdir / "reference").is_dir() else []
     if not ref:
         err("missing reference/<Class>.java (your own correct solution, used to prove the tests are fair)")
@@ -133,6 +147,14 @@ def validate(pdir: Path, run: bool):
     if run and not issues_have_error(issues) and ref:
         os.environ.setdefault("ILAB_HOME", str(Path(tempfile.gettempdir()) / "ilab-validate"))
         try:
+            if multi:      # the reference and the starter are submissions too: JSON {file: text} (the starter is the files as given)
+                tmpd = Path(tempfile.mkdtemp())
+                ref_file, starter_file = tmpd / "ref.json", tmpd / "starter.json"
+                ref_file.write_text(json.dumps({f["name"]: (pdir / "reference" / f["name"]).read_text() for f in multi if f.get("editable")}))
+                starter_file.write_text("{}")
+                ref = [ref_file]
+            else:
+                starter_file = pdir / "starter.java"
             rep = G.grade(pdir.name, ref[0], lang="en")
             if not rep["compile"]["ok"]:
                 err("reference solution does not compile:\n" + rep["compile"]["message"])
@@ -140,7 +162,7 @@ def validate(pdir: Path, run: bool):
                 bad = [t for t in rep["tests"] if not t["passed"]]
                 for t in bad:
                     err(f"reference solution fails test '{t['id']}': {t['detail']}")
-            starter = G.grade(pdir.name, pdir / "starter.java", lang="en")
+            starter = G.grade(pdir.name, starter_file, lang="en")
             if starter["score"] == starter["max"]:
                 err("the starter template already scores 100%: tests are too weak")
         except Exception as e:
@@ -205,6 +227,43 @@ def validate_sql(pdir: Path, meta: dict, run: bool):
         err(f"the exercise could not be run: {e}")
     except Exception as e:                                      # noqa: BLE001
         err(f"could not run the SQL grader: {e}")
+    return issues
+
+
+def validate_rules(pdir: Path, meta: dict, run: bool):
+    """'Fix the file' exercises: the reference file passes every rule, the starter does not, and every test names a known rule."""
+    issues = []
+    err = lambda m: issues.append(("ERROR", m))  # noqa: E731
+    sys.path.insert(0, str(ROOT))
+    from interview_lab.adapters.config_grader import ConfigGrader
+    from interview_lab.adapters.fs_problems import FsProblems
+    from interview_lab.domain import configfiles
+    for f in ("problem.md", "problem.es.md", meta.get("starter_file", "starter"), meta.get("reference_file", "solution")):
+        if not (pdir / f).exists():
+            err(f"missing file {f}")
+    for t in meta.get("tests", []):
+        for k in TEST_KEYS:
+            if k not in t:
+                err(f"test '{t.get('id')}': missing '{k}'")
+        rule = (meta.get("rules") or {}).get(t.get("id"))
+        if not rule or rule.get("rule") not in configfiles.RULES:
+            err(f"test '{t.get('id')}': no known rule")
+    if meta.get("format") not in ("dockerfile", "yaml"):
+        err("format must be 'dockerfile' or 'yaml'")
+    if issues_have_error(issues) or not run:
+        return issues
+    grader = ConfigGrader(FsProblems(ROOT, Path(tempfile.gettempdir()) / "ilab-validate"))
+    ref = grader.grade(pdir.name, pdir / meta["reference_file"], lang="en")
+    for t in ref["tests"]:
+        if not t["passed"]:
+            err(f"reference solution fails test '{t['id']}': {t['detail']}")
+    if not ref["compile"]["ok"]:
+        err("reference solution cannot be read: " + ref["compile"]["message"])
+    starter = grader.grade(pdir.name, pdir / meta["starter_file"], lang="en")
+    if starter["score"] == starter["max"]:
+        err("the starter file already scores 100%: the rules are too weak")
+    if starter["score"] > starter["max"] * 0.5:
+        issues.append(("WARN", "the starter already scores more than half"))
     return issues
 
 

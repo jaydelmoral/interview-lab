@@ -40,7 +40,7 @@ class FsProblems:
             try:
                 m = json.loads((d / "meta.json").read_text())
                 out.append({"id": m["id"], "title": m["title"], "time_limit_min": m["time_limit_min"], "tags": m["tags"],
-                            "kind": m.get("kind", "code"), "language": m.get("language", "java"), "domain": m.get("domain", ""), "source": source,
+                            "kind": m.get("kind", "code"), "language": m.get("language", "java"), "multi": bool(m.get("files")), "domain": m.get("domain", ""), "source": source,
                             "has_es": (d / "problem.es.md").exists() or m.get("kind") == "quiz"})
             except Exception:
                 continue                  # a malformed user problem must not break the list
@@ -66,8 +66,10 @@ class FsProblems:
         language = m.get("language", "java")
         out = base | {"kind": "code", "language": language, "statement": (d / "problem.md").read_text(),
                       "statement_es": es.read_text() if es.exists() else None,
-                      "starter": (d / ("starter.sql" if language == "sql" else "starter.java")).read_text(),
+                      "starter": "" if m.get("files") else (d / (m.get("starter_file") or ("starter.sql" if language == "sql" else "starter.java"))).read_text(),
                       "tests": [{"title": t["title"], "category": t["category"], "points": t["points"]} for t in m["tests"]]}
+        if m.get("files"):                                     # a small project: given files (read-only) and files to complete
+            out["files"] = [{"name": f["name"], "editable": bool(f.get("editable")), "content": (d / "files" / f["name"]).read_text()} for f in m["files"]]
         if language == "sql":                                  # a short lesson card (concept + example) and the dataset's name
             read = lambda f: (d / f).read_text() if (d / f).exists() else None   # noqa: E731
             out |= {"lesson": read("lesson.md"), "lesson_es": read("lesson.es.md"), "dataset": m.get("dataset", ""), "engine": m.get("engine", "sqlite")}

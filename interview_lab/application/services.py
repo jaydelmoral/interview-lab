@@ -469,7 +469,8 @@ class PracticeService:
         folder.mkdir(parents=True, exist_ok=True)
         with self._lock:                                     # the file is written under the lock: two submissions never share a name
             stamp, n = time.strftime("%Y%m%d-%H%M%S"), 1
-            ext = ".sql" if (self.problems.meta(pid) or {}).get("language") == "sql" else ".java"
+            meta = self.problems.meta(pid) or {}
+            ext = ".sql" if meta.get("language") == "sql" else ".json" if meta.get("files") else ".txt" if meta.get("grader") == "rules" else ".java"
             path = folder / (stamp + ext)
             while path.exists():                             # same problem twice within one second
                 n += 1

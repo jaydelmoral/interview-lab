@@ -142,17 +142,42 @@ def grade(problem_id: str, solution: Path, lang: str = "es"):
     report = {"problem": problem_id, "title": meta["title"], "solution": str(solution), "lang": lang,
               "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"), "compile": {}, "tests": [], "score": 0, "max": 0}
 
-    with tempfile.TemporaryDirectory(prefix="ilab-") as tmp:
-        work = Path(tmp)
-        (work / (meta.get("class", "A") + ".java")).write_text(source)
+    files = meta.get("files")           # multi-file exercise: the submission is a JSON object {file name: text} for the editable files
+    submitted = {}
+    if files:
+        try:
+            submitted = json.loads(source)
+            if not isinstance(submitted, dict):
+                submitted = {}
+        except ValueError:
+            submitted = {}
+        names = {f["name"] for f in files}
+        submitted = {k: v for k, v in submitted.items() if k in names and isinstance(v, str)}   # only the files the exercise lists: no other names, no paths
+
+    def populate(work: Path, overlay: str = None):
+        """Writes what gets compiled: the student's file(s), the given files, the hidden harness, our helpers, and (for a mutant) its overlay."""
+        if files:
+            for f in files:
+                given = (pdir / "files" / f["name"]).read_text()
+                (work / f["name"]).write_text(submitted.get(f["name"], given) if f.get("editable") else given)
+        else:
+            (work / (meta.get("class", "A") + ".java")).write_text(source)
         for name in meta.get("support", ["Harness.java"]):
             shutil.copy(pdir / name, work / name)
         for common in (ROOT / "grader" / "common").glob("*.java"):
             shutil.copy(common, work / common.name)
+        if overlay:                       # a deliberately broken variant of a given file: the student's tests must notice it
+            for f in sorted((pdir / overlay).glob("*.java")):
+                shutil.copy(f, work / f.name)
+
+    with tempfile.TemporaryDirectory(prefix="ilab-") as tmp:
+        work = Path(tmp)
+        populate(work)
         ok, msg = compile_java(work, lang)
         report["compile"] = {"ok": ok, "message": msg}
-        clean = strip_comments(source)
+        clean = strip_comments(" ".join(submitted.values()) if files else source)
         static = meta.get("static_checks", {})
+        verdicts = {}                      # test id -> passed, so that a test can require another one (mutants count only if the correct code passes)
         for t in meta["tests"]:
             report["max"] += t["points"]
             why = t.get("fail_why_en") if lang == "en" and t.get("fail_why_en") else t["fail_why"]
@@ -166,10 +191,24 @@ def grade(problem_id: str, solution: Path, lang: str = "es"):
                 else:  # {"forbid": regex}: pasa si el patrón NO aparece
                     passed = not re.search(rule["forbid"], clean)
                 entry.update(passed=passed, ms=0, detail=("static check of the source code" if lang == "en" else "chequeo estático del código fuente"))
+            elif t.get("requires") and not verdicts.get(t["requires"]):
+                entry.update(passed=False, ms=0, detail=("Not counted: your tests must first pass on the correct code" if lang == "en" else "No cuenta: primero tus pruebas deben pasar con el código correcto"))
+            elif t.get("overlay"):
+                with tempfile.TemporaryDirectory(prefix="ilab-mut-") as tmp2:
+                    w2 = Path(tmp2)
+                    populate(w2, t["overlay"])
+                    ok2, msg2 = compile_java(w2, lang)
+                    if not ok:
+                        entry.update(passed=False, ms=0, detail=("Does not compile" if lang == "en" else "No compila"))
+                    elif not ok2:
+                        entry.update(passed=False, ms=0, detail=("The broken variant does not compile with your code: " if lang == "en" else "La variante rota no compila con tu código: ") + msg2[:200])
+                    else:
+                        entry.update(run_test(w2, t["id"], meta.get("timeout_ms", 3000), lang))
             elif not ok:
                 entry.update(passed=False, ms=0, detail=("Does not compile" if lang == "en" else "No compila"))
             else:
                 entry.update(run_test(work, t["id"], meta.get("timeout_ms", 3000), lang))
+            verdicts[t["id"]] = entry["passed"]
             if entry["passed"]:
                 report["score"] += t["points"]
             report["tests"].append(entry)

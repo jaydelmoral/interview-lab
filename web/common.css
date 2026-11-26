@@ -461,3 +461,7 @@ body.landing{overflow-x:clip}
 .sqltbl i{font-style:normal;opacity:.65;font-size:11px}
 .sqlout{max-height:340px;overflow:auto}
 .sqlout .tbl{font-size:13px}
+
+/* ---- multi-file exercises ---- */
+.ftabs{margin:0 0 8px;gap:6px;flex-wrap:wrap}
+.ftabs button{padding:4px 12px;font-size:13px}

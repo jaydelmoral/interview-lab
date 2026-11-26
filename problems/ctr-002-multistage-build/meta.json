@@ -1,0 +1,95 @@
+{
+  "id": "ctr-002-multistage-build",
+  "title": "Multi-stage Build for a Java Service",
+  "time_limit_min": 15,
+  "module": "containers-lab",
+  "level": "sr",
+  "language": "dockerfile",
+  "format": "dockerfile",
+  "grader": "rules",
+  "starter_file": "starter.Dockerfile",
+  "reference_file": "solution.Dockerfile",
+  "min_java": 0,
+  "domain": "devops",
+  "tags": [
+    "docker",
+    "multi-stage",
+    "image-size",
+    "java"
+  ],
+  "tests": [
+    {
+      "id": "multistage",
+      "category": "Problem solving",
+      "title": "The build and the runtime are separate stages (COPY --from)",
+      "points": 30,
+      "fail_why": "Todo ocurre en una sola etapa: la imagen final lleva Maven, el código fuente y la caché de compilación.",
+      "fail_how": "Compila en una etapa (FROM ... AS build) y copia solo el .jar a una segunda etapa con COPY --from=build.",
+      "fail_why_en": "Everything happens in one stage: the final image carries Maven, the sources and the build cache.",
+      "fail_how_en": "Build in one stage (FROM ... AS build) and copy only the .jar into a second stage with COPY --from=build."
+    },
+    {
+      "id": "slim",
+      "category": "Problem solving",
+      "title": "The final image has no build tools (a JRE, not Maven or a JDK)",
+      "points": 25,
+      "fail_why": "La imagen final sigue siendo una imagen de compilación (Maven o JDK).",
+      "fail_how": "La etapa final solo necesita ejecutar: usa una imagen -jre como eclipse-temurin:21-jre.",
+      "fail_why_en": "The final image is still a build image (Maven or a JDK).",
+      "fail_how_en": "The final stage only has to run: use a -jre image such as eclipse-temurin:21-jre."
+    },
+    {
+      "id": "pinned",
+      "category": "Reliability",
+      "title": "Every base image has a fixed tag",
+      "points": 15,
+      "fail_why": "Alguna imagen base usa :latest o no tiene etiqueta.",
+      "fail_how": "Fija las versiones de todas las etapas.",
+      "fail_why_en": "A base image uses :latest or has no tag.",
+      "fail_how_en": "Pin the versions of every stage."
+    },
+    {
+      "id": "nonroot",
+      "category": "Reliability",
+      "title": "The final container does not run as root",
+      "points": 20,
+      "fail_why": "El contenedor final corre como root.",
+      "fail_how": "En la etapa final crea un usuario y cámbiate a él con USER antes de CMD.",
+      "fail_why_en": "The final container runs as root.",
+      "fail_how_en": "In the final stage create a user and switch to it with USER before CMD."
+    },
+    {
+      "id": "exec",
+      "category": "Language knowledge",
+      "title": "CMD uses the exec form",
+      "points": 10,
+      "fail_why": "CMD no está en forma exec.",
+      "fail_how": "Usa CMD [\"java\", \"-jar\", \"...\"].",
+      "fail_why_en": "CMD is not in exec form.",
+      "fail_how_en": "Use CMD [\"java\", \"-jar\", \"...\"]."
+    }
+  ],
+  "rules": {
+    "multistage": {
+      "rule": "df_multistage"
+    },
+    "slim": {
+      "rule": "df_final_slim",
+      "args": {
+        "forbid": "maven|gradle|jdk"
+      }
+    },
+    "pinned": {
+      "rule": "df_from_pinned"
+    },
+    "nonroot": {
+      "rule": "df_user_nonroot"
+    },
+    "exec": {
+      "rule": "df_exec_form"
+    }
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original"
+}

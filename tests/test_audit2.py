@@ -88,7 +88,7 @@ class MalformedUserQuestionsTest(unittest.TestCase):
     def test_the_built_in_bank_loses_nothing_to_the_stricter_reader(self):
         raw = sum(len(json.loads(f.read_text(encoding="utf-8"))) for f in sorted((ROOT / "bank" / "questions").glob("*.json")))
         counts = self.c.get("/api/modules")[1]["modules"]
-        served = sum(m["count"] for m in counts if m["id"] not in ("coding", "java-trivia", "sql-lab", "mybank"))
+        served = sum(m["count"] for m in counts if m["id"] not in ("coding", "java-trivia", "sql-lab", "microservices-lab", "containers-lab", "mybank"))
         self.assertEqual(raw + 1, served)                                                     # every built-in question, plus the one good entry above
 
 

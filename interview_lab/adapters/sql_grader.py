@@ -159,9 +159,11 @@ class SqlGrader:
 class GraderRouter:
     """Sends a submission to the grader of its language: SQL to the SQL grader, everything else to the JVM grader."""
 
-    def __init__(self, problems, java, sql: SqlGrader):
-        self.problems, self.java, self.sql = problems, java, sql
+    def __init__(self, problems, java, sql: SqlGrader, config=None):
+        self.problems, self.java, self.sql, self.config = problems, java, sql, config
 
     def grade(self, pid: str, source: Path, lang: str = "es") -> dict:
         meta = self.problems.meta(pid) or {}
+        if meta.get("grader") == "rules" and self.config:
+            return self.config.grade(pid, source, lang)
         return (self.sql if meta.get("language") == "sql" else self.java).grade(pid, source, lang)
