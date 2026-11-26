@@ -21,7 +21,7 @@ Small fixes (a typo, a one-line bug) do not need a spec.
 | Spec | Batch | Status |
 |---|---|---|
 | [0001](0001-usability-batch.md) | Usability: report from "My simulations", section order, large editor, sticky timer, second Finish button | Done |
-| [0002](0002-landing-and-variety.md) | Landing layout and question variety (no repeats), new coding exercises | Draft |
+| [0002](0002-landing-and-variety.md) | Landing layout and question variety (no repeats), new coding exercises | Done |
 | [0003](0003-sql-practice-and-java-certification.md) | Business-case SQL practice (SQLite, optional MariaDB) and Java 17/21/25 certification questions | Draft |
 | [0004](0004-microservices-and-containers.md) | Microservices project exercises and a Docker / Kubernetes module | Draft |
 

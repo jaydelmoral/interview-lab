@@ -42,6 +42,19 @@
     </div>
   </section>
 
+  <section class="section" id="pasos">
+    <span id="como" class="anchor-alias"></span>
+    <div class="section-head"><span class="eyebrow" data-t="howEyebrow"></span><h2 data-t="stepsTitle"></h2><p data-t="stepsSub"></p></div>
+    <div class="arcsteps">
+      <article class="card"><svg class="iso-only" viewBox="0 0 480 480" aria-hidden="true" focusable="false"><use href="#oA" fill="url(#gA)"/><use class="dim" href="#oB" fill="url(#gB)"/><use class="dim" href="#oC" fill="url(#gC)"/></svg>
+        <small><span data-t="stepWord"></span> 1</small><h3 data-t="s1t"></h3><p data-t="s1p"></p></article>
+      <article class="card"><svg class="iso-only" viewBox="0 0 480 480" aria-hidden="true" focusable="false"><use class="dim" href="#oA" fill="url(#gA)"/><use href="#oB" fill="url(#gB)"/><use class="dim" href="#oC" fill="url(#gC)"/></svg>
+        <small><span data-t="stepWord"></span> 2</small><h3 data-t="s2t"></h3><p data-t="s2p"></p></article>
+      <article class="card"><svg class="iso-only" viewBox="0 0 480 480" aria-hidden="true" focusable="false"><use class="dim" href="#oA" fill="url(#gA)"/><use class="dim" href="#oB" fill="url(#gB)"/><use href="#oC" fill="url(#gC)"/></svg>
+        <small><span data-t="stepWord"></span> 3</small><h3 data-t="s3t"></h3><p data-t="s3p"></p></article>
+    </div>
+  </section>
+
   <section class="section" id="evaluacion">
     <div class="section-head"><span class="eyebrow" data-t="evalEyebrow"></span><h2 data-t="evalTitle"></h2><p data-t="evalSub"></p></div>
     <div id="sampleDash"></div>
@@ -52,9 +65,6 @@
     <span id="pilares" class="anchor-alias"></span>
     <div class="section-head"><span class="eyebrow" data-t="whyEyebrow"></span><h2 id="whyTitle" data-t="pilTitle"></h2><p data-t="pilSub"></p></div>
     <div class="reasons">
-      <nav class="reasons-nav" aria-labelledby="whyTitle">
-        <a href="#w1" class="active" data-t="p1t"></a><a href="#w2" data-t="p3t"></a><a href="#w3" data-t="p4t"></a><a href="#w4" data-t="p2t"></a>
-      </nav>
       <div class="reasons-panels">
         <article id="w1"><div class="mini"><span class="eyebrow" data-t="w1tag"></span><div class="chips reveal" id="detectChips"></div></div>
           <h3 data-t="w1h"></h3><p data-t="p1p"></p></article>
@@ -66,19 +76,6 @@
           <p class="mnote" data-t="flowNote"></p></div>
           <h3 data-t="w4h"></h3><p data-t="p2p"></p></article>
       </div>
-    </div>
-  </section>
-
-  <section class="section" id="pasos">
-    <span id="como" class="anchor-alias"></span>
-    <div class="section-head"><span class="eyebrow" data-t="howEyebrow"></span><h2 data-t="stepsTitle"></h2><p data-t="stepsSub"></p></div>
-    <div class="arcsteps">
-      <article class="card"><svg class="iso-only" viewBox="0 0 480 480" aria-hidden="true" focusable="false"><use href="#oA" fill="url(#gA)"/><use class="dim" href="#oB" fill="url(#gB)"/><use class="dim" href="#oC" fill="url(#gC)"/></svg>
-        <small><span data-t="stepWord"></span> 1</small><h3 data-t="s1t"></h3><p data-t="s1p"></p></article>
-      <article class="card"><svg class="iso-only" viewBox="0 0 480 480" aria-hidden="true" focusable="false"><use class="dim" href="#oA" fill="url(#gA)"/><use href="#oB" fill="url(#gB)"/><use class="dim" href="#oC" fill="url(#gC)"/></svg>
-        <small><span data-t="stepWord"></span> 2</small><h3 data-t="s2t"></h3><p data-t="s2p"></p></article>
-      <article class="card"><svg class="iso-only" viewBox="0 0 480 480" aria-hidden="true" focusable="false"><use class="dim" href="#oA" fill="url(#gA)"/><use class="dim" href="#oB" fill="url(#gB)"/><use href="#oC" fill="url(#gC)"/></svg>
-        <small><span data-t="stepWord"></span> 3</small><h3 data-t="s3t"></h3><p data-t="s3p"></p></article>
     </div>
   </section>
 
@@ -126,7 +123,8 @@
     </section>
 
     <section class="card" id="c3">
-      <h2 data-t="h3"></h2>
+      <details class="fold" id="c3fold">
+      <summary><h2 data-t="h3"></h2></summary>
       <p class="muted" data-t="bankHelp"></p>
       <div class="grid">
         <div class="field"><label data-t="fLinks"></label><textarea id="links" style="min-height:110px" data-tp="linksPh" spellcheck="false"></textarea></div>
@@ -140,6 +138,7 @@
       <div class="note" data-t="bankNote"></div>
       <div class="note" id="genNote"></div>
       <div class="list" id="banks"></div>
+      </details>
     </section>
 
     <section class="card">

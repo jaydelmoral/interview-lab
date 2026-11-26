@@ -151,9 +151,6 @@ function panels(){
   if (!('IntersectionObserver' in window)) { reveal.forEach(e => e.classList.add('in')); return; }
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), {threshold: .35});
   reveal.forEach(e => seen.observe(e));
-  const links = [...document.querySelectorAll('.reasons-nav a')];
-  const active = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('active', a.hash === '#' + e.target.id)); }), {rootMargin: '-45% 0px -45% 0px'});
-  document.querySelectorAll('.reasons-panels article').forEach(a => active.observe(a));
 }
 
 function renderVersions(){

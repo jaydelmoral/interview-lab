@@ -1,6 +1,6 @@
 # Spec 0002: Landing layout and question variety
 
-- **Status:** Draft
+- **Status:** Done (2026-11-25)
 - **Date:** 2026-11-25
 - **Owner:** Javier Morales Barrera
 
@@ -52,6 +52,12 @@ Exercises are original wording; the validator keeps warning about brand and plat
 
 ## Open questions
 None blocking.
+
+## Result (2026-11-25)
+Branch `lote-2-variedad`; 162 tests pass; `tools/validate.py`: 25 problems, 0 errors, 0 warnings (every new reference solution passes, every starter fails; the Printer thread test also catches an unsynchronized lazy singleton in 8 of 8 runs).
+- **Variety:** implemented as specified (last 10 simulations, unseen first, least recently seen to fill, level weights 1.0 / 0.5 / 0.2, `avoid_recent` switch and form checkbox). Criteria 3-6 are covered by `tests/test_lote2.py`; the old ranking tests now run with the switch off.
+- **Exercises:** 015-024 added (coding exercises: 14 → 24; by level: jr 8, mid 11, sr 5).
+- **Landing**, measured in the owner's Chrome (viewport 2560x1233; the 1440x900 resize did not change the reported viewport): page height 10,516 px → 7,677 px (-27 %). Changes: "How it works" moved right after the hero; one spacing variable for all sections; centred headings; "Why" became a 2x2 grid of equal cards (2,553 → 1,207 px) and lost its side list; the sample report shows its first rows only; the optional "extra material" card is folded; the list of simulations scrolls inside its card. Checked in light and dark themes, no horizontal scroll, no console errors. Not yet seen at 390 px (rules exist, nobody has seen them) nor with the scroll animation on a real phone.
 
 ## Resumen (ES)
 Landing: mismo ritmo en todas las secciones, sin huecos en "Por qué Interview Lab", "Cómo funciona" en una sola franja y al menos 25 % menos scroll. Variedad: el simulacro evita lo que ya viste en tus últimos 10 simulacros (se puede apagar) y deja de elegir siempre las mismas preguntas del nivel exacto. Y se agregan 10 ejercicios de código nuevos, incluidos tus dos de Streams y el Singleton "Printer", redactados con enunciados y datos propios.

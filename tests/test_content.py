@@ -226,7 +226,7 @@ class TestLandingPro(unittest.TestCase):
         js = lambda t: len(re.sub(r"\n\s*", "\n", re.sub(r"^\s*//.*$", "", re.sub(r"/\*.*?\*/", "", t, flags=re.S), flags=re.M)).encode())   # noqa: E731
         c, l, h = self.CSS, self.LANDING_JS, self.LANDING
         total = (css(c[c.index("/* ---------- Collaboration isotype"):c.index("@media print{")])
-                 + css(c[c.index('/* "Why": a fixed list'):c.index("/* Three steps = three arcs */")])
+                 + css(c[c.index('/* "Why": four equal cards'):c.index("/* Three steps = three arcs */")])
                  + js(self.COMMON_JS[self.COMMON_JS.index("const ISOTYPE_DEFS"):self.COMMON_JS.index("const ISOTYPE_MARK")])
                  + js(l[l.index("/* ---- the animated O"):l.index("(async function init")])
                  + js(l[l.index('/* The visuals of the "why"'):l.index("function renderVersions")])
