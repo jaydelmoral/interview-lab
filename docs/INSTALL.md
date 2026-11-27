@@ -64,7 +64,7 @@ docker compose --profile mariadb up -d          # a MariaDB with no published po
 ILAB_MARIADB_CONTAINER=ilab-mariadb python3 server.py
 ```
 
-Use it with the **direct** installation (`python3 server.py`): the app talks to the container through `docker exec`, so it needs the `docker` command. Each run seeds a throw-away database, runs your query as a read-only user (SELECT only, with a statement time limit) and drops the database. If the container does not answer, the app starts anyway and simply does not offer the exercises that need MariaDB. `ES:` el contenedor es opcional; sin él todo corre en SQLite.
+Use it with the **direct** installation (`python3 server.py`): the app talks to the container through `docker exec`, so it needs the `docker` command. Each run seeds a throw-away database, runs your query as a read-only user (SELECT only, with a statement time limit) and drops the database. The first start of the container takes about ten seconds (the image initialises the database and then restarts the server) and the app checks for it only once, when it starts: start the container first and the app a few seconds later. If the container is not ready, or was created without `docker/mariadb-init.sql` (the file that creates the read-only user), the app starts anyway, says why in its log, and simply does not offer the exercises that need MariaDB. `ES:` el contenedor es opcional; sin él todo corre en SQLite. La primera vez tarda unos diez segundos en estar listo: arráncalo antes que la aplicación.
 
 ### Optional: Monaco code editor (HackerRank-style)
 ```bash

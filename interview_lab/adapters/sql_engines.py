@@ -23,6 +23,9 @@ class SqlError(Exception):
     """A user-facing problem with a query (syntax, not allowed, too slow...). The message is safe to show."""
 
 
+READ_ONLY_USER = "ilab_ro"           # MariaDB account the student's query runs as; docker/mariadb-init.sql creates it with no privileges
+READ_ONLY_HOSTS = ("localhost", "%")   # one account per host pattern: the server may see the client as either
+
 BLOCKED_FUNCTIONS = {"load_extension", "readfile", "writefile", "edit", "fts3_tokenizer"}
 
 
@@ -108,10 +111,17 @@ class MariaDbEngine:
         return self._run(["docker", "exec", "-i", self.container, "mariadb", *args], input=stdin, capture_output=True, text=True, timeout=timeout)
 
     def available(self) -> bool:
+        """True when the server answers and the read-only user exists (the container was created with docker/mariadb-init.sql).
+
+        The image first starts a temporary server, runs the init script on it, stops it and starts the real one. A bare `SELECT 1` was
+        answered by that temporary server before the init script had created the user (the first CI run of the `mariadb` job failed that
+        way), so this asks for the user the script creates. It stays on the socket, the path `run()` uses: over TCP the 11.4+ client
+        verifies the server certificate by default, one more thing that could make a healthy container look unavailable."""
         try:
-            return self._exec(["-uroot", "-e", "SELECT 1"], "", 10).returncode == 0
+            r = self._exec(["-uroot", "-N", "-e", f"SELECT COUNT(*) FROM mysql.user WHERE user='{READ_ONLY_USER}'"], "", 10)
         except (OSError, subprocess.SubprocessError):
             return False
+        return r.returncode == 0 and r.stdout.strip() == str(len(READ_ONLY_HOSTS))
 
     def run(self, seeds: list, query: str, max_rows: int = MAX_ROWS, timeout_s: float = TIMEOUT_S) -> dict:
         q = query.strip() if isinstance(query, str) else ""
@@ -124,12 +134,13 @@ class MariaDbEngine:
         db = "ilab_" + secrets.token_hex(6)
         started = time.monotonic()
         try:
-            setup = f"CREATE DATABASE `{db}`;\nUSE `{db}`;\n" + "\n".join(seeds) + f"\nGRANT SELECT ON `{db}`.* TO 'ilab_ro'@'localhost';\nGRANT SELECT ON `{db}`.* TO 'ilab_ro'@'%';\n"
+            grants = "".join(f"GRANT SELECT ON `{db}`.* TO '{READ_ONLY_USER}'@'{host}';\n" for host in READ_ONLY_HOSTS)
+            setup = f"CREATE DATABASE `{db}`;\nUSE `{db}`;\n" + "\n".join(seeds) + "\n" + grants
             done = self._exec(["-uroot", "--batch"], setup, 30)
             if done.returncode != 0:
                 raise SqlError("the MariaDB container could not prepare the data: " + done.stderr.strip()[:200])
             script = f"SET SESSION max_statement_time={timeout_s:g};\n{q}\n"
-            res = self._exec(["-uilab_ro", f"-D{db}", "--batch"], script, timeout_s + 8)
+            res = self._exec([f"-u{READ_ONLY_USER}", f"-D{db}", "--batch"], script, timeout_s + 8)
             if res.returncode != 0:
                 msg = res.stderr.strip().splitlines()[-1] if res.stderr.strip() else "the query failed"
                 raise SqlError(msg[:300])

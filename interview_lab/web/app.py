@@ -42,7 +42,8 @@ def compose(settings: Settings, grader=None) -> Handlers:
         if maria.available():
             sql_engines["mariadb"] = maria
         else:
-            log.warning("ILAB_MARIADB_CONTAINER is set but the MariaDB container does not answer: MariaDB exercises are not offered")
+            log.warning("ILAB_MARIADB_CONTAINER is set but the MariaDB container is not ready (still starting, not running, or created without "
+                        "docker/mariadb-init.sql): MariaDB exercises are not offered; restart the app once it is ready")
     sql_grader = SqlGrader(problems, SqlSets(settings.root, settings.home), sql_engines)
     catalog = FsCatalog(settings.root, settings.home, problems, settings.packs_dir, engines=lambda: set(sql_engines))
     offline = OfflineQuestionGenerator()
