@@ -63,7 +63,17 @@ The button next to the language selector switches between light and dark mode (i
 The **History** page (top menu) keeps every finished simulation and every code/quiz submission in a local SQLite file (`workspace/ilab.db`): overall trend, evolution per module (weakest first), the topics you miss most, time used vs allotted, per-exercise progress, and each past simulation with its missed questions. It starts filling as soon as you finish your first simulation.
 
 ## 4. Free practice / Práctica libre
-*Free practice* (top menu) opens any single exercise or the output quiz with its own timer, without building an exam.
+*Free practice* (top menu) opens any exercise (code, SQL, configuration files or the output quiz) without building an exam. Pick the **mode** at the top:
+- **Learn** (default): no clock. The *Theory*, *Hints* and *Solution* tabs are open. Hints appear one at a time (each reveals a little more); the solution asks for confirmation first.
+- **Interview**: a clock and no aids, like the real test. The three tabs are locked.
+
+The screen has the statement on the left (with its signature, constraints and examples) and the editor on the right, with a console under it. The panels can be resized; **⚙** has the font, tab size, theme and an autocomplete switch (off by default, to feel like an interview).
+- **Run** (`Ctrl/Cmd + '`) tries your code on the statement's examples and on cases you add yourself (write each value as JSON: `[1,2,3]`, `"text"`, `true`). It shows what your code returned next to what was expected, what it printed and any error with its line. It does not count as an attempt. Without an expected output there is no verdict: you only see the result.
+- **Submit** (`Ctrl/Cmd + Enter`) runs the hidden tests and scores you: a locked list becomes the verdict (*Accepted* or *n of m tests*), points per category, time and memory.
+
+In a simulation the editor is the same and **Run** is available, but there are no hints, theory or solution.
+
+*Abandoned simulations:* a simulation finished without sending anything is listed in the History as *Abandoned* and does not lower your average or your best mark.
 
 ## 5. Add your own exercises / Agregar tus ejercicios
 ```bash

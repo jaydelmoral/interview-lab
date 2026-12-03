@@ -41,10 +41,15 @@ Public item shapes: `code {key,type,id,title,minutes}`, `output {key,type,topic,
 ## Free practice
 | Method | Path | Body → Response |
 |---|---|---|
-| GET | `/api/problems` | → list of problems and the quiz |
-| GET | `/api/problems/{id}` | → statement (EN and ES), starter code, test names; or quiz questions. SQL exercises add `language: "sql"`, `lesson`/`lesson_es` and `tables` (name, columns and sample rows of their dataset); multi-file exercises add `files` (`name`, `editable`, `content`) and their `/api/grade` `code` is a JSON object `{file name: text}` of the editable files; "fix the file" exercises have `language` `dockerfile` or `yaml` |
+| GET | `/api/problems` | → list of problems and the quiz (`id`, `title`, `module`, `level`, `difficulty`, `kind`, `language`, `tags`, ...) |
+| GET | `/api/problems/{id}` | → statement (EN and ES), starter code, test names; or quiz questions. SQL exercises add `language: "sql"`, `lesson`/`lesson_es` and `tables` (name, columns and sample rows of their dataset); code problems also carry `difficulty` (`easy|medium|hard`, from `difficulty` or the level), `languages`, `constraints[]`, `examples[{input[], output, explanation}]`, `io {method, returns, params[{name, type, desc}], desc, unordered}` when the problem is one method, `can_run`, and `aids {hints, editorial, review, concepts[{id, title}]}` (how many hints exist and which theory cards apply: no text is revealed); multi-file exercises add `files` (`name`, `editable`, `content`) and their `/api/grade` `code` is a JSON object `{file name: text}` of the editable files; "fix the file" exercises have `language` `dockerfile` or `yaml` |
 | POST | `/api/sql/run` | `{problem, query}` → the query on the **visible** data of an SQL exercise, nothing graded or stored: `{ok: true, columns, rows (≤ 200), truncated, ms}` or `{ok: false, error}`; `400` if the problem is not an SQL exercise. Only `SELECT` runs (see ADR-0025) |
-| POST | `/api/grade` | `{problem, code (≤ 50 KB), exam?, attempt?}` (free practice sends neither; for an exam both are required and the best score of the exercise is kept for that attempt; `400` if only one is sent, or if the exercise is not in the exam, its section is not running, or its time is over) → report `{score, max, compile, tests[{id,title,passed,ms,detail,fail_why,fail_how}]}` |
+| POST | `/api/run` | `{problem, code, cases?}` → the **Run** button: `{mode: "cases"\|"tests", compile {ok, message, errors[{file, line, message}]}, results[{id, title, status, ms, mem_kb?, input[], expected, output, stdout, stdout_cut, error?, error_kind?, line?, detail?}], run: true}`. `cases` is `[{input: [one JSON literal per parameter], expected?: literal}]` (1 to 8, each text ≤ 2000 characters); without `cases` the statement's examples run. `status` is `passed`, `failed`, `timeout`, `error`, `not_run` or `ran` (no expected output, so no verdict). Problems without `io` run their sample tests (`mode: "tests"`). Nothing is stored. `400` if the problem has nothing to run, the code is too long or a case is malformed |
+| GET | `/api/problems/{id}/hints/{n}` | → `{n, total, text}`, one hint at a time (`404` outside `1..total` or without a guide) |
+| GET | `/api/problems/{id}/solution` | → `{approach, complexity, files[{name, code}], review}` (`404` without an explained solution) |
+| GET | `/api/theory` | → `[{id, title, tldr, review}]` |
+| GET | `/api/theory/{id}` | → a theory card with `when`, `body`, `example {code, output, note}`, `complexity`, `traps`, `sources` and `problems[{id, title, language}]` that use it (`404` unknown, `400` malformed id) |
+| POST | `/api/grade` | `{problem, code (≤ 50 KB), exam?, attempt?}` (free practice sends neither; for an exam both are required and the best score of the exercise is kept for that attempt; `400` if only one is sent, or if the exercise is not in the exam, its section is not running, or its time is over) → report `{score, max, compile {ok, message, errors[{file, line, message}]}, tests[{id,title,category,points,passed,status,ms,mem_kb?,detail,fail_why,fail_how}]}` (`status`: `passed`, `failed`, `timeout`, `error` (the code threw), `not_run`; the program's own output is never returned here) |
 | POST | `/api/quiz` | `{problem, answers{id: text}}` → `{score, max, results[]}` |
 
 ## Runtimes / Entornos instalados
@@ -56,5 +61,5 @@ Public item shapes: `code {key,type,id,title,minutes}`, `output {key,type,topic,
 | Method | Path | Description |
 |---|---|---|
 | GET | `/history` | History page (dashboard) |
-| GET | `/api/history` | Aggregated analytics for the local profile: `kpis`, `trend`, `modules` (weakest first), `weak_tags`, `code`, `recent` |
+| GET | `/api/history` | Aggregated analytics for the local profile: `kpis` (`abandoned`: simulations finished without sending anything, listed in `recent` with `abandoned: true` but left out of every average, best mark, trend and weak topic), `trend`, `modules` (weakest first), `weak_tags`, `code`, `recent` |
 | GET | `/api/history/runs/{id}` | One finished exam with its sections and missed questions |
