@@ -68,7 +68,7 @@ The **History** page (top menu) keeps every finished simulation and every code/q
 - **Interview**: a clock and no aids, like the real test. The three tabs are locked.
 
 The screen has the statement on the left (with its signature, constraints and examples) and the editor on the right, with a console under it. The panels can be resized; **⚙** has the font, tab size, theme and an autocomplete switch (off by default, to feel like an interview).
-- **Run** (`Ctrl/Cmd + '`) tries your code on the statement's examples and on cases you add yourself (write each value as JSON: `[1,2,3]`, `"text"`, `true`). It shows what your code returned next to what was expected, what it printed and any error with its line. It does not count as an attempt. Without an expected output there is no verdict: you only see the result.
+- **Run** (`Ctrl/Cmd + '`) tries your code on the statement's examples and on cases you add yourself (write each value as JSON: `[1,2,3]`, `"text"`, `true`). It shows what your code returned next to what was expected, what it printed and any error with its line: a banner above the cases says what happened (*2 of 3 cases passed*, or the first error with a link to its line), and every compile error, exception (with its stack trace), timeout or invalid input also goes to the **Console** tab, which opens by itself; the line is underlined in the editor. It does not count as an attempt. Without an expected output there is no verdict: you only see the result.
 - **Submit** (`Ctrl/Cmd + Enter`) runs the hidden tests and scores you: a locked list becomes the verdict (*Accepted* or *n of m tests*), points per category, time and memory.
 
 In a simulation the editor is the same and **Run** is available, but there are no hints, theory or solution.
