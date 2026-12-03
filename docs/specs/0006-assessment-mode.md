@@ -1,6 +1,6 @@
 # Spec 0006: Assessment mode (a general coding assessment)
 
-- **Status:** Draft: the owner has decided most of it (2026-12-02); one question is still open (the scoring numbers). No code has been written.
+- **Status:** Approved by the owner on 2026-12-03 (the scoring numbers included). In progress.
 - **Date:** 2026-12-02
 - **Owner:** Javier Morales Barrera
 
@@ -61,7 +61,7 @@ Pure tests of the tiers, the clock and the score formula; tests with the fake cl
 Drafts are code the person typed, stored in their own workspace and graded like any submission (same limits). Integrity data are counters, never text. The formula is original and documented; nothing is compared with any provider's score.
 
 ## Open questions
-1. The scoring numbers (weights by tier, a base of 570 and a bonus of up to 30): does the owner want other values? The formula is ours; CodeSignal's weights are not public (their support pages only say that each question can weigh differently), so there is nothing to copy.
+None. (The owner approved the scoring numbers on 2026-12-03. The formula is ours; CodeSignal's weights are not public, their support pages only say that each question can weigh differently, so there is nothing to copy.)
 
 ## Decided by the owner (2026-12-02)
 Integrity on by default. The practice task at random with a difficulty chosen by the person. The default of 70 minutes kept, adjusting to the number of tasks and the difficulty.
