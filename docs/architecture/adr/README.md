@@ -32,6 +32,7 @@ Un ADR documenta una decisión significativa: contexto, decisión y consecuencia
 | 0025 | [SQL practice: engines behind one interface, grading on visible and hidden data](0025-sql-practice-engines-and-hidden-data.md) | Accepted |
 | 0026 | [Multi-file exercises, mutation grading and rule-based grading of configuration files](0026-multi-file-exercises-mutation-grading-and-config-rules.md) | Accepted |
 | 0027 | [Practice workspace: Run on typed inputs, learning aids as authored content, abandoned runs](0027-practice-workspace-run-and-learning-aids.md) | Accepted |
+| 0028 | [General coding assessment: one clock, autosaved drafts graded at the end, an original 0 to 600 score, informational integrity counters](0028-general-coding-assessment.md) | Accepted |
 
 ## Template
 

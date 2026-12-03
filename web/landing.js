@@ -38,6 +38,11 @@ addStrings({
     bankAdd: 'Agregar a mi banco', bankWorking: 'Leyendo y generando preguntas…', bankDone: (n, e) => `Banco creado con ${n} preguntas.${e ? ' Hubo errores en ' + e + ' enlace(s).' : ''}`,
     bankNote: 'Generación básica sin IA: llena huecos con términos técnicos y crea tarjetas de los títulos. Úsalo con material que puedas estudiar para ti; respeta los derechos de autor y las condiciones de cada sitio. Con un modelo de IA las preguntas serán mejores (está en el plan).',
     bankItems: n => `${n} preguntas`, bankDel: 'Borrar', bankDelConfirm: '¿Borrar este banco?', bankUse: 'incluir', noBanks: 'Aún no tienes bancos.', fetchOff: 'La lectura de enlaces está desactivada en este equipo; pega tus apuntes.',
+    aHead: 'Evaluación general de código', aSub: 'Como las que te mandan las empresas: tareas de dificultad creciente con un solo reloj, navegación libre y un puntaje de 0 a 600. Elige cuántas tareas y qué dificultad; el reloj se ajusta solo.',
+    aTasks: 'Tareas', aProfile: 'Dificultad', aMinutes: 'Minutos (todo el reloj)', aRising: 'Creciente (recomendada)', aEasy: 'Fácil', aMedium: 'Media', aHard: 'Difícil', aCreate: 'Crear evaluación', aCreating: 'Armando tu evaluación…',
+    aPlanLine: (tiers, def) => `${tiers} · tiempo sugerido ${def} min`, aTier: ['fácil', 'fácil+', 'media', 'difícil'],
+    c5t: 'Evaluación general: puntaje de 0 a 600', c5p: 'Cada tarea pesa su nivel (1 a 4) y suma por los puntos de pruebas que pasas; el bono de hasta 30 puntos premia terminar antes con un envío en cada tarea. Es una fórmula propia de Interview Lab, no la de ningún proveedor.',
+    aLine: (n, p) => `Evaluación · ${n === 1 ? '1 tarea' : n + ' tareas'}, ${p}`, aPr: {rising: 'creciente', easy: 'fácil', medium: 'media', hard: 'difícil'},
     create: 'Crear simulacro', creating: 'Armando tu simulacro…', pickModule: 'Elige al menos un módulo.', h4: 'Mis simulacros', open: 'Abrir', retry: 'Repetir', report: 'Ver reporte', avoidRecent: 'Evitar las preguntas que ya viste en tus últimos 10 simulacros', orderTitle: 'Orden de las secciones', orderHint: 'El simulacro empieza por la primera. Arrastra para cambiar el orden o usa las flechas.', moveUp: 'Subir', moveDown: 'Bajar', last: 'Último', never: 'sin intentos',
     min: 'min', secs: 'secciones',
     rtTitle: 'Instalado en este equipo', rtMissing: 'sin instalar', rtHow: 'Para instalar otro lenguaje, usa en una terminal:', rtGrader: 'con calificador', rtNoGrader: 'sin calificador aún',
@@ -82,6 +87,11 @@ addStrings({
     bankAdd: 'Add to my bank', bankWorking: 'Reading and generating questions…', bankDone: (n, e) => `Bank created with ${n} questions.${e ? ' Errors in ' + e + ' link(s).' : ''}`,
     bankNote: 'Basic generation without AI: it blanks out technical terms and makes flashcards from headings. Use it with material you may study for yourself; respect copyright and each site\'s terms. With an AI model the questions will be better (it is on the plan).',
     bankItems: n => `${n} questions`, bankDel: 'Delete', bankDelConfirm: 'Delete this bank?', bankUse: 'include', noBanks: 'You have no banks yet.', fetchOff: 'Fetching links is disabled on this machine; paste your notes.',
+    aHead: 'General coding assessment', aSub: 'Like the ones companies send you: tasks of rising difficulty under one clock, free navigation and a score from 0 to 600. Pick how many tasks and how hard; the clock adjusts by itself.',
+    aTasks: 'Tasks', aProfile: 'Difficulty', aMinutes: 'Minutes (the whole clock)', aRising: 'Rising (recommended)', aEasy: 'Easy', aMedium: 'Medium', aHard: 'Hard', aCreate: 'Create assessment', aCreating: 'Building your assessment…',
+    aPlanLine: (tiers, def) => `${tiers} · suggested time ${def} min`, aTier: ['easy', 'easy+', 'medium', 'hard'],
+    c5t: 'General assessment: a score from 0 to 600', c5p: 'Each task weighs its level (1 to 4) and adds up by the test points you pass; a bonus of up to 30 points rewards finishing early with a submission in every task. It is Interview Lab\'s own formula, not any provider\'s.',
+    aLine: (n, p) => `Assessment · ${n === 1 ? '1 task' : n + ' tasks'}, ${p}`, aPr: {rising: 'rising', easy: 'easy', medium: 'medium', hard: 'hard'},
     create: 'Create simulation', creating: 'Building your simulation…', pickModule: 'Pick at least one module.', h4: 'My simulations', open: 'Open', retry: 'Retake', report: 'View report', avoidRecent: 'Avoid the questions you already saw in your last 10 simulations', orderTitle: 'Section order', orderHint: 'The simulation starts with the first one. Drag to reorder or use the arrows.', moveUp: 'Move up', moveDown: 'Move down', last: 'Last', never: 'no attempts',
     min: 'min', secs: 'sections',
     rtTitle: 'Installed on this machine', rtMissing: 'not installed', rtHow: 'To install another language, run in a terminal:', rtGrader: 'with grader', rtNoGrader: 'no grader yet',
@@ -98,7 +108,7 @@ function applyI18n(){
   if ($('links').disabled) $('links').placeholder = T('fetchOff');
   $('genNote').textContent = T(GEN === 'offline' ? 'genOffline' : GEN === 'ollama' ? 'genLocalAi' : 'genAi');
   renderMarketing();
-  renderVersions(); renderModules(); renderBanks(); renderFound(); langNote(); renderRuntimes(); loadExams();
+  renderVersions(); renderModules(); renderBanks(); renderFound(); langNote(); renderRuntimes(); loadExams(); renderAssess();
 }
 
 /* ---- landing blocks: sample dashboard, criteria, figures, and the visuals of the "why" panels. Everything is real data or real strings. ---- */
@@ -120,7 +130,7 @@ const DETECTED_DEMO = new Set(['coding', 'sql', 'microservices', 'security']);  
 function renderMarketing(){
   const sample = sampleData();
   $('sampleDash').innerHTML = renderDashboard(sample) + '<p class="caption">' + esc(T('evalNote')) + '</p>';
-  $('criteria').innerHTML = [1, 2, 3, 4].map(n => '<article><b>' + esc(T('c' + n + 't')) + '</b><p>' + esc(T('c' + n + 'p')) + '</p></article>').join('');
+  $('criteria').innerHTML = [1, 2, 3, 4, 5].map(n => '<article><b>' + esc(T('c' + n + 't')) + '</b><p>' + esc(T('c' + n + 'p')) + '</p></article>').join('');
   /* figures strip: counted from /api/modules, never typed by hand */
   $('factMods').textContent = MODS.length ? MODS.length : '–';
   $('factItems').textContent = MODS.length ? MODS.reduce((a, m) => a + (m.count || 0), 0).toLocaleString(lang) : '–';
@@ -297,6 +307,37 @@ $('bankBtn').onclick = async () => {
   $('bankBtn').disabled = false;
 };
 
+/* ---- the general coding assessment: the builder asks the server for the tiers and the default clock, so there is one source of truth ---- */
+let aEdited = false, aSeq = 0;
+function renderAssess(){
+  const keep = { tasks: $('aTasks').value || '4', profile: $('aProfile').value || 'rising' };
+  $('aTasks').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<option value="${n}">${n}</option>`).join('');
+  $('aProfile').innerHTML = [['rising', 'aRising'], ['easy', 'aEasy'], ['medium', 'aMedium'], ['hard', 'aHard']].map(([v, k]) => `<option value="${v}">${esc(T(k))}</option>`).join('');
+  $('aTasks').value = keep.tasks; $('aProfile').value = keep.profile;
+  planAssess();
+}
+async function planAssess(){
+  const mine = ++aSeq, q = new URLSearchParams({tasks: $('aTasks').value, profile: $('aProfile').value});
+  try {
+    const p = await api('/api/assessment/plan?' + q);
+    if (mine !== aSeq) return;
+    if (!aEdited) $('aMinutes').value = p.default_minutes;
+    $('aPlan').textContent = T('aPlanLine')(p.tiers.map(t => T('aTier')[t - 1]).join(' · '), p.default_minutes);
+  } catch (e) { if (mine === aSeq) $('aPlan').textContent = e.message; }
+}
+$('aTasks').onchange = $('aProfile').onchange = () => { aEdited = false; planAssess(); };
+$('aMinutes').oninput = () => { aEdited = true; };
+$('aCreate').onclick = async () => {
+  $('aCreate').disabled = true; $('aMsg').textContent = T('aCreating');
+  try {
+    const exam = await post('/api/exams', {template: 'assessment', language: 'java', tasks: Number($('aTasks').value), profile: $('aProfile').value, minutes: Number($('aMinutes').value), lang});
+    location.href = '/exam?id=' + encodeURIComponent(exam.id);
+  } catch (e) {
+    $('aMsg').textContent = T('err') + ': ' + e.message + (e.data && e.data.notes ? ' — ' + e.data.notes.map(n => n.text).join(' ') : '');
+    $('aCreate').disabled = false;
+  }
+};
+
 /* ---- create and list simulations ---- */
 $('createBtn').onclick = async () => {
   syncOrder(); const modules = ORDER.slice();             // the order the user arranged
@@ -316,7 +357,7 @@ async function loadExams(){
   let list = []; try { list = await api('/api/exams?lang=' + lang); } catch (e) {}
   $('c4').style.display = list.length ? '' : 'none';
   $('exams').innerHTML = list.map(e => `<div class="item"><div><b>${esc(e.title || e.config.modules.join(' · '))}</b>
-    <span class="muted">· ${esc(e.created)} · ${esc(e.config.seniority.toUpperCase())} ${esc(e.config.language)}${e.config.version ? ' ' + e.config.version : ''} · ${e.total_minutes} ${esc(T('min'))}</span><br>
+    <span class="muted">· ${esc(e.created)} · ${e.config.template === 'assessment' ? esc(T('aLine')(e.config.tasks, T('aPr')[e.config.profile] || e.config.profile)) : esc(e.config.seniority.toUpperCase())} ${esc(e.config.language)}${e.config.version ? ' ' + e.config.version : ''} · ${e.total_minutes} ${esc(T('min'))}</span><br>
     <span class="muted">${esc(T('last'))}: ${e.last ? Math.round(100 * e.last.score / Math.max(1, e.last.max)) + '% (' + esc(e.last.when) + ')' : esc(T('never'))}</span></div>
     <div class="row" style="margin:0">${e.last ? `<a href="/history?exam=${encodeURIComponent(e.id)}"><button>${esc(T('report'))}</button></a>` : ''}<a href="/exam?id=${encodeURIComponent(e.id)}"><button>${esc(e.last ? T('retry') : T('open'))}</button></a></div></div>`).join('');
 }

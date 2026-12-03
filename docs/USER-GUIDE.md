@@ -23,6 +23,17 @@ Interview Lab te deja ensayar justo eso. Describes el puesto (pegas la vacante o
 
 Notes: coding exercises and "predict the output" are **Java-only** for now (Python and other languages get the conceptual modules). The AI module is marked *coming soon*.
 
+### General coding assessment / Evaluación general de código
+A different way to practise, like the assessments companies send: **a few coding tasks of rising difficulty under one clock**, with a score from 0 to 600.
+
+1. On the home page, in the **General coding assessment** card, choose the **number of tasks** (1 to 6, default 4) and the **difficulty** (*rising*, the default, or all easy, medium or hard). The **clock adjusts by itself**: 4 rising tasks are 70 minutes, 2 medium tasks 40, 3 hard tasks 75. You can type your own time (15 to 180 minutes). Press **Create assessment**.
+2. A **pre-screen** shows the rules, the duration, the language and what is recorded. You can **try the editor with a practice task**: a random one of the difficulty you pick (and a button for another one), with no clock; it does not count and nothing of it is saved. The clock starts only when you press **Start**.
+3. During the assessment you can **move freely between the tasks**; each tab shows whether you have not opened it, are working on it, or have submitted it (with its best partial score). Your code is saved on its own every few seconds. *Run* tries your own inputs; *Submit* runs the hidden tests and the **best submission of each task counts**. There are no hints, theory or solution. A notice appears at **10 and at 5 minutes left**, once each.
+4. When the time ends, or when you press **Finish assessment**, the last code you wrote in each task that you never submitted (or changed after submitting) is graded once, and each task keeps its best version. A task you only opened and left as the template earns nothing.
+5. The **report** shows your score out of 600 with the profile and the number of tasks, the breakdown by task and by category, the time and the bonus, what to reinforce, and the integrity counters. *How your score is calculated* explains the formula: **it is Interview Lab's own** (CodeSignal and other providers do not publish theirs). In short: each task weighs its level (1 to 4); `base = 570 × Σ(weight × fraction) ÷ Σ(weights)`; up to 30 bonus points for finishing early *with a submission in every task*; 360 (60 %) is the pass line. The score is relative to the profile you chose, so compare like with like.
+
+**Integrity information** is **on by default** and you can turn it off in the pre-screen. It only counts how many times the page lost focus (and for how long) and how many times you pasted 200 characters or more. **No text is stored**, nothing leaves your computer, and it never changes your score: it is shown in the report so you can see how you worked. In the history the assessment appears as *Assessment 482/600 · 4 tasks, rising*.
+
 ## 2. Take the exam / Resolver el examen
 
 - Each **section has its own timer**: coding = each exercise's own limit; questions = 1.5 min each (1 min for output questions).

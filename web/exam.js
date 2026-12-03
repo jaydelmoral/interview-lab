@@ -57,6 +57,7 @@ async function load(){
 
 function modeLabel(c){ return `${c.seniority.toUpperCase()} · ${c.language}${c.version ? (c.language === 'java' ? ' ' + c.version : ' 3.' + c.version) : ''}`; }
 function showStart(){
+  if (Assessment.is(EXAM)) return Assessment.start(EXAM, {problemFor, fatal});   // a general coding assessment has its own pre-screen, runner and report (assessment.js)
   $('runner').style.display = 'none'; $('report').style.display = 'none';
   const prog = store(progKey());
   const canResume = !!prog && typeof prog.attempt === 'string' && Number.isInteger(prog.idx) && prog.idx >= 0 && prog.idx <= EXAM.sections.length;

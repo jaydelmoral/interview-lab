@@ -148,6 +148,18 @@
       </div>
     </section>
 
+    <section class="card" id="assess">
+      <h2 data-t="aHead"></h2>
+      <p class="muted" data-t="aSub"></p>
+      <div class="grid">
+        <div class="field"><label for="aTasks" data-t="aTasks"></label><select id="aTasks"></select></div>
+        <div class="field"><label for="aProfile" data-t="aProfile"></label><select id="aProfile"></select></div>
+        <div class="field"><label for="aMinutes" data-t="aMinutes"></label><input type="number" id="aMinutes" min="15" max="180" step="5"></div>
+      </div>
+      <p class="muted" id="aPlan" aria-live="polite"></p>
+      <div class="row"><button class="primary lg" id="aCreate" data-t="aCreate"></button><span class="muted" id="aMsg"></span></div>
+    </section>
+
     <section class="card" id="c4" style="display:none">
       <h2 data-t="h4"></h2>
       <div class="list" id="exams"></div>

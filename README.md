@@ -19,6 +19,8 @@ Las entrevistas técnicas fallan por razones previsibles: no tener IDE, la presi
 - **Módulos:** código y Big O, "predice la salida" (Java 8–21), SQL, QA (TDD y BDD), microservicios, DevOps, arquitectura, seguridad, Unix. *(IA/LLMs: próximamente.)*
 - **Temporizador por sección** (estándar, exigente −20 %, relajado +25 %), reanudable.
 - **Calificador real:** compila y ejecuta pruebas ocultas en una JVM, con tiempos, y explica *qué falló, por qué y cómo mejorar*.
+- **Práctica guiada:** **Ejecutar** prueba tu código con los ejemplos o con tus propias entradas (sin gastar un envío), consola con lo esperado y lo obtenido, errores con su línea, y pistas, teoría y una solución explicada en modo Aprender (bloqueadas en modo Entrevista).
+- **Evaluación general de código:** varias tareas de dificultad creciente con **un solo reloj**, navegación libre, autoguardado, crédito parcial y un puntaje de 0 a 600 con una **fórmula propia y documentada**; contadores de integridad opcionales e informativos (sin vigilancia: no se guarda ningún texto ni sale nada de tu equipo).
 - **Bilingüe ES/EN** y **ayuda en español** para enunciados en inglés: botón para traducir o recuadro al pasar el cursor.
 - **Mi banco:** pega enlaces (con lectura segura) o apuntes y conviértelos en preguntas y tarjetas. Generación local; **IA local opcional con Ollama** (tu texto no sale de tu equipo) o con tu propia llave en la nube.
 - **Banco con fuentes:** cada pregunta cita documentación oficial y lleva estado de revisión (borrador/revisada); niveles Senior, Staff y Principal; bancos grandes como *paquetes* privados aparte (`packs/`).

@@ -572,3 +572,44 @@ mark.df{background:color-mix(in srgb,var(--bad) 45%,transparent);color:inherit;b
 .ws-trace li{margin:2px 0;font-size:13px}
 .ws-trace code{white-space:pre-wrap;word-break:break-all}
 .ws-gap{display:inline-block;width:64px}
+
+/* ---------- general coding assessment (spec 0006): pre-screen, task tabs, notices, report ---------- */
+.a-pre{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;margin:16px 0}
+.a-rules{margin:0;padding-left:20px;display:grid;gap:8px;font-size:14.5px}
+.a-switch{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14.5px}
+.a-switch input{margin-top:4px}
+.a-practice{margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.a-practice h3{margin:0 0 4px}
+.a-practice select{padding:7px 14px}
+.a-badge{margin:16px 0 8px;font-size:13px}
+.a-tier{display:inline-block;padding:1px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);font-size:12px;font-weight:600;color:var(--accent-text);white-space:nowrap}
+.a-tier.t1{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.a-tier.t2{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.a-tier.t3{background:color-mix(in srgb,var(--accent) 26%,transparent)}
+.a-tier.t4{background:color-mix(in srgb,var(--accent) 42%,transparent);color:var(--fg-strong)}
+.chips .chip.a-tier{padding:5px 14px;font-size:13.5px}
+.a-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.a-tab{flex-direction:column;align-items:flex-start;gap:2px;padding:7px 16px;border-radius:14px;min-width:160px;text-align:left}
+.a-tab .a-t{font-weight:600;font-size:14px;display:flex;gap:8px;align-items:center}
+.a-tab .a-st{font-size:12.5px;color:var(--muted)}
+.a-tab.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.a-tab.st-done .a-st{color:var(--ok)}
+.a-tab.st-prog .a-st{color:var(--accent-text)}
+.a-toasts{display:grid;gap:8px;margin:0 0 10px}
+.a-toasts:empty{display:none}
+.a-toast{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;padding:10px 16px;border-radius:14px;border:1px solid var(--warn);border-left-width:5px;background:var(--surface-solid);box-shadow:var(--shadow);font-size:14.5px}
+.a-toast.ask{border-color:var(--gold)}
+.a-toast .row{margin:0;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.a-x{padding:2px 10px;font-size:18px;line-height:1}
+.a-grading{text-align:center;padding:44px 20px}
+.a-grading .skel{margin:18px auto 0}
+.a-scroll{overflow-x:auto}
+.a-table{min-width:760px}
+.a-table .track{min-width:110px;margin-bottom:3px}
+.a-table td{vertical-align:top}
+.a-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.a-f{font-size:12px}
+.hrow.a-cat{grid-template-columns:minmax(130px,1.5fr) 2.5fr auto}
+.hrow.a-cat .n{white-space:normal}
+#asHow summary{cursor:pointer;font-size:15px}
+@media print{.a-toasts{display:none!important}}

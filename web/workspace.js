@@ -6,6 +6,8 @@
      mode         'learn' | 'interview' | 'exam' (exam: no aids at all)
      submit(code) -> Promise<report>   the page does the POST, so a simulation can add its attempt and exam ids
      onSubmitted(report), onHint(n), onModeChange(mode), draftKey, ideKey
+     onCode(text)    every time the draft is saved in this browser (an assessment sends it to the server from here)
+     onPaste(chars)  the size of every paste into the editor (an assessment counts the large ones; the text is only measured and dropped, never kept or sent)
    mount() returns a controller: {code(), setMode(m), hintsUsed(), destroy()} */
 const Workspace = (() => {
   addStrings({
@@ -183,9 +185,10 @@ const Workspace = (() => {
       return JSON.stringify(out);
     };
     const flashSaved = () => { q('wsSaved').textContent = T('wsSaved') + ' ✓'; clearTimeout(savedTimer); savedTimer = setTimeout(() => { if (q('wsSaved')) q('wsSaved').textContent = ''; }, 1600); };
-    const persist = () => { store(draftKey, MF ? codeText() : q('code').value); flashSaved(); };
+    const persist = () => { const text = MF ? codeText() : q('code').value; store(draftKey, text); flashSaved(); if (o.onCode) o.onCode(text); };
     let draftTimer = null;
     q('code').addEventListener('input', () => { clearTimeout(draftTimer); draftTimer = setTimeout(persist, 400); });
+    if (o.onPaste) q('code').addEventListener('paste', e => { const d = e.clipboardData || window.clipboardData; o.onPaste(d ? String(d.getData('text') || '').length : 0); });
     q('code').addEventListener('keydown', e => {
       if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); const t = e.target, s = t.selectionStart, sp = ' '.repeat(prefs().tab === 2 ? 2 : 4); t.value = t.value.slice(0, s) + sp + t.value.slice(t.selectionEnd); t.selectionStart = t.selectionEnd = s + sp.length; }
     });
@@ -505,6 +508,7 @@ const Workspace = (() => {
           r = await post('/api/run', body);
         }
       } catch (e) { r = {fatal: e.message}; }                      // a failed request is shown like any other problem: in the console, not only next to the buttons
+      if (gone) return;                                            // the person moved to another task meanwhile: this panel is not on the screen any more
       lastRun = r; lastAction = 'run';
       if (!r.fatal && !r.sql) {
         markRun(r);
@@ -520,9 +524,10 @@ const Workspace = (() => {
       let failedWith = null;
       try {
         const r = await o.submit(codeText());
+        if (gone) return;                                          // the page that sent it recorded the grade; this panel is not on the screen any more
         lastSubmit = r; lastAction = 'submit'; conTab = 'result'; markErrors(r.compile);
         if (o.onSubmitted) o.onSubmitted(r);
-      } catch (e) { failedWith = e.message; lastRun = {fatal: e.message}; lastAction = 'run'; conTab = 'output'; }
+      } catch (e) { if (gone) return; failedWith = e.message; lastRun = {fatal: e.message}; lastAction = 'run'; conTab = 'output'; }
       openConsole(); setBusy(false); drawConsole();
       if (failedWith) q('wsStatus').textContent = T('wsErr') + ': ' + failedWith;
     }
@@ -539,7 +544,10 @@ const Workspace = (() => {
     /* ------------------------------------------------------------ start */
     function setMode(m){ mode = m; aidTabs.length = 0; if (mode !== 'exam') aidTabs.push(['theory', 'wsTheory'], ['hints', 'wsHints'], ['solution', 'wsSolution']); drawLeft(); }
     drawLeft(); drawConsole(); applyPrefs();
-    EditorKit.attach(q('code'), p.language || 'java').then(ed => { editor = ed; if (ed && MF) ed.updateOptions({readOnly: !MF.files.find(f => f.name === MF.current).editable}); applyPrefs(); });
+    EditorKit.attach(q('code'), p.language || 'java').then(ed => {
+      editor = ed; if (ed && MF) ed.updateOptions({readOnly: !MF.files.find(f => f.name === MF.current).editable}); applyPrefs();
+      if (ed && o.onPaste) ed.onDidPaste(ev => { const m = ed.getModel(); o.onPaste(m ? m.getValueInRange(ev.range).length : 0); });   // only its size goes on: the text is measured and dropped
+    });
     return {
       code: codeText, persist, setMode, hintsUsed: hintsShown, submit, run,
       destroy(){ gone = true; document.removeEventListener('keydown', onKey, true); document.removeEventListener('click', onDocClick); clearTimeout(draftTimer); clearTimeout(savedTimer); persist(); }

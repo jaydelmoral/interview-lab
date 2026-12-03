@@ -47,7 +47,8 @@ def tiers_for(profile: str, n: int) -> list:
 
 
 def default_minutes(tiers: list) -> int:
-    return sum(TIER_MINUTES[t] for t in tiers)
+    """The sum of the tasks' allowances, but never under the shortest clock a person may choose (one easy task adds up to 10)."""
+    return min(MAX_MINUTES, max(MIN_MINUTES, sum(TIER_MINUTES[t] for t in tiers)))
 
 
 def plan(profile, tasks, minutes=None) -> dict:
@@ -104,7 +105,9 @@ def build_exam(pl: dict, config: dict, candidates: list, now: Optional[float] = 
         for k in keys:
             age.setdefault(k, pos)
     refs = pick_tasks(pl["tiers"], candidates, language, version, random.Random(exam_id), age)
-    title = (config.get("title") or "").strip()[:120] or f"{TITLE.get(lang, TITLE['es'])} · {pl['tasks']}"
+    n = pl["tasks"]
+    word = ("task" if n == 1 else "tasks") if lang == "en" else ("tarea" if n == 1 else "tareas")
+    title = (config.get("title") or "").strip()[:120] or f"{TITLE.get(lang, TITLE['es'])} · {n} {word}"
     return {"id": exam_id, "created": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(created)), "title": title,
             "config": {"template": "assessment", "seniority": "any", "language": language, "version": version, "modules": ["coding"], "pace": "standard", "banks": [],
                        "avoid_recent": True, "profile": pl["profile"], "tasks": pl["tasks"], "tiers": pl["tiers"], "minutes": pl["minutes"]},
@@ -137,6 +140,13 @@ def score(tasks: list, total_minutes: float, minutes_left: float, finished_early
     bonus = BONUS * max(0.0, min(1.0, minutes_left / total_minutes)) * weighted if eligible else 0.0
     return {"score": min(SCALE, _round(base + bonus)), "base": round(base, 1), "bonus": round(bonus, 1), "bonus_eligible": eligible, "weighted": round(weighted, 4),
             "tasks": [{"tier": w, "fraction": round(f, 4), "weighted": round(w * f / total_weight * BASE, 1)} for w, f in zip(weights, fractions)]}
+
+
+def same_code(a: str, b: str) -> bool:
+    """Two versions of the code that differ only in line endings or trailing blanks are the same code (and a blank one is the same as none)."""
+    def norm(s) -> str:
+        return "\n".join(line.rstrip() for line in str(s).replace("\r\n", "\n").split("\n")).strip()
+    return norm(a) == norm(b)
 
 
 def tier_name(tier: int) -> str:

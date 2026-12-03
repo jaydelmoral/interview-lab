@@ -169,6 +169,24 @@ class AssessmentApiTest(unittest.TestCase):
             self.srv.grader.grade = original
         self.assertEqual([], graded)
 
+    def test_a_task_left_as_its_template_earns_nothing_and_is_not_graded(self):
+        e = self.create()
+        self.start(e)
+        starter = self.c.get(f"/api/problems/{e['sections'][0]['items'][0]['id']}")[1]["starter"]
+        self.save(e, 0, starter.replace("\n", "\r\n") + "   ")                    # only opened: the editor still holds the template (other line endings, a trailing blank)
+        self.save(e, 1, "   \n")                                                      # and a blank editor
+        self.save(e, 2, "// ALL")                                                      # while a task with real work is graded
+        graded = []
+        original = self.srv.grader.grade
+        self.srv.grader.grade = lambda pid, *a, **k: (graded.append(pid), original(pid, *a, **k))[1]
+        try:
+            self.clock.advance(71 * 60)
+            a = self.finish(e)[1]["assessment"]
+        finally:
+            self.srv.grader.grade = original
+        self.assertEqual([e["sections"][0]["items"][2]["id"]], graded)
+        self.assertEqual([0.0, 0.0, 1.0, 0.0], [t["fraction"] for t in a["tasks"]])
+
     def test_finishing_early_with_every_task_submitted_adds_the_bonus(self):
         e = self.create()
         self.start(e)

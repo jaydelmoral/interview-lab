@@ -348,6 +348,11 @@ class ExamService:
             self._keep_best(state, key, report)
             self.attempts.save(exam_id, attempt, state)
 
+    def _starter(self, pid: str) -> str:
+        """The template the editor starts with ("" when the problem has none, or the problems are not known here)."""
+        found = self.problems.public(pid, "en") if self.problems and hasattr(self.problems, "public") else None
+        return (found or {}).get("starter") or ""
+
     def _grade_pending_drafts(self, exam: dict, attempt: str, lang: str) -> None:
         """Assessment: the code the person wrote and never submitted (or changed after its last submission) is graded once, from the drafts
         the server holds, and the task keeps the best of all its graded versions. The JVM runs outside the lock."""
@@ -362,6 +367,7 @@ class ExamService:
             self.attempts.save(exam["id"], attempt, state)
             pending = [(ref, rules.item_key(ref), state["code_draft"][rules.item_key(ref)]) for ref in section["items"]
                        if rules.item_key(ref) in state["code_draft"] and _digest(state["code_draft"][rules.item_key(ref)]) != state["code_last"].get(rules.item_key(ref))]
+        pending = [x for x in pending if x[2].strip() and not assessment.same_code(x[2], self._starter(x[0]["id"]))]   # the untouched template (or a blank editor) is no work: it earns nothing
         for ref, key, code in pending:
             try:
                 report = self.grade_code(ref["id"], code, lang)

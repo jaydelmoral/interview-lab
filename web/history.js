@@ -9,7 +9,9 @@ addStrings({
     time: 'Tiempo usado vs. asignado, por módulo', code: 'Práctica de código y quiz', problem: 'Ejercicio', attempts: 'Intentos', best: 'Mejor', now: 'Último', improved: 'Cambio',
     recent: 'Simulacros recientes', abandoned: 'Abandonado', abandonedNote: n => (n === 1 ? '1 simulacro terminado sin ningún envío no cuenta en el promedio ni en la mejor marca.' : n + ' simulacros terminados sin ningún envío no cuentan en el promedio ni en la mejor marca.'), date: 'Fecha', exam: 'Simulacro', result: 'Resultado', sections: 'Secciones', passed: 'aprobadas', detail: 'Detalle', hide: 'Ocultar',
     missed: 'Preguntas falladas en este simulacro', noMissed: 'No hay preguntas falladas registradas.', expected: 'Respuesta correcta', loading: 'Cargando…',
-    onlyExam: 'Reporte de un solo simulacro: se muestran solo sus intentos.', allHistory: 'Ver todo el histórico', noRunsExam: 'Este simulacro aún no tiene intentos terminados.'
+    onlyExam: 'Reporte de un solo simulacro: se muestran solo sus intentos.', allHistory: 'Ver todo el histórico', noRunsExam: 'Este simulacro aún no tiene intentos terminados.',
+    hAsm: (n, p) => `Evaluación · ${n === 1 ? '1 tarea' : n + ' tareas'}, ${p}`, hPr: {rising: 'creciente', easy: 'fácil', medium: 'media', hard: 'difícil'}, hAsmTime: (u, m) => `${u}/${m} min`,
+    hAsmBonus: b => `bono +${b}`, hAsmEarly: 'terminó antes', hAsmInt: (s, p) => `${s === 1 ? '1 cambio de pestaña' : s + ' cambios de pestaña'} · ${p === 1 ? '1 pegado grande' : p + ' pegados grandes'}`, hAsmIntOff: 'integridad apagada'
   },
   en: {
     eyebrow: 'History', title: 'Your progress over time', sub: 'Everything is stored on your machine (SQLite). Here you see trends, weak modules and every past simulation.',
@@ -21,7 +23,9 @@ addStrings({
     time: 'Time used vs. allotted, by module', code: 'Code and quiz practice', problem: 'Exercise', attempts: 'Attempts', best: 'Best', now: 'Latest', improved: 'Change',
     recent: 'Recent simulations', abandoned: 'Abandoned', abandonedNote: n => (n === 1 ? '1 simulation finished without sending anything does not count in the average or the best mark.' : n + ' simulations finished without sending anything do not count in the average or the best mark.'), date: 'Date', exam: 'Simulation', result: 'Result', sections: 'Sections', passed: 'passed', detail: 'Details', hide: 'Hide',
     missed: 'Questions missed in this simulation', noMissed: 'No missed questions recorded.', expected: 'Correct answer', loading: 'Loading…',
-    onlyExam: 'Report of a single simulation: only its attempts are shown.', allHistory: 'See the whole history', noRunsExam: 'This simulation has no finished attempts yet.'
+    onlyExam: 'Report of a single simulation: only its attempts are shown.', allHistory: 'See the whole history', noRunsExam: 'This simulation has no finished attempts yet.',
+    hAsm: (n, p) => `Assessment · ${n === 1 ? '1 task' : n + ' tasks'}, ${p}`, hPr: {rising: 'rising', easy: 'easy', medium: 'medium', hard: 'hard'}, hAsmTime: (u, m) => `${u}/${m} min`,
+    hAsmBonus: b => `bonus +${b}`, hAsmEarly: 'finished early', hAsmInt: (s, p) => `${s === 1 ? '1 tab switch' : s + ' tab switches'} · ${p === 1 ? '1 large paste' : p + ' large pastes'}`, hAsmIntOff: 'integrity off'
   }
 });
 
@@ -67,8 +71,8 @@ function render(){
   const code = d.code.length ? `<table class="tbl"><thead><tr><th>${esc(T('problem'))}</th><th>${esc(T('attempts'))}</th><th>${esc(T('best'))}</th><th>${esc(T('now'))}</th><th>${esc(T('improved'))}</th></tr></thead><tbody>${d.code.map(p =>
       `<tr><td>${esc(p.problem)}</td><td>${p.attempts}</td><td class="t-${lv(p.best)}">${fmt(p.best)}%</td><td>${fmt(p.last)}%</td><td>${arrow(p.improved)}</td></tr>`).join('')}</tbody></table>` : '';
   const recent = d.recent.length ? `<table class="tbl"><thead><tr><th>${esc(T('date'))}</th><th>${esc(T('exam'))}</th><th>${esc(T('result'))}</th><th>${esc(T('sections'))}</th><th></th></tr></thead><tbody>${d.recent.map(r =>
-      `<tr class="click" data-run="${r.id}"><td>${esc(r.finished_at.slice(0, 16))}</td><td>${esc(r.title)}<br><span class="muted">${esc((r.seniority || '').toUpperCase())} ${esc(r.language || '')}${r.version ? ' ' + r.version : ''}</span></td>
-      <td class="${r.abandoned ? 'muted' : 't-' + lv(r.overall)}">${r.abandoned ? esc(T('abandoned')) : fmt(r.overall) + '%'}</td><td>${r.sections_passed}/${r.sections_total} ${esc(T('passed'))}</td><td class="muted">${esc(T('detail'))} ›</td></tr><tr class="det" data-for="${r.id}" style="display:none"><td colspan="5"></td></tr>`).join('')}</tbody></table>${k0.abandoned ? `<p class="muted">${esc(T('abandonedNote')(k0.abandoned))}</p>` : ''}` : '';
+      `<tr class="click" data-run="${r.id}"><td>${esc(r.finished_at.slice(0, 16))}</td><td>${esc(r.title)}<br><span class="muted">${r.assessment ? esc(T('hAsm')(r.assessment.tasks_count, T('hPr')[r.assessment.profile] || r.assessment.profile)) + ' · ' + esc(r.language || '') : esc((r.seniority || '').toUpperCase()) + ' ' + esc(r.language || '') + (r.version ? ' ' + r.version : '')}</span></td>
+      <td class="${r.abandoned ? 'muted' : 't-' + lv(r.overall)}">${r.abandoned ? esc(T('abandoned')) : r.assessment && r.scale_score != null ? r.scale_score + '<span class="muted"> / 600</span>' : fmt(r.overall) + '%'}</td><td>${r.assessment ? esc(T('hAsmTime')(fmt(r.assessment.used_min, 1), r.assessment.minutes)) : r.sections_passed + '/' + r.sections_total + ' ' + esc(T('passed'))}</td><td class="muted">${esc(T('detail'))} ›</td></tr><tr class="det" data-for="${r.id}" style="display:none"><td colspan="5"></td></tr>`).join('')}</tbody></table>${k0.abandoned ? `<p class="muted">${esc(T('abandonedNote')(k0.abandoned))}</p>` : ''}` : '';
   root.innerHTML = banner + `<div class="dash"><div class="dash-body">
     ${kpi(k.runs, T('kRuns'), '')}${kpi(fmt(k.avg_overall) + '%', T('kAvg'), k.delta == null ? '' : arrow(k.delta) + ' <span class="muted">' + esc(T('vsPrev')) + '</span>')}
     ${kpi(fmt(k.best_overall) + '%', T('kBest'), '')}${kpi(fmt(k.last_overall) + '%', T('kLast'), '')}
@@ -92,7 +96,10 @@ async function toggleRun(id){
     const r = await api('/api/history/runs/' + encodeURIComponent(id));
     const secs = r.sections.map(s => `<div class="hrow" style="grid-template-columns:minmax(110px,1.2fr) 3fr auto"><span class="n">${esc(s.title || s.module)}</span><div class="bar lv-${lv(s.pct)}"><i style="width:${Math.min(100, s.pct)}%"></i></div><span class="p t-${lv(s.pct)}">${fmt(s.pct)}%</span></div>`).join('');
     const miss = r.missed.length ? r.missed.map(m => `<details class="miss"><summary>${esc(m.section)} — ${esc(m.question)}</summary><p class="why-txt"><b>${esc(T('expected'))}:</b> ${esc(m.expected)}</p>${m.explanation ? `<p class="why-txt">${esc(m.explanation)}</p>` : ''}</details>`).join('') : `<p class="muted">${esc(T('noMissed'))}</p>`;
-    cell.innerHTML = `<div style="padding:10px 4px">${secs}<h4 style="margin:18px 0 10px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)">${esc(T('missed'))}</h4>${miss}</div>`;
+    const a = r.assessment, ig = a && a.integrity_on ? a.integrity || {} : null;
+    const how = a ? `<p class="muted" style="margin:0 0 10px">${[esc(T('hAsmTime')(fmt(a.used_min, 1), a.minutes)), a.bonus ? esc(T('hAsmBonus')(fmt(a.bonus, 1))) : '', a.finished_early ? esc(T('hAsmEarly')) : '',
+      ig ? esc(T('hAsmInt')(ig.switches || 0, ig.pastes || 0)) : esc(T('hAsmIntOff'))].filter(Boolean).join(' · ')}</p>` : '';
+    cell.innerHTML = `<div style="padding:10px 4px">${how}${secs}<h4 style="margin:18px 0 10px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)">${esc(T('missed'))}</h4>${miss}</div>`;
   } catch (e) { cell.innerHTML = `<span class="err">${esc(e.message)}</span>`; }
 }
 

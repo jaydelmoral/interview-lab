@@ -38,6 +38,14 @@ class TiersAndClockTest(unittest.TestCase):
         self.assertEqual(70, a.plan("rising", 4, 55)["default_minutes"])       # ...and the default stays visible
         self.assertEqual([1, 2, 3, 4], a.plan("rising", 4)["tiers"])
 
+    def test_the_default_clock_is_never_shorter_than_the_shortest_a_person_may_choose(self):
+        self.assertEqual(15, a.plan("easy", 1)["minutes"])                     # one easy task adds up to 10 minutes: raised to the minimum
+        for profile in a.PROFILES:
+            for n in range(1, a.MAX_TASKS + 1):
+                with self.subTest((profile, n)):
+                    default = a.plan(profile, n)["default_minutes"]
+                    self.assertEqual(default, a.plan(profile, n, default)["minutes"])      # what the builder shows is always accepted
+
     def test_what_the_builder_sends_is_checked(self):
         for bad in (("nope", 4, None), ("rising", 0, None), ("rising", 7, None), ("rising", "4", None), ("rising", True, None), ("rising", 4, 14), ("rising", 4, 181), ("rising", 4, "70"),
                     ("rising", 4, True), ("rising", 4, 70.5)):
@@ -156,12 +164,21 @@ class BuildTest(unittest.TestCase):
 
     def test_the_title_is_given_or_defaulted_in_the_language(self):
         self.assertTrue(self.build(config={"language": "java", "title": " My test "})["title"].startswith("My test"))
-        self.assertIn("General coding assessment", a.build_exam(a.plan("rising", 4), {"language": "java"}, self.POOL, now=1, lang="en")["title"])
-        self.assertIn("Evaluación general de código", a.build_exam(a.plan("rising", 4), {"language": "java"}, self.POOL, now=1, lang="es")["title"])
+        self.assertEqual("General coding assessment · 4 tasks", a.build_exam(a.plan("rising", 4), {"language": "java"}, self.POOL, now=1, lang="en")["title"])
+        self.assertEqual("Evaluación general de código · 4 tareas", a.build_exam(a.plan("rising", 4), {"language": "java"}, self.POOL, now=1, lang="es")["title"])
+        self.assertEqual("General coding assessment · 1 task", a.build_exam(a.plan("easy", 1), {"language": "java"}, self.POOL, now=1, lang="en")["title"])
 
     def test_only_java_has_assessments_for_now(self):
         with self.assertRaises(a.PoolTooSmall):
             a.build_exam(a.plan("rising", 4), {"language": "python"}, self.POOL, now=1)
+
+
+class SameCodeTest(unittest.TestCase):
+    def test_line_endings_and_trailing_blanks_do_not_make_code_different(self):
+        self.assertTrue(a.same_code("class A {\r\n  int x;  \r\n}\r\n", "class A {\n  int x;\n}"))
+        self.assertTrue(a.same_code("", "  \n \n"))                      # a blank editor is the same as no code
+        self.assertFalse(a.same_code("class A {}", "class B {}"))
+        self.assertFalse(a.same_code("a b", "a  b"))                      # inside a line, spaces count
 
 
 class IntegrityTest(unittest.TestCase):
