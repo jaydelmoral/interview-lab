@@ -19,7 +19,11 @@ const EditorKit = (() => {
     return loading;
   }
 
-  const themeName = () => ((document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'vs-dark' : 'vs');
+  const prefs = () => { try { return JSON.parse(localStorage.getItem('editorPrefs')) || {}; } catch (e) { return {}; } };
+  /* The editor follows the page theme unless the person chose one for the editor ("auto" = follow). */
+  const themeName = () => { const t = prefs().theme; return (t === 'dark' || t === 'light' ? t : (document.documentElement.getAttribute('data-theme') || 'dark')) === 'dark' ? 'vs-dark' : 'vs'; };
+  const behaviour = on => ({quickSuggestions: on, suggestOnTriggerCharacters: on, parameterHints: {enabled: on}, wordBasedSuggestions: on ? 'currentDocument' : 'off', tabCompletion: on ? 'on' : 'off',
+    acceptSuggestionOnEnter: on ? 'on' : 'off', snippetSuggestions: on ? 'inline' : 'none', inlineSuggest: {enabled: false}, hover: {enabled: on}, lightbulb: {enabled: 'off'}});
   const langOf = l => ({java: 'java', python: 'python', javascript: 'javascript', sql: 'sql', shell: 'shell', yaml: 'yaml', dockerfile: 'dockerfile'}[l] || 'plaintext');
 
   /* Replace `textarea` by a Monaco editor. Interview mode: no autocompletion, no hints, like a plain whiteboard. */
@@ -32,12 +36,12 @@ const EditorKit = (() => {
     textarea.parentNode.insertBefore(host, textarea);
     const initial = textarea.value;
     textarea.style.display = 'none';
+    const pf = prefs();
     const editor = monaco.editor.create(host, {
       value: initial, language: langOf(language), theme: themeName(), automaticLayout: true, minimap: {enabled: false},
-      fontSize: 14, tabSize: 4, insertSpaces: true, scrollBeyondLastLine: false, renderWhitespace: 'none',
-      quickSuggestions: false, suggestOnTriggerCharacters: false, parameterHints: {enabled: false}, wordBasedSuggestions: 'off',
-      tabCompletion: 'off', acceptSuggestionOnEnter: 'off', snippetSuggestions: 'none', inlineSuggest: {enabled: false}, hover: {enabled: false},
-      lightbulb: {enabled: 'off'}, ariaLabel: textarea.getAttribute('aria-label') || 'code'
+      fontSize: Number(pf.font) || 14, tabSize: Number(pf.tab) === 2 ? 2 : 4, insertSpaces: true, scrollBeyondLastLine: false, renderWhitespace: 'none',
+      ...behaviour(!!pf.auto),                       // interview mode by default: no autocompletion, no hints, like a plain whiteboard
+      ariaLabel: textarea.getAttribute('aria-label') || 'code'
     });
     Object.defineProperty(textarea, 'value', {configurable: true, get: () => editor.getValue(), set: v => editor.setValue(String(v == null ? '' : v))});
     editor.onDidChangeModelContent(() => textarea.dispatchEvent(new Event('input')));
@@ -49,5 +53,28 @@ const EditorKit = (() => {
     return editor;
   }
 
-  return {attach, available: () => load().then(Boolean)};
+  /* Applies the editor preferences {font, tab, auto, theme} to the open editor (a textarea ignores what it cannot use). */
+  function configure(pf){
+    if (!current || !loading) return;
+    loading.then(monaco => {
+      if (!monaco || !current) return;
+      current.updateOptions({fontSize: Number(pf.font) || 14, tabSize: Number(pf.tab) === 2 ? 2 : 4, ...behaviour(!!pf.auto)});
+      monaco.editor.setTheme(themeName());
+    });
+  }
+  /* Underlines compiler errors [{line, message}] in the open editor, and clears them on the next edit. */
+  function mark(errors){
+    if (!current || !window.monaco) return;
+    const model = current.getModel();
+    window.monaco.editor.setModelMarkers(model, 'ilab', (errors || []).map(e => ({severity: window.monaco.MarkerSeverity.Error, message: e.message, startLineNumber: e.line, startColumn: 1, endLineNumber: e.line, endColumn: model.getLineMaxColumn(Math.min(e.line, model.getLineCount())) })));
+    if (errors && errors.length) { const d = current.onDidChangeModelContent(() => { window.monaco.editor.setModelMarkers(model, 'ilab', []); d.dispose(); }); }
+  }
+  /* Puts the cursor on a line of the open editor; returns false when there is no Monaco (the caller then uses its textarea). */
+  function goTo(line){
+    if (!current) return false;
+    current.revealLineInCenter(line); current.setPosition({lineNumber: line, column: 1}); current.focus();
+    return true;
+  }
+
+  return {attach, configure, mark, goTo, available: () => load().then(Boolean)};
 })();

@@ -10,50 +10,25 @@
 </head>
 <body>
 <div id="appbar"></div>
-<div class="wrap" style="padding-bottom:0">
+<div class="wrap wide" style="padding-bottom:0">
   <div class="card runbar">
     <select id="sel" aria-label="Problem" style="min-width:260px;max-width:100%"></select>
-    <div class="row" style="margin:0"><span class="timer" id="timer">--:--</span><button id="startBtn"></button></div>
+    <div class="row" style="margin:0"><div class="modesw" id="modeSw" role="group"><button type="button" id="modeLearn"></button><button type="button" id="modeInterview"></button></div>
+      <span class="timer" id="timer" style="display:none">--:--</span><button id="startBtn" style="display:none"></button></div>
   </div>
 </div>
 
-<div class="wrap" style="padding-top:0"><main class="practice">
-  <section>
-    <div class="card statement" id="statementCard">
-      <div class="toolbar" id="toolbar" style="display:none">
-        <button id="trBtn"></button>
-        <label id="hoverLbl"><input type="checkbox" id="hoverChk"> <span id="hoverTxt"></span></label>
-        <span class="badge" id="srcBadge"></span>
-      </div>
-      <div id="statement"><p class="muted">…</p></div>
-    </div>
-    <div class="card" id="testsCard" style="margin-top:14px">
-      <h2 id="hTests"></h2>
-      <ul class="tests" id="testList"></ul>
-      <p class="muted" id="testsNote"></p>
-    </div>
-  </section>
-
-  <section>
-    <div class="card" id="quizCard" style="display:none"></div>
-    <div class="card" id="editorCard">
-      <h2 id="hCode"></h2>
-      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code editor"></textarea>
-      <div class="row">
-        <button class="primary" id="submitBtn"></button>
-        <button id="resetBtn"></button>
-        <span class="muted" id="status"></span>
-      </div>
-    </div>
-    <div class="card" id="result" style="margin-top:14px;display:none"></div>
-    <div class="card hist" id="history" style="margin-top:14px;display:none"></div>
-  </section>
-</main></div>
+<div class="wrap wide" style="padding-top:0">
+  <div id="wsHost" style="--ws-top:215px"><div class="ws ws-skel"></div></div>
+  <div class="card" id="quizCard" style="display:none"></div>
+  <div class="card hist" id="history" style="margin-top:14px;display:none"></div>
+</div>
 <div id="tip" role="tooltip"></div>
 <footer id="foot"></footer>
 
 <script src="/common.js"></script>
 <script src="/editor.js"></script>
+<script src="/workspace.js"></script>
 <script src="/index.js"></script>
 </body>
 </html>

@@ -164,86 +164,26 @@ async function problemFor(id){
   if (!problemCache[id]) problemCache[id] = await api('/api/problems/' + encodeURIComponent(id) + '?lang=' + lang);
   return problemCache[id];
 }
+let WS = null;            // the open workspace of a code section (workspace.js)
 async function renderCode(){
   const sec = EXAM.sections[idx], it = sec.items[codeIdx];
+  if (WS) { WS.destroy(); WS = null; }
   $('body').innerHTML = `<div class="card"><p class="muted">${esc(T('loading'))}</p></div>`;
   let p; try { p = await problemFor(it.id); } catch (e) { return fatal(e.message); }
-  const isSql = p.language === 'sql';
-  const langName = {sql: 'SQL', yaml: 'YAML', dockerfile: 'Dockerfile'}[p.language] || 'Java';
   const tabs = sec.items.map((x, i) => `<button data-i="${i}" class="${i === codeIdx ? 'primary' : ''}">${esc(T('problem'))} ${i + 1}${codeBest[x.key] ? ' · ' + Math.round(100 * codeBest[x.key].score / codeBest[x.key].max) + '%' : ''}</button>`).join(' ');
-  $('body').innerHTML = `<div class="card"><div class="row" style="margin-top:0">${tabs}</div></div>
-    <div class="codeide" id="ide"><div class="card statement">
-      <div class="row" style="margin:0 0 10px"><button id="trBtn"></button><label id="hoverLbl" class="muted"><input type="checkbox" id="hoverChk" style="width:auto"> <span id="hoverTxt"></span></label></div>
-      <div id="stmt"></div>${isSql ? '<details class="fold sqlpane" open><summary><h3>' + esc(T('lesson')) + '</h3></summary><div id="lesson"></div></details><details class="fold sqlpane" open><summary><h3>' + esc(T('tablesT')) + '</h3></summary><div id="tables"></div></details>' : ''}</div>
-    <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" tabindex="0" aria-label="${esc(T('split'))}"></div>
-    <div class="editorcol"><div class="card"><div class="row toolbar"><span class="muted">${langName}</span><span class="sp"></span>
-      <button id="fontDn" aria-label="${esc(T('fontSmaller'))}">A−</button><button id="fontUp" aria-label="${esc(T('fontLarger'))}">A+</button><button id="expandBtn"></button></div>
-      ${p.files ? '<div class="row ftabs" id="ftabs"></div>' : ''}
-      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="code"></textarea>
-      <div class="row">${isSql ? `<button id="runBtn">${esc(T('run'))}</button>` : ''}<button class="primary" id="submitBtn">${esc(T('submit'))}</button><button id="resetBtn">${esc(T('reset'))}</button><span class="muted" id="status"></span></div></div>
-      <div id="runOut"></div><div id="result"></div></div></div>`;
+  $('body').innerHTML = `<div class="card"><div class="row" style="margin-top:0">${tabs}</div></div><div id="wsHost" style="--ws-top:330px"></div>`;
   $('body').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { saveDraft(); codeIdx = Number(b.dataset.i); renderCode(); });
-  const drawStmt = () => {
-    renderStatementInto($('stmt'), p, stmtMode, hoverOn);
-    $('trBtn').textContent = stmtMode === 'es' ? T('original') : T('translate'); $('trBtn').disabled = !p.statement_es; $('trBtn').title = p.statement_es ? '' : T('noTr');
-    $('hoverLbl').style.display = (stmtMode === 'en' && p.statement_es) ? '' : 'none'; $('hoverTxt').textContent = T('hover'); $('hoverChk').checked = hoverOn;
-    if (isSql) { renderStatementInto($('lesson'), {statement: p.lesson || '', statement_es: p.lesson_es}, stmtMode, false); $('tables').innerHTML = (p.tables || []).map(sqlTable).join(''); }
-  };
-  drawStmt();
-  $('trBtn').onclick = () => { stmtMode = stmtMode === 'es' ? 'en' : 'es'; store('stmtMode', stmtMode); hideTip(); drawStmt(); };
-  $('hoverChk').onchange = () => { hoverOn = $('hoverChk').checked; store('hoverOn', hoverOn); drawStmt(); };
-  MF = null;
-  if (p.files) {                                  // a small project: tabs, given files are read-only, the others are saved and sent together
-    let saved = null; try { saved = JSON.parse(store('draft:' + p.id)); } catch (e) { saved = null; }
-    const buffers = {}; p.files.forEach(f => { buffers[f.name] = f.editable && saved && typeof saved[f.name] === 'string' ? saved[f.name] : f.content; });
-    MF = {buffers, files: p.files, current: (p.files.find(f => f.editable) || p.files[0]).name};
-    $('code').value = buffers[MF.current];
-  } else $('code').value = store('draft:' + p.id) || p.starter;
-  $('code').addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); const t = e.target, s = t.selectionStart; t.value = t.value.slice(0, s) + '    ' + t.value.slice(t.selectionEnd); t.selectionStart = t.selectionEnd = s + 4; } });
-  $('code').addEventListener('input', saveDraft);
-  /* IDE layout: draggable splitter, expandable editor, font size. All preferences are per browser (localStorage). */
-  const ide = $('ide');
-  let fs = Math.min(24, Math.max(11, Number(store('editorFont')) || 14)), monacoEditor = null;
-  const applyFont = () => { if (monacoEditor) monacoEditor.updateOptions({fontSize: fs}); $('code').style.fontSize = fs + 'px'; store('editorFont', fs); };
-  $('fontUp').onclick = () => { fs = Math.min(24, fs + 1); applyFont(); };
-  $('fontDn').onclick = () => { fs = Math.max(11, fs - 1); applyFont(); };
-  const drawExpand = () => { $('expandBtn').textContent = ide.classList.contains('xl') ? T('collapse') : T('expand'); };
-  if (store('ideXl')) ide.classList.add('xl');
-  drawExpand();
-  $('expandBtn').onclick = () => { ide.classList.toggle('xl'); store('ideXl', ide.classList.contains('xl')); drawExpand(); };
-  const setW = w => { const max = ide.clientWidth - 360; ide.style.setProperty('--stmt-w', Math.max(240, Math.min(max, w)) + 'px'); };
-  const savedW = Number(store('ideStmtW')); if (savedW) setW(savedW);
-  $('splitter').onpointerdown = e => {
-    e.preventDefault(); $('splitter').setPointerCapture(e.pointerId);
-    const move = ev => setW(ev.clientX - ide.getBoundingClientRect().left);
-    const up = () => { $('splitter').removeEventListener('pointermove', move); $('splitter').removeEventListener('pointerup', up); store('ideStmtW', parseInt(getComputedStyle(ide).getPropertyValue('--stmt-w')) || 0); };
-    $('splitter').addEventListener('pointermove', move); $('splitter').addEventListener('pointerup', up);
-  };
-  $('splitter').onkeydown = e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault();
-    const cur = $('ide').firstElementChild.getBoundingClientRect().width; setW(cur + (e.key === 'ArrowRight' ? 24 : -24)); store('ideStmtW', Math.round($('ide').firstElementChild.getBoundingClientRect().width)); };
-  if (isSql) $('runBtn').onclick = async () => {
-    saveDraft(); $('runBtn').disabled = true; $('status').textContent = T('runWait');
-    try { showRun(await post('/api/sql/run', {problem: p.id, query: $('code').value})); $('status').textContent = ''; }
-    catch (e) { $('status').textContent = T('err') + ': ' + e.message; }
-    $('runBtn').disabled = false;
-  };
-  const drawTabs = () => { if (MF) $('ftabs').innerHTML = MF.files.map(f => `<button type="button" data-f="${esc(f.name)}" class="${f.name === MF.current ? 'primary' : ''}">${f.editable ? '' : '🔒 '}${esc(f.name)}</button>`).join(' '); };
-  showFile = name => {                              // switch the visible file; the editor keeps one buffer per file
-    const f = MF.files.find(x => x.name === name); if (!f) return;
-    MF.buffers[MF.current] = $('code').value; MF.current = name; $('code').value = MF.buffers[name];
-    $('code').readOnly = !f.editable; if (monacoEditor) monacoEditor.updateOptions({readOnly: !f.editable});
-    drawTabs(); saveDraft();
-  };
-  if (MF) { drawTabs(); $('ftabs').onclick = e => { const b = e.target.closest('button[data-f]'); if (b) showFile(b.dataset.f); }; $('code').readOnly = !MF.files.find(f => f.name === MF.current).editable; }
-  EditorKit.attach($('code'), p.language || 'java').then(ed => { monacoEditor = ed; if (MF && ed) ed.updateOptions({readOnly: !MF.files.find(f => f.name === MF.current).editable}); applyFont(); });   // optional Monaco; silently stays a textarea if not installed
-  applyFont();
-  $('resetBtn').onclick = () => { if (!confirm(T('resetConfirm'))) return; if (MF) { p.files.forEach(f => { MF.buffers[f.name] = f.content; }); showFile(MF.current); } else $('code').value = p.starter; };
-  $('submitBtn').onclick = async () => {
-    saveDraft(); $('submitBtn').disabled = true; $('status').textContent = T('running');
-    try { grading = post('/api/grade', withAttempt({problem: p.id, code: codeText(), lang, exam: EXAM.id})); const r = await grading; recordCode(it.key, r); showCodeResult(r); $('status').textContent = ''; drawSteps(); const tb = $('body').querySelector('[data-i="' + codeIdx + '"]'); if (tb) tb.textContent = T('problem') + ' ' + (codeIdx + 1) + ' · ' + Math.round(100 * codeBest[it.key].score / codeBest[it.key].max) + '%'; }
-    catch (e) { $('status').textContent = T('err') + ': ' + e.message; }
-    grading = null; $('submitBtn').disabled = false;
-  };
+  WS = Workspace.mount($('wsHost'), {                       // a simulation: Run is there, hints, theory and solution are not
+    problem: p, mode: 'exam',
+    submit: async code => {
+      grading = post('/api/grade', withAttempt({problem: p.id, code, lang, exam: EXAM.id}));
+      try {
+        const r = await grading; recordCode(it.key, r); drawSteps();
+        const tb = $('body').querySelector('[data-i="' + codeIdx + '"]'); if (tb) tb.textContent = T('problem') + ' ' + (codeIdx + 1) + ' · ' + Math.round(100 * codeBest[it.key].score / codeBest[it.key].max) + '%';
+        return r;
+      } finally { grading = null; }
+    }
+  });
 }
 let grading = null;      // the code submission being graded right now, if any: closing the section waits for it
 /* The server keeps the latest answers too (debounced), so a section whose time ran out is graded as it was left. */
@@ -256,15 +196,8 @@ function sendDraft(keepalive){
 }
 function pushDraft(){ clearTimeout(draftTimer); draftTimer = setTimeout(() => { draftTimer = null; sendDraft(false); }, 500); }
 addEventListener('pagehide', () => { if (draftTimer) { clearTimeout(draftTimer); draftTimer = null; sendDraft(true); } });   // do not lose the last change when the tab closes
-let MF = null, showFile = null;        // MF: the open multi-file exercise {buffers, files, current}
-/* What is saved and sent for the open code exercise: its text, or for a small project a JSON object with the files that can be edited. */
-function codeText(){
-  if (!MF) return $('code').value;
-  MF.buffers[MF.current] = $('code').value;
-  const out = {}; MF.files.filter(f => f.editable).forEach(f => { out[f.name] = MF.buffers[f.name]; });
-  return JSON.stringify(out);
-}
-function saveDraft(){ const c = $('code'); const it = EXAM.sections[idx].items[codeIdx]; if (c && it) store('draft:' + it.id, MF ? codeText() : c.value); }
+/* What is saved for the open code exercise is the workspace's business (its draft in this browser); the exam only asks it to save now. */
+function saveDraft(){ if (WS) WS.persist(); }
 function recordCode(key, r){
   const prev = codeBest[key];
   if (prev && r.score <= prev.score) return;
@@ -273,27 +206,6 @@ function recordCode(key, r){
   codeBest[key] = {score: r.score, max: r.max, passed: r.tests.filter(t => t.passed).length, total: r.tests.length, cats};
   if (open) saveProg();               // a grade that lands after the section was closed must not overwrite its saved state
 }
-/* SQL helpers: the tables of the exercise's dataset, and the output of the Run button */
-function sqlTable(t){
-  const rows = t.sample && t.sample.rows ? t.sample.rows : [];
-  return `<div class="sqltbl"><b>${esc(t.name)}</b> <span class="muted">${t.columns.map(c => esc(c.name) + ' <i>' + esc(c.type) + '</i>').join(' · ')}</span>
-    ${rows.length ? `<table class="tbl"><thead><tr>${t.sample.columns.map(c => '<th>' + esc(c) + '</th>').join('')}</tr></thead><tbody>${rows.map(r => '<tr>' + r.map(v => '<td>' + esc(v === null ? 'NULL' : v) + '</td>').join('') + '</tr>').join('')}</tbody></table>` : ''}</div>`;
-}
-function showRun(r){
-  if (!r.ok) { $('runOut').innerHTML = `<div class="card"><p><b>${esc(T('noRun'))}</b></p><div class="errbox">${esc(r.error)}</div></div>`; return; }
-  $('runOut').innerHTML = `<div class="card"><h3>${esc(T('yourQuery'))} <span class="muted">· ${esc(T('nRows')(r.rows.length))} · ${r.ms} ms</span></h3>
-    <div class="sqlout"><table class="tbl"><thead><tr>${r.columns.map(c => '<th>' + esc(c) + '</th>').join('')}</tr></thead><tbody>${r.rows.map(row => '<tr>' + row.map(v => '<td>' + (v === null ? '<i class="muted">NULL</i>' : esc(v)) + '</td>').join('') + '</tr>').join('')}</tbody></table></div>
-    ${r.truncated ? `<p class="muted">${esc(T('cut'))}</p>` : ''}</div>`;
-}
-function showCodeResult(r){
-  const pct = Math.round(100 * r.score / r.max);
-  let h = `<div class="card"><h2>${esc(T('score'))}</h2><div style="font-size:26px;font-weight:800">${r.score}/${r.max} · ${pct}%</div>`;
-  if (!r.compile.ok) h += `<p><b>${esc(T(r.problem && /^sql-/.test(r.problem) ? 'noRun' : r.problem && /^ctr-/.test(r.problem) ? 'noRead' : 'noCompile'))}</b></p><div class="errbox">${esc(r.compile.message)}</div>`;
-  h += '<ul class="tests" style="margin-top:12px">' + r.tests.map(t => `<li class="${t.passed ? 'pass' : 'fail'}"><span class="muted">${esc(t.category)} · +${t.points} pts · ${t.ms} ms</span><br>${t.passed ? '✅' : '❌'} ${esc(t.title)}
-    ${t.passed ? '' : `<div class="why"><span class="muted">${esc(t.detail)}</span><b>${esc(T('why'))}</b>${esc(t.fail_why)}<b>${esc(T('how'))}</b>${esc(t.fail_how)}</div>`}</li>`).join('') + '</ul></div>';
-  $('result').innerHTML = h;
-}
-
 /* ---------------- finishing ---------------- */
 function timeUsed(sec, auto){
   const used = auto ? sec.minutes : Math.min(sec.minutes, Math.max(0, (Date.now() - secStart) / 60000));
@@ -308,6 +220,7 @@ async function finishSection(auto){
   if (sec.items.length && sec.items[0].type === 'code') {
     saveDraft();
     if (grading) { try { await grading; } catch (e) {} }   // a submission sent in time still counts: wait for its grade before closing the section
+    if (WS) { WS.destroy(); WS = null; }
     let s = 0, m = 0, pass = 0, tot = 0; const cats = {};
     const bump = (c, p, n) => { const a = cats[c] || (cats[c] = {p: 0, n: 0}); a.p += p; a.n += n; };
     sec.items.forEach(it => { const b = codeBest[it.key]; if (!b) return; m += b.max; s += b.score; pass += b.passed; tot += b.total; Object.entries(b.cats).forEach(([c, v]) => bump(c, v.p, v.n)); });
@@ -398,7 +311,7 @@ $('body').addEventListener('change', onAnswer);
 $('body').addEventListener('input', onAnswer);
 $('finishBtn').onclick = () => finishSection(false);
 (async function init(){
-  await renderChrome('home', () => { location.reload(); });
+  await renderChrome('exam', () => { location.reload(); });          // no menu item is marked: a simulation is not the home page
   if (!EID) return fatal(T('notFound'));
   load();
 })();

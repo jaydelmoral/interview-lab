@@ -7,7 +7,7 @@ addStrings({
     trend: 'Resultado global por simulacro', modules: 'Evolución por módulo (los más débiles primero)', runsN: n => (n === 1 ? '1 vez' : n + ' veces'),
     avg: 'prom.', last: 'último', weak: 'Temas que más fallas', weakNone: 'Aún no hay preguntas falladas registradas.', times: n => (n === 1 ? '1 vez' : n + ' veces'),
     time: 'Tiempo usado vs. asignado, por módulo', code: 'Práctica de código y quiz', problem: 'Ejercicio', attempts: 'Intentos', best: 'Mejor', now: 'Último', improved: 'Cambio',
-    recent: 'Simulacros recientes', date: 'Fecha', exam: 'Simulacro', result: 'Resultado', sections: 'Secciones', passed: 'aprobadas', detail: 'Detalle', hide: 'Ocultar',
+    recent: 'Simulacros recientes', abandoned: 'Abandonado', abandonedNote: n => (n === 1 ? '1 simulacro terminado sin ningún envío no cuenta en el promedio ni en la mejor marca.' : n + ' simulacros terminados sin ningún envío no cuentan en el promedio ni en la mejor marca.'), date: 'Fecha', exam: 'Simulacro', result: 'Resultado', sections: 'Secciones', passed: 'aprobadas', detail: 'Detalle', hide: 'Ocultar',
     missed: 'Preguntas falladas en este simulacro', noMissed: 'No hay preguntas falladas registradas.', expected: 'Respuesta correcta', loading: 'Cargando…',
     onlyExam: 'Reporte de un solo simulacro: se muestran solo sus intentos.', allHistory: 'Ver todo el histórico', noRunsExam: 'Este simulacro aún no tiene intentos terminados.'
   },
@@ -19,7 +19,7 @@ addStrings({
     trend: 'Overall result per simulation', modules: 'Evolution by module (weakest first)', runsN: n => (n === 1 ? '1 time' : n + ' times'),
     avg: 'avg', last: 'latest', weak: 'Topics you miss most', weakNone: 'No missed questions recorded yet.', times: n => (n === 1 ? '1 time' : n + ' times'),
     time: 'Time used vs. allotted, by module', code: 'Code and quiz practice', problem: 'Exercise', attempts: 'Attempts', best: 'Best', now: 'Latest', improved: 'Change',
-    recent: 'Recent simulations', date: 'Date', exam: 'Simulation', result: 'Result', sections: 'Sections', passed: 'passed', detail: 'Details', hide: 'Hide',
+    recent: 'Recent simulations', abandoned: 'Abandoned', abandonedNote: n => (n === 1 ? '1 simulation finished without sending anything does not count in the average or the best mark.' : n + ' simulations finished without sending anything do not count in the average or the best mark.'), date: 'Date', exam: 'Simulation', result: 'Result', sections: 'Sections', passed: 'passed', detail: 'Details', hide: 'Hide',
     missed: 'Questions missed in this simulation', noMissed: 'No missed questions recorded.', expected: 'Correct answer', loading: 'Loading…',
     onlyExam: 'Report of a single simulation: only its attempts are shown.', allHistory: 'See the whole history', noRunsExam: 'This simulation has no finished attempts yet.'
   }
@@ -50,7 +50,7 @@ function trendChart(trend){
 }
 
 function render(){
-  const d = DATA, k = d.kpis, root = $('root');
+  const d = DATA, k = d.kpis, k0 = d.kpis, root = $('root');
   const banner = EXAM ? `<div class="note" style="margin-bottom:16px">${esc(T('onlyExam'))} <a href="/history">${esc(T('allHistory'))}</a></div>` : '';
   if (!k.runs && !k.attempts) {
     root.innerHTML = banner + `<div class="card empty"><h3>${esc(T('emptyT'))}</h3><p class="muted">${esc(EXAM ? T('noRunsExam') : T('emptyP'))}</p><div class="row" style="justify-content:center"><a class="btn primary lg" href="/#crear">${esc(T('emptyCta'))}</a></div></div>`;
@@ -68,7 +68,7 @@ function render(){
       `<tr><td>${esc(p.problem)}</td><td>${p.attempts}</td><td class="t-${lv(p.best)}">${fmt(p.best)}%</td><td>${fmt(p.last)}%</td><td>${arrow(p.improved)}</td></tr>`).join('')}</tbody></table>` : '';
   const recent = d.recent.length ? `<table class="tbl"><thead><tr><th>${esc(T('date'))}</th><th>${esc(T('exam'))}</th><th>${esc(T('result'))}</th><th>${esc(T('sections'))}</th><th></th></tr></thead><tbody>${d.recent.map(r =>
       `<tr class="click" data-run="${r.id}"><td>${esc(r.finished_at.slice(0, 16))}</td><td>${esc(r.title)}<br><span class="muted">${esc((r.seniority || '').toUpperCase())} ${esc(r.language || '')}${r.version ? ' ' + r.version : ''}</span></td>
-      <td class="t-${lv(r.overall)}">${fmt(r.overall)}%</td><td>${r.sections_passed}/${r.sections_total} ${esc(T('passed'))}</td><td class="muted">${esc(T('detail'))} ›</td></tr><tr class="det" data-for="${r.id}" style="display:none"><td colspan="5"></td></tr>`).join('')}</tbody></table>` : '';
+      <td class="${r.abandoned ? 'muted' : 't-' + lv(r.overall)}">${r.abandoned ? esc(T('abandoned')) : fmt(r.overall) + '%'}</td><td>${r.sections_passed}/${r.sections_total} ${esc(T('passed'))}</td><td class="muted">${esc(T('detail'))} ›</td></tr><tr class="det" data-for="${r.id}" style="display:none"><td colspan="5"></td></tr>`).join('')}</tbody></table>${k0.abandoned ? `<p class="muted">${esc(T('abandonedNote')(k0.abandoned))}</p>` : ''}` : '';
   root.innerHTML = banner + `<div class="dash"><div class="dash-body">
     ${kpi(k.runs, T('kRuns'), '')}${kpi(fmt(k.avg_overall) + '%', T('kAvg'), k.delta == null ? '' : arrow(k.delta) + ' <span class="muted">' + esc(T('vsPrev')) + '</span>')}
     ${kpi(fmt(k.best_overall) + '%', T('kBest'), '')}${kpi(fmt(k.last_overall) + '%', T('kLast'), '')}
