@@ -460,7 +460,7 @@ class PracticeService:
                 report = self.grader.grade(pid, path, lang, only=set(aids.sample_test_ids(meta)), capture=True)
                 report = {"problem": pid, "lang": lang, "mode": "tests", "compile": report["compile"], "timestamp": report.get("timestamp", ""),
                           "results": [{"id": t["id"], "title": t["title"], "status": t.get("status", "passed" if t["passed"] else "failed"), "ms": t.get("ms", 0), "detail": t.get("detail", ""),
-                                       "stdout": t.get("stdout", ""), "stdout_cut": t.get("stdout_cut", False), **({"mem_kb": t["mem_kb"]} if "mem_kb" in t else {})} for t in report["tests"]]}
+                                       "stdout": t.get("stdout", ""), "stdout_cut": t.get("stdout_cut", False), **({"mem_kb": t["mem_kb"]} if "mem_kb" in t else {}), **({"line": t["line"]} if "line" in t else {})} for t in report["tests"]]}
         report["compile"] = report["compile"] | {"errors": diagnostics.parse_javac(report["compile"].get("message", ""))}
         return report | {"run": True}
 

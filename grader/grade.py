@@ -107,7 +107,7 @@ def _without_jvm_notices(text: str) -> str:
 
 
 def compile_java(workdir: Path, lang: str = "es"):
-    code, out, err, timed_out = run_capped(["javac", "-d", str(workdir / "out")] + sorted(str(f) for f in workdir.glob("*.java")),
+    code, out, err, timed_out = run_capped(["javac", "-g", "-d", str(workdir / "out")] + sorted(str(f) for f in workdir.glob("*.java")),      # -g: local names in exception messages
                                            60, workdir, clean_env(workdir))
     if timed_out:
         return False, ("The compiler took too long" if lang == "en" else "El compilador tardó demasiado")
@@ -148,7 +148,8 @@ def run_test(workdir: Path, test_id: str, timeout_ms: int, lang: str, capture: b
             parts = line.split(" ", 4)
             verdict = parts[3] if len(parts) > 3 else "FAIL"
             rest = parts[4] if len(parts) > 4 else ""
-            return {"passed": verdict == "PASS", "status": VERDICTS.get(verdict, "failed"), "ms": ms, "detail": rest[:MAX_DETAIL], **memory, **extra}
+            where = re.search(r" \(at ([A-Za-z0-9_$]+\.java):(\d+)\)$", rest) if verdict == "ERROR" else None       # the student's line, when the code threw
+            return {"passed": verdict == "PASS", "status": VERDICTS.get(verdict, "failed"), "ms": ms, "detail": rest[:MAX_DETAIL], **memory, **({"line": int(where.group(2))} if where else {}), **extra}
     msg = (_without_jvm_notices(err).strip()[:200] or ("no output" if lang == "en" else "sin salida"))
     return {"passed": False, "status": "error", "ms": ms,
             "detail": ("No result (did the JVM fail?): " if lang == "en" else "Sin resultado (¿falló la JVM?): ") + msg, **extra}
@@ -253,11 +254,16 @@ def run_case(work: Path, meta: dict, case: dict, lang: str, nonce: str) -> dict:
     ms = int((time.monotonic() - t0) * 1000)
     i = out.find("\n" + tag)
     program = program_output(out[:i] + "\nRESULT x" if i >= 0 else out)         # the same cut as for a test: only what the program printed
-    fields = {}
+    fields, trace = {}, []
     for ln in (out[i + 1:] if i >= 0 else "").splitlines():
         if ln.startswith(tag):
             kind, _, text = ln[len(tag):].partition(" ")
-            fields.setdefault(kind, text)
+            if kind == "TRACE":                                      # the exception's frames: "<student's line or 0> Class.method (File.java:12)"
+                n, _, frame = text.partition(" ")
+                if n.isdigit() and len(trace) < 12:
+                    trace.append({"line": int(n) or None, "text": frame[:200]})
+            else:
+                fields.setdefault(kind, text)
     res = {"input": case["input"], "expected": fields.get("EXPECTED", case.get("expected")), "output": fields.get("OUT"), "ms": ms, **program}
     if "TIME" in fields and fields["TIME"].isdigit():
         res["ms"] = int(fields["TIME"])
@@ -270,6 +276,8 @@ def run_case(work: Path, meta: dict, case: dict, lang: str, nonce: str) -> dict:
         res |= {"status": "error", "error": text, "error_kind": "input" if kind == "INPUT" else "exception"}
         if fields.get("LINE", "").isdigit():
             res["line"] = int(fields["LINE"])
+        if trace:
+            res["trace"] = trace
         return res
     if "OUT" not in fields:
         msg = _without_jvm_notices(err).strip()[:200] or ("no output" if lang == "en" else "sin salida")

@@ -7,7 +7,7 @@ import java.util.*;
  *
  * Argumentos: nonce, clase, método, esperado (vacío si no hay), desordenado (0|1), entradas...
  * Salida: líneas «@@nonce:TIPO texto» después de lo que el propio programa imprimió (el nonce evita que sus prints se confundan con el protocolo).
- *   OUT valor · EXPECTED valor · MATCH true|false · ERR (INPUT|EXC) mensaje · LINE n · TIME ms · MEM kb
+ *   OUT valor · EXPECTED valor · MATCH true|false · ERR (INPUT|EXC) mensaje · LINE n · TRACE «línea texto» (varias) · TIME ms · MEM kb
  * Tipos admitidos (los que se pueden escribir en JSON): números, boolean, char, String, arreglos, List/Set/Map, Optional y enums.
  */
 final class Playground {
@@ -81,14 +81,25 @@ final class Playground {
         return null;
     }
 
-    /** Excepción del código del estudiante: su nombre, su mensaje y la línea (de su clase) donde ocurrió. */
+    /** Excepción del código del estudiante: su nombre, su mensaje, la línea (de su clase) donde ocurrió y su traza.
+     *  TRACE «línea texto»: la línea es la del estudiante, o 0 para un marco de la biblioteca. */
     static void fail(Throwable t, String cls) {
         emit("ERR", "EXC " + t.getClass().getSimpleName() + (t.getMessage() == null ? "" : ": " + t.getMessage()));
+        boolean first = true;
+        int shown = 0;
         for (StackTraceElement f : t.getStackTrace()) {
-            if (f.getClassName().equals(cls) || f.getClassName().startsWith(cls + "$")) {
-                if (f.getLineNumber() > 0) emit("LINE", f.getLineNumber());
-                break;
+            String c = f.getClassName();
+            if (c.equals("Playground") || c.startsWith("java.lang.reflect.") || c.startsWith("jdk.internal.reflect.") || c.startsWith("sun.reflect.")) {
+                if (shown > 0) break;                              // the call into the student's method ends the trace
+                continue;
             }
+            boolean mine = (c.equals(cls) || c.startsWith(cls + "$")) && f.getLineNumber() > 0;
+            if (mine && first) {
+                emit("LINE", f.getLineNumber());
+                first = false;
+            }
+            emit("TRACE", (mine ? f.getLineNumber() : 0) + " " + c + "." + f.getMethodName() + " (" + f.getFileName() + (f.getLineNumber() > 0 ? ":" + f.getLineNumber() : "") + ")");
+            if (++shown >= 12) break;
         }
     }
 

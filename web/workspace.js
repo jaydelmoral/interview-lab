@@ -28,7 +28,9 @@ const Workspace = (() => {
       wsNext: 'Siguiente paso:', wsNextOk: 'explica tu solución en voz alta, en inglés, en 60 segundos: qué hace, su complejidad Big O y los casos borde que cubriste.',
       wsNextBad: 'Antes de reenviar: escribe en una línea qué cambiarás y por qué. Si no puedes decirlo, aún no entiendes el fallo.',
       wsNoCompile: 'No compiló.', wsNoCompileHint: 'Una solución que no compila vale 0. Lee el primer error: dice línea y causa.', wsLine: 'línea', wsStdout: 'Salida estándar', wsRuntime: 'Error en tiempo de ejecución',
-      wsConsoleEmpty: 'Aquí aparecen los errores de compilación y lo que imprime tu código.', wsCut: 'Salida recortada.',
+      wsConsoleEmpty: 'Aquí aparecen los errores de compilación y de ejecución y lo que imprime tu código.', wsCut: 'Salida recortada.',
+      wsRunFailed: 'No se pudo ejecutar:', wsSeeConsole: 'Ver en la consola', wsCasesOf: (a, b) => `${a} de ${b} casos pasaron`, wsAllPassed: 'Todos los casos pasaron', wsRanOnly: n => (n === 1 ? 'Se ejecutó 1 caso: compara la salida con lo que esperas.' : `Se ejecutaron ${n} casos: compara la salida con lo que esperas.`),
+      wsTimeoutHint: 'Tu código tardó demasiado en este caso: revisa los bucles y la recursión.', wsInputErr: 'Entrada inválida', wsStack: 'Traza de la excepción',
       wsLockedMode: 'Bloqueado en modo Entrevista: así practicas como en la prueba real.', wsToLearn: 'Cambiar a modo Aprender',
       wsNoHints: 'Este problema aún no tiene pistas escritas.', wsHintOf: (n, m) => `Pista ${n} de ${m}`, wsShowHint: n => `Mostrar la pista ${n}`, wsHintInfo: 'Cada pista revela un poco más. Intenta de nuevo antes de pedir la siguiente.',
       wsHintsUsed: n => (n === 1 ? '1 pista usada' : n + ' pistas usadas'), wsNoTheory: 'Este problema aún no tiene tarjetas de teoría.', wsTheoryIntro: 'Conceptos que este problema usa. Ábrelos y vuelve al código.',
@@ -59,7 +61,9 @@ const Workspace = (() => {
       wsNext: 'Next step:', wsNextOk: 'explain your solution out loud, in 60 seconds: what it does, its Big O complexity and the edge cases you covered.',
       wsNextBad: 'Before resubmitting: write in one line what you will change and why. If you cannot say it, you do not understand the failure yet.',
       wsNoCompile: 'It did not compile.', wsNoCompileHint: 'A solution that does not compile scores 0. Read the first error: it gives the line and the cause.', wsLine: 'line', wsStdout: 'Standard output', wsRuntime: 'Runtime error',
-      wsConsoleEmpty: 'Compiler errors and what your code prints show up here.', wsCut: 'Output cut.',
+      wsConsoleEmpty: 'Compiler and runtime errors, and what your code prints, show up here.', wsCut: 'Output cut.',
+      wsRunFailed: 'Could not run:', wsSeeConsole: 'See the console', wsCasesOf: (a, b) => `${a} of ${b} cases passed`, wsAllPassed: 'All cases passed', wsRanOnly: n => (n === 1 ? 'Ran 1 case: compare the output with what you expect.' : `Ran ${n} cases: compare the output with what you expect.`),
+      wsTimeoutHint: 'Your code took too long on this case: check loops and recursion.', wsInputErr: 'Invalid input', wsStack: 'Exception stack trace',
       wsLockedMode: 'Locked in Interview mode: that is how you practice like the real test.', wsToLearn: 'Switch to Learn mode',
       wsNoHints: 'This problem has no hints written yet.', wsHintOf: (n, m) => `Hint ${n} of ${m}`, wsShowHint: n => `Show hint ${n}`, wsHintInfo: 'Each hint reveals a little more. Try again before asking for the next one.',
       wsHintsUsed: n => (n === 1 ? '1 hint used' : n + ' hints used'), wsNoTheory: 'This problem has no theory cards yet.', wsTheoryIntro: 'Concepts this problem uses. Open them, then go back to the code.',
@@ -376,21 +380,42 @@ const Workspace = (() => {
                            : (c.expected != null && !(r && r.output != null) ? `<div class="ws-lbl">${esc(T('wsExpected'))}</div><pre class="ws-val">${esc(c.expected)}</pre>` : '');
       let res = '';
       if (r) res = `<div class="ws-res">${chip(r.status, r)}</div>` + (r.error ? `<div class="errbox">${esc(r.error)}${r.line ? ` (${esc(T('wsLine'))} ${r.line})` : ''}</div>` : cmpHtml(r));
-      return inputs + exp + res + (c.custom ? `<p><button type="button" id="wsDelCase">${esc(T('wsDelCase'))}</button></p>` : '');
+      return res + inputs + exp + (c.custom ? `<p><button type="button" id="wsDelCase">${esc(T('wsDelCase'))}</button></p>` : '');          // what happened comes first: it never hides below the inputs
+    };
+    const openConsole = () => { if (conClosed()) { ws.classList.remove('con-closed'); store('wsConOpen', true); } };
+    const problems = r => (r.results || []).filter(x => x.status === 'error' || x.status === 'timeout');
+    const reason = x => x.error || x.detail || T('stTimeout');
+    /* The one-line answer to "what happened?" at the top of the cases: the counts, or the first error with its line and a way to the console */
+    const bannerHtml = () => {
+      const r = lastAction === 'run' ? lastRun : null;
+      if (!r || r.sql) return '';
+      const toConsole = `<button type="button" class="ws-link" data-go="output">${esc(T('wsSeeConsole'))}</button>`;
+      if (r.fatal) return `<div class="ws-banner bad">⚠ <b>${esc(T('wsRunFailed'))}</b> ${esc(r.fatal)}</div>`;
+      if (r.compile && !r.compile.ok) { const g = byLine(r.compile.errors || [])[0]; return `<div class="ws-banner bad">⚠ <b>${esc(T('wsNoCompile'))}</b> ${g ? `<button type="button" class="ws-goto" data-line="${g.line}">${esc(T('wsLine'))} ${g.line}</button> ${esc(g.msgs.join(' · '))}` : ''} ${toConsole}</div>`; }
+      const res = r.results || [], judged = res.filter(x => ['passed', 'failed', 'timeout', 'error'].includes(x.status)), ok = judged.filter(x => x.status === 'passed').length, bad = problems(r)[0];
+      if (bad) return `<div class="ws-banner bad">⚠ <b>${esc(bad.title || bad.id)}</b>: ${esc(reason(bad))}${bad.line ? ` <button type="button" class="ws-goto" data-line="${bad.line}">${esc(T('wsLine'))} ${bad.line}</button>` : ''} ${toConsole}</div>`;
+      if (!judged.length) return `<div class="ws-banner">▶ ${esc(T('wsRanOnly')(res.length))}</div>`;
+      return `<div class="ws-banner ${ok === judged.length ? 'ok' : 'bad'}">${ok === judged.length ? '✓ ' + esc(T('wsAllPassed')) : '✗ ' + esc(T('wsCasesOf')(ok, judged.length))}</div>`;
+    };
+    const wireLinks = body => {
+      body.querySelectorAll('.ws-goto').forEach(b => { b.onclick = () => goToLine(Number(b.dataset.line)); });
+      body.querySelectorAll('.ws-link[data-go]').forEach(b => { b.onclick = () => { conTab = b.dataset.go; drawConsole(); }; });
     };
     const drawCases = () => {
       const body = q('wsConBody');
       if (isSql) { body.innerHTML = lastRun && lastRun.sql ? sqlResult(lastRun.sql) : `<p class="muted">${esc(T('wsSqlRun'))}</p>`; return; }
       if (!hasIo) {
-        const rows = lastRun && lastRun.results ? `<ul class="tests">${lastRun.results.map(t => `<li class="${t.status === 'passed' ? 'pass' : 'fail'}">${chip(t.status, t)} · ${esc(t.title)}${t.detail && t.status !== 'passed' ? `<div class="why"><span class="muted">${esc(t.detail)}</span></div>` : ''}</li>`).join('')}</ul>` : '';
-        body.innerHTML = `<p class="muted">${esc(canRun ? T('wsSampleOnly') : T('wsNoRun'))}${canRun && !p.io ? ' ' + esc(T('wsNoCustom')) : ''}</p>${rows}`;
+        const rows = lastRun && lastRun.results && lastAction === 'run' ? `<ul class="tests">${lastRun.results.map(t => `<li class="${t.status === 'passed' ? 'pass' : 'fail'}">${chip(t.status, t)} · ${esc(t.title)}${t.detail && t.status !== 'passed' ? `<div class="why"><span class="muted">${esc(t.detail)}</span></div>` : ''}</li>`).join('')}</ul>` : '';
+        body.innerHTML = `${bannerHtml()}<p class="muted">${esc(canRun ? T('wsSampleOnly') : T('wsNoRun'))}${canRun && !p.io ? ' ' + esc(T('wsNoCustom')) : ''}</p>${rows}`;
+        wireLinks(body);
         return;
       }
       const tabs = cases.map((c, i) => { const st = c.res ? stat(c.res.status) : null; return `<button type="button" role="tab" data-i="${i}" class="${i === active ? 'on' : ''}">${esc(T('wsCaseN'))} ${i + 1}${st ? ` <span class="ws-st ${st[1]}">${st[0]}</span>` : ''}</button>`; }).join('');
-      body.innerHTML = `<div class="ws-casetabs">${tabs}${cases.length < 8 ? `<button type="button" id="wsAddCase">＋ ${esc(T('wsAddCase'))}</button>` : ''}<span class="sp"></span>
+      body.innerHTML = `${bannerHtml()}<div class="ws-casetabs">${tabs}${cases.length < 8 ? `<button type="button" id="wsAddCase">＋ ${esc(T('wsAddCase'))}</button>` : ''}<span class="sp"></span>
         <label class="ws-check muted"><input type="checkbox" id="wsCustomChk" ${customOn ? 'checked' : ''}> ${esc(T('wsCustom'))}</label></div>
         ${customOn || cases.some(c => c.custom) ? `<p class="muted">${esc(T('wsCustomNote'))}</p>` : ''}
         <div class="ws-casebody">${cases.length ? caseBody(cases[active], active) : `<p class="muted">${esc(T('wsNothingRun'))}</p>`}</div>`;
+      wireLinks(body);
       body.querySelectorAll('.ws-casetabs [data-i]').forEach(b => { b.onclick = () => { active = Number(b.dataset.i); drawCases(); }; });
       q('wsCustomChk').onchange = () => { customOn = q('wsCustomChk').checked; drawCases(); };
       if (q('wsAddCase')) q('wsAddCase').onclick = () => { cases.push({input: p.io.params.map(() => ''), expected: null, custom: true}); active = cases.length - 1; customOn = true; saveCases(); drawCases(); };
@@ -403,20 +428,29 @@ const Workspace = (() => {
     const byLine = errs => errs.reduce((acc, e) => { const g = acc.find(x => x.file === e.file && x.line === e.line); if (g) { if (!g.msgs.includes(e.message)) g.msgs.push(e.message); } else acc.push({file: e.file, line: e.line, msgs: [e.message]}); return acc; }, []);
     const drawOutput = () => {
       const r = latest(), body = q('wsConBody');
-      if (!r || r.sql) { body.innerHTML = `<p class="muted">${esc(T('wsConsoleEmpty'))}</p>`; return; }
       let h = '';
-      if (r.compile && !r.compile.ok) {
-        const errs = r.compile.errors || [];
-        h += `<p><b>${esc(T(isSql ? 'wsNoRunQ' : /^ctr-/.test(p.id) ? 'wsNoRead' : 'wsNoCompile'))}</b> ${isSql || /^ctr-/.test(p.id) ? '' : esc(T('wsNoCompileHint'))}</p>`
-           + (errs.length ? `<ul class="ws-errs">${byLine(errs).map(g => `<li><button type="button" class="ws-goto" data-line="${g.line}" data-file="${esc(g.file)}">${esc(T('wsLine'))} ${g.line}</button> ${esc(g.msgs.join(' · '))}</li>`).join('')}</ul>` : '')
-           + `<div class="errbox">${esc(r.compile.message)}</div>`;
+      if (r && r.fatal) h += `<p><b>${esc(T('wsRunFailed'))}</b></p><div class="errbox">${esc(r.fatal)}</div>`;
+      if (r && r.sql && !r.sql.ok) h += `<p><b>${esc(T('wsNoRunQ'))}</b></p><div class="errbox">${esc(r.sql.error)}</div>`;
+      if (r && !r.sql && !r.fatal) {
+        if (r.compile && !r.compile.ok) {
+          const errs = r.compile.errors || [];
+          h += `<p><b>${esc(T(isSql ? 'wsNoRunQ' : /^ctr-/.test(p.id) ? 'wsNoRead' : 'wsNoCompile'))}</b> ${isSql || /^ctr-/.test(p.id) ? '' : esc(T('wsNoCompileHint'))}</p>`
+             + (errs.length ? `<ul class="ws-errs">${byLine(errs).map(g => `<li><button type="button" class="ws-goto" data-line="${g.line}" data-file="${esc(g.file)}">${esc(T('wsLine'))} ${g.line}</button> ${esc(g.msgs.join(' · '))}</li>`).join('')}</ul>` : '')
+             + `<div class="errbox">${esc(r.compile.message)}</div>`;
+        }
+        (r.results || []).forEach(x => {
+          const name = esc(x.title || x.id), line = x.line ? ` <button type="button" class="ws-goto" data-line="${x.line}">${esc(T('wsLine'))} ${x.line}</button>` : '';
+          if (x.status === 'timeout') h += `<h4>${esc(T('stTimeout'))} · ${name}</h4><div class="errbox">${esc(reason(x))}</div><p class="muted">${esc(T('wsTimeoutHint'))}</p>`;
+          else if (x.status === 'error' && x.error_kind === 'input') h += `<h4>${esc(T('wsInputErr'))} · ${name}</h4><div class="errbox">${esc(x.error)}</div>`;
+          else if (x.status === 'error') {
+            h += `<h4>${esc(T('wsRuntime'))} · ${name}</h4><div class="errbox">${esc(reason(x))}</div>${line}`;
+            if ((x.trace || []).length) h += `<h4>${esc(T('wsStack'))}</h4><ul class="ws-trace">${x.trace.map(f => `<li>${f.line ? `<button type="button" class="ws-goto" data-line="${f.line}">${esc(T('wsLine'))} ${f.line}</button> ` : '<span class="ws-gap"></span>'}<code>${esc(f.text)}</code></li>`).join('')}</ul>`;
+          }
+          if (x.stdout) h += `<h4>${esc(T('wsStdout'))} · ${name}</h4><pre class="ws-val">${esc(x.stdout)}</pre>${x.stdout_cut ? `<p class="muted">${esc(T('wsCut'))}</p>` : ''}`;
+        });
       }
-      (r.results || []).forEach(x => {
-        if (x.error) h += `<h4>${esc(T('wsRuntime'))} · ${esc(x.title || x.id)}</h4><div class="errbox">${esc(x.error)}${x.line ? ` (${esc(T('wsLine'))} ${x.line})` : ''}</div>${x.line ? `<button type="button" class="ws-goto" data-line="${x.line}">${esc(T('wsLine'))} ${x.line}</button>` : ''}`;
-        if (x.stdout) h += `<h4>${esc(T('wsStdout'))} · ${esc(x.title || x.id)}</h4><pre class="ws-val">${esc(x.stdout)}</pre>${x.stdout_cut ? `<p class="muted">${esc(T('wsCut'))}</p>` : ''}`;
-      });
       body.innerHTML = h || `<p class="muted">${esc(T('wsConsoleEmpty'))}</p>`;
-      body.querySelectorAll('.ws-goto').forEach(b => { b.onclick = () => goToLine(Number(b.dataset.line)); });
+      wireLinks(body);
     };
     const drawResult = () => {
       const r = lastSubmit, body = q('wsConBody');
@@ -435,7 +469,7 @@ const Workspace = (() => {
     };
     function drawConsole(){
       if (gone) return;
-      const out = latest(), hasOut = !!out && !out.sql && ((out.compile && !out.compile.ok) || (out.results || []).some(x => x.stdout || x.error));
+      const out = latest(), hasOut = !!out && (!!out.fatal || (!!out.sql && !out.sql.ok) || (!out.sql && ((out.compile && !out.compile.ok) || (out.results || []).some(x => x.stdout || x.error || x.status === 'error' || x.status === 'timeout'))));
       const tabs = [['cases', 'wsCases', ''], ['result', 'wsResult', lastSubmit ? (lastSubmit.compile.ok && lastSubmit.tests.every(t => t.passed) ? ' <span class="ws-st ok">✓</span>' : ' <span class="ws-st bad">✗</span>') : ''], ['output', 'wsConsole', hasOut ? ' <span class="ws-dot"></span>' : '']];
       q('wsConTabs').innerHTML = tabs.map(([id, key, extra]) => `<button type="button" role="tab" data-c="${id}" aria-selected="${conTab === id}" class="${conTab === id ? 'on' : ''}">${esc(T(key))}${extra}</button>`).join('')
         + `<span class="sp"></span><button type="button" id="wsConToggle" aria-label="${esc(T('wsToggleCon'))}" title="${esc(T('wsToggleCon'))}">${conClosed() ? '▴' : '▾'}</button>`;
@@ -453,36 +487,44 @@ const Workspace = (() => {
       }
     }
     const markErrors = c => EditorKit.mark(c && !c.ok ? (c.errors || []).filter(e => !MF || e.file === MF.current) : []);
+    /* Underlines in the editor the compiler's lines, or the lines where the code threw */
+    const markRun = r => { if (r.compile && !r.compile.ok) markErrors(r.compile); else EditorKit.mark((r.results || []).filter(x => x.line).map(x => ({line: x.line, message: x.error || ''}))); };
+    const hasProblem = r => !!r && (!!r.fatal || (!!r.sql && !r.sql.ok) || (!r.sql && ((r.compile && !r.compile.ok) || problems(r).length > 0)));
 
     /* ------------------------------------------------------------ Run and Submit */
     const setBusy = (on, msg) => { busy = on; ['wsRunBtn', 'wsSubmitBtn'].forEach(id => { if (q(id)) q(id).disabled = on; }); q('wsStatus').textContent = on ? msg : ''; };
     async function run(){
       if (busy || gone || !canRun) return;
       setBusy(true, T('wsRunning')); persist();
+      let r;
       try {
-        if (isSql) { lastRun = {sql: await post('/api/sql/run', {problem: p.id, query: codeText()})}; lastAction = 'run'; conTab = 'cases'; }
+        if (isSql) r = {sql: await post('/api/sql/run', {problem: p.id, query: codeText()})};
         else {
           const body = {problem: p.id, code: codeText(), lang};
           if (hasIo) body.cases = cases.map(c => ({input: c.input, expected: c.expected}));
-          const r = await post('/api/run', body);
-          lastRun = r; lastAction = 'run'; markErrors(r.compile);
-          if (hasIo) { cases.forEach((c, i) => { c.res = r.results[i] || null; }); const bad = cases.findIndex(c => c.res && c.res.status !== 'passed' && c.res.status !== 'ran'); if (bad >= 0) active = bad; }     // show the first problem first
-          conTab = r.compile.ok ? 'cases' : 'output';
+          r = await post('/api/run', body);
         }
-        if (conClosed()) { ws.classList.remove('con-closed'); store('wsConOpen', true); }
-      } catch (e) { q('wsStatus').textContent = T('wsErr') + ': ' + e.message; busy = false; if (q('wsRunBtn')) q('wsRunBtn').disabled = false; q('wsSubmitBtn').disabled = false; return; }
-      setBusy(false); drawConsole();
+      } catch (e) { r = {fatal: e.message}; }                      // a failed request is shown like any other problem: in the console, not only next to the buttons
+      lastRun = r; lastAction = 'run';
+      if (!r.fatal && !r.sql) {
+        markRun(r);
+        if (hasIo) { cases.forEach((c, i) => { c.res = r.results[i] || null; }); const bad = cases.findIndex(c => c.res && c.res.status !== 'passed' && c.res.status !== 'ran'); if (bad >= 0) active = bad; }     // show the first problem first
+      } else if (r.sql) EditorKit.mark([]);
+      conTab = hasProblem(r) ? 'output' : 'cases';                 // an error goes to the console; a wrong answer stays with its case
+      openConsole(); setBusy(false); drawConsole();
+      if (r.fatal) q('wsStatus').textContent = T('wsErr') + ': ' + r.fatal;
     }
     async function submit(){
       if (busy || gone) return;
       setBusy(true, T('wsSubmitting')); persist();
+      let failedWith = null;
       try {
         const r = await o.submit(codeText());
         lastSubmit = r; lastAction = 'submit'; conTab = 'result'; markErrors(r.compile);
-        if (conClosed()) { ws.classList.remove('con-closed'); store('wsConOpen', true); }
         if (o.onSubmitted) o.onSubmitted(r);
-      } catch (e) { q('wsStatus').textContent = T('wsErr') + ': ' + e.message; busy = false; if (q('wsRunBtn')) q('wsRunBtn').disabled = false; q('wsSubmitBtn').disabled = false; return; }
-      setBusy(false); drawConsole();
+      } catch (e) { failedWith = e.message; lastRun = {fatal: e.message}; lastAction = 'run'; conTab = 'output'; }
+      openConsole(); setBusy(false); drawConsole();
+      if (failedWith) q('wsStatus').textContent = T('wsErr') + ': ' + failedWith;
     }
     if (q('wsRunBtn')) q('wsRunBtn').onclick = run;
     q('wsSubmitBtn').onclick = submit;

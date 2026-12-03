@@ -434,6 +434,10 @@ class RealPlaygroundTest(unittest.TestCase):
         x = self.play(code, self.examples[:1])["results"][0]
         self.assertEqual(("error", "exception", "IllegalStateException: boom"), (x["status"], x["error_kind"], x["error"]))
         self.assertEqual(code.splitlines().index('        if (intervals.length > 1) throw new IllegalStateException("boom");') + 1, x["line"])
+        self.assertTrue(x["trace"] and x["trace"][0]["line"] == x["line"])                              # the first frame is the student's own line
+        self.assertIn("Solution.mergeWindows (Solution.java:", x["trace"][0]["text"])
+        self.assertTrue(all(isinstance(f["text"], str) and (f["line"] is None or f["line"] > 0) for f in x["trace"]))
+        self.assertLessEqual(len(x["trace"]), 12)
 
     def test_a_compile_error_runs_nothing_and_a_loop_is_stopped_for_that_case_only(self):
         r = self.play(self.ref.replace("return out", "retun out"), self.examples[:2])
@@ -462,6 +466,8 @@ class SubmitReportTest(unittest.TestCase):
         by_id = {t["id"]: t for t in grader.grade(self.PID, f, "en")["tests"]}
         self.assertEqual("error", by_id["touching"]["status"])                  # it threw: not the same as a wrong answer
         self.assertFalse(by_id["touching"]["passed"])
+        self.assertRegex(by_id["touching"]["detail"], r"IllegalStateException: x \(at Solution\.java:\d+\)")      # where the student's code threw
+        self.assertIsInstance(by_id["touching"]["line"], int)
         f.write_text(ref.replace("return out", "retun out"))
         self.assertEqual({"not_run"}, {t["status"] for t in grader.grade(self.PID, f, "en")["tests"]})
 

@@ -17,10 +17,21 @@ final class Runner {
         } catch (AssertionError e) {
             res = "FAIL " + e.getMessage();
         } catch (Throwable t) {
-            res = "ERROR " + t.getClass().getSimpleName() + (t.getMessage() == null ? "" : ": " + t.getMessage());
+            res = "ERROR " + t.getClass().getSimpleName() + (t.getMessage() == null ? "" : ": " + t.getMessage()) + where(t);
         }
         System.out.print("\nRESULT " + id + " " + ((System.nanoTime() - t0) / 1_000_000) + " " + res.replace('\n', ' ') + "\nMEM " + peakHeapKb() + "\n");
         System.out.flush();
+    }
+
+    /** « (at Archivo.java:12)»: el primer marco de la traza que es código del estudiante (no del JDK ni de nuestros ayudantes). Vacío si no hay. */
+    static String where(Throwable t) {
+        for (StackTraceElement f : t.getStackTrace()) {
+            String c = f.getClassName();
+            if (c.startsWith("java.") || c.startsWith("jdk.") || c.startsWith("sun.") || c.equals("Runner") || c.startsWith("Runner$") || c.equals("Harness")
+                    || c.startsWith("Harness$") || c.equals("Check") || c.equals("Playground") || f.getLineNumber() <= 0 || f.getFileName() == null) continue;
+            return " (at " + f.getFileName() + ":" + f.getLineNumber() + ")";
+        }
+        return "";
     }
 
     /** Pico de memoria de heap de esta JVM, en KB (la suma de los picos de sus regiones: una cota, no una medida exacta). -1 si no se puede leer. */
