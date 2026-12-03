@@ -45,11 +45,23 @@ jobs:
         run: |
           docker run -d --name ilab-mariadb -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 \
             -v "$PWD/docker/mariadb-init.sql:/docker-entrypoint-initdb.d/10-ilab-readonly.sql:ro" mariadb:11
-          for i in $(seq 1 60); do docker exec ilab-mariadb mariadb -uroot -e "SELECT 1" >/dev/null 2>&1 && break; sleep 1; done
+          # The image first starts a temporary server (with --skip-networking) to run the init script, stops it and starts the real one.
+          # A plain "SELECT 1" is answered by the temporary one, too early: wait for the real server (networking on) and for the
+          # read-only user the init script creates (one account per host pattern: localhost and %). Over the socket, as the app does.
+          ready=""
+          for i in $(seq 1 90); do
+            n=$(docker exec ilab-mariadb mariadb -uroot -N -e "SELECT IF(@@skip_networking = 0 AND (SELECT COUNT(*) FROM mysql.user WHERE user='ilab_ro') = 2, 'ready', 'wait')" 2>/dev/null || true)
+            if [ "$n" = "ready" ]; then ready=1; break; fi
+            sleep 1
+          done
+          if [ -z "$ready" ]; then echo "MariaDB was not ready after 90 s"; docker logs ilab-mariadb; exit 1; fi
           docker exec ilab-mariadb mariadb -uroot -e "SELECT VERSION()"
       - name: SQL exercises on MariaDB
         env:
           ILAB_VALIDATE_ENGINE: mariadb
           ILAB_MARIADB_CONTAINER: ilab-mariadb
         run: python3 tools/validate.py --sql-only
+      - name: MariaDB container log
+        if: failure()
+        run: docker logs ilab-mariadb
 
