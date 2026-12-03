@@ -98,6 +98,8 @@ class MariaDbEngineTest(unittest.TestCase):
         self.assertEqual((["id", "name"], [["1", "a"], ["2", None]]), (r["columns"], r["rows"]))
         self.assertTrue(all(c[0][:5] == ["docker", "exec", "-i", "box", "mariadb"] for c in calls))
         self.assertIn("-uroot", calls[0][0])
+        self.assertIn("TO 'ilab_ro'@'localhost'", calls[0][1])                     # both accounts of the read-only user get SELECT on the throw-away DB
+        self.assertIn("TO 'ilab_ro'@'%'", calls[0][1])
         self.assertIn("-uilab_ro", calls[1][0])                                    # the student's query never runs as root
         self.assertIn("max_statement_time", calls[1][1])
         self.assertIn("DROP DATABASE", calls[2][1])                                # cleaned up
@@ -115,6 +117,25 @@ class MariaDbEngineTest(unittest.TestCase):
         with self.assertRaises(SqlError):
             MariaDbEngine("box", run=run).run(SEED, "SELECT 1; DROP TABLE t")
         self.assertEqual([], calls)
+
+    def test_it_is_available_only_when_the_server_answers_and_the_read_only_user_exists(self):
+        """The image runs its init script on a temporary server and then restarts: a bare `SELECT 1` passed too early (first CI run of
+        the `mariadb` job: exercises 1-2 found no user, 3-7 found no server), so the read-only user the script creates must exist."""
+        ok = lambda out="": SimpleNamespace(returncode=0, stdout=out, stderr="")   # noqa: E731
+        run, calls = self.fake([ok("2\n")])
+        self.assertTrue(MariaDbEngine("box", run=run).available())
+        self.assertIn("-uroot", calls[0][0])
+        self.assertIn("ilab_ro", calls[0][0][-1])                                  # it asks for the user, over the socket like run() does
+        self.assertNotIn("-h127.0.0.1", calls[0][0])                               # not TCP: the 11.4+ client verifies the certificate there
+        down = SimpleNamespace(returncode=1, stdout="", stderr="ERROR 2002 (HY000): Can't connect to local server through socket")
+        for answer in (ok("0\n"), ok("1\n"), down):                                # no init script / half created / server not up yet
+            run, _ = self.fake([answer])
+            self.assertFalse(MariaDbEngine("box", run=run).available())
+
+    def test_it_is_not_available_without_the_docker_command(self):
+        def run(*args, **kwargs):
+            raise FileNotFoundError("docker")
+        self.assertFalse(MariaDbEngine("box", run=run).available())
 
 
 class GradingTest(unittest.TestCase):
