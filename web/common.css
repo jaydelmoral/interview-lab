@@ -468,7 +468,7 @@ body.landing{overflow-x:clip}
 
 /* ---------- problem workspace (practice page and simulations): statement and aids | editor + console ---------- */
 .wrap.wide{max-width:1640px}
-.ws{--con-h:270px;display:grid;grid-template-columns:minmax(260px,var(--stmt-w,42%)) 10px minmax(0,1fr);gap:0 8px;height:calc(100vh - var(--ws-top,215px));min-height:600px;margin-bottom:18px}
+.ws{display:grid;grid-template-columns:minmax(260px,var(--stmt-w,42%)) 10px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0 8px;height:calc(100vh - var(--ws-top,170px));min-height:560px;margin-bottom:18px}   /* a fixed row: what is inside can never make the workspace taller */
 .ws>section{min-height:0;min-width:0}
 .ws-left{display:flex;flex-direction:column;padding:0;margin:0;overflow:hidden}
 .ws-tabs{display:flex;gap:2px;padding:8px 12px 0;border-bottom:1px solid var(--line);flex:none;overflow-x:auto}
@@ -503,7 +503,7 @@ body.landing{overflow-x:clip}
 .ws-editor .monaco-host{height:auto;flex:1 1 auto;min-height:120px}
 .ws-editor textarea#code{flex:1 1 auto;height:auto;min-height:120px;resize:none;background:var(--code-bg);color:var(--code-fg);white-space:pre;tab-size:4;border-radius:14px}
 .ws-actions{margin:10px 0 0;flex:none}
-.ws-console{flex:0 0 var(--con-h);display:flex;flex-direction:column;padding:0;margin:0;min-height:44px;overflow:hidden}
+.ws-console{flex:0 0 var(--con-h,38%);display:flex;flex-direction:column;padding:0;margin:0;min-height:44px;overflow:hidden}
 .ws.con-closed .ws-console{flex-basis:44px}
 .ws.con-closed .ws-conbody{display:none}
 .ws-contabs{display:flex;gap:2px;padding:6px 10px 0;border-bottom:1px solid var(--line);flex:none;align-items:flex-end}
@@ -556,7 +556,7 @@ mark.df{background:color-mix(in srgb,var(--bad) 45%,transparent);color:inherit;b
 .modesw button{border:0;padding:5px 16px;font-size:14px;background:none;color:var(--muted)}
 .modesw button.on{background:var(--surface-2);color:var(--fg-strong)}
 @media (max-width:900px){
-  .ws{grid-template-columns:minmax(0,1fr);height:auto}
+  .ws{grid-template-columns:minmax(0,1fr);grid-template-rows:none;height:auto}
   .ws-left{max-height:60vh}
   .ws-split,.ws-hsplit{display:none}
   .ws-editor{height:70vh;flex:none}

@@ -105,7 +105,10 @@ const Workspace = (() => {
       <div class="sqlout"><table class="tbl"><thead><tr>${r.columns.map(c => '<th>' + esc(c) + '</th>').join('')}</tr></thead><tbody>${r.rows.map(row => '<tr>' + row.map(v => '<td>' + (v === null ? '<i class="muted">NULL</i>' : esc(v)) + '</td>').join('') + '</tr>').join('')}</tbody></table></div>
       ${r.truncated ? `<p class="muted">${esc(T('wsCutRows'))}</p>` : ''}`;
   }
-  const md = text => splitBlocks(text || '').map(renderBlock).join('');
+  /* The aids may use *italics* (the statement's markdown only has **bold** and `code`): only between spaces or punctuation, never inside a word or a product like 3*4*5. */
+  const ITALIC = /(^|[\s(>])\*([^*<>\s][^*<>]*?)\*(?=$|[\s).,;:!?<])/g;
+  const rich = t => inline(t).replace(ITALIC, '$1<i>$2</i>');
+  const md = text => splitBlocks(text || '').map(b => (b.startsWith('```') ? renderBlock(b) : renderBlock(b).replace(ITALIC, '$1<i>$2</i>'))).join('');
 
   /* What a page shows while the problem is still on its way */
   function skeleton(){
@@ -292,11 +295,11 @@ const Workspace = (() => {
 
     const fetchCard = async id => cardCache[id] || (cardCache[id] = await api('/api/theory/' + encodeURIComponent(id) + '?lang=' + lang));
     const cardHtml = c => `${c.review !== 'reviewed' ? `<span class="chip" title="${esc(T('wsDraftHint'))}">${esc(T('wsDraft'))}</span>` : ''}
-      <p class="ws-tldr">${inline(c.tldr)}</p>
-      ${c.when.length ? `<h4>${esc(T('wsWhen'))}</h4><ul>${c.when.map(x => `<li>${inline(x)}</li>`).join('')}</ul>` : ''}${md(c.body)}
-      ${c.example && c.example.code ? `<h4>${esc(T('wsExample'))}</h4><pre><code>${esc(c.example.code)}</code></pre><p class="muted">${esc(T('wsPrints'))}: <code>${esc(c.example.output)}</code>${c.example.note ? ' · ' + inline(c.example.note) : ''}</p>` : ''}
-      ${c.complexity ? `<h4>${esc(T('wsComplexity'))}</h4><p>${inline(c.complexity)}</p>` : ''}
-      ${c.traps.length ? `<h4>${esc(T('wsTraps'))}</h4><ul>${c.traps.map(x => `<li>${inline(x)}</li>`).join('')}</ul>` : ''}
+      <p class="ws-tldr">${rich(c.tldr)}</p>
+      ${c.when.length ? `<h4>${esc(T('wsWhen'))}</h4><ul>${c.when.map(x => `<li>${rich(x)}</li>`).join('')}</ul>` : ''}${md(c.body)}
+      ${c.example && c.example.code ? `<h4>${esc(T('wsExample'))}</h4><pre><code>${esc(c.example.code)}</code></pre><p class="muted">${esc(T('wsPrints'))}: <code>${esc(c.example.output)}</code>${c.example.note ? ' · ' + rich(c.example.note) : ''}</p>` : ''}
+      ${c.complexity ? `<h4>${esc(T('wsComplexity'))}</h4><p>${rich(c.complexity)}</p>` : ''}
+      ${c.traps.length ? `<h4>${esc(T('wsTraps'))}</h4><ul>${c.traps.map(x => `<li>${rich(x)}</li>`).join('')}</ul>` : ''}
       ${(c.problems || []).filter(x => x.id !== p.id).length ? `<h4>${esc(T('wsUsedIn'))}</h4><p>${c.problems.filter(x => x.id !== p.id).map(x => `<a class="chip hit" href="/practice?p=${encodeURIComponent(x.id)}">${esc(x.title)}</a>`).join('')}</p>` : ''}
       ${c.sources.length ? `<h4>${esc(T('wsSources'))}</h4><ul class="ws-src">${c.sources.map(s => `<li><a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></li>`).join('')}</ul>` : ''}`;
     const drawTheory = () => {
@@ -307,7 +310,7 @@ const Workspace = (() => {
       if (cs.length === 1) { const d = q('wsPane').querySelector('details'); if (d) d.open = true; }
     };
     q('wsPane').addEventListener('toggle', async e => {
-      const d = e.target; if (!d.matches || !d.matches('details.ws-card') || !d.open) return;
+      const d = e.target; if (!d.matches || !d.matches('details.ws-card[data-c]') || !d.open) return;      // theory cards only: a hint is a card too
       const body = d.querySelector('.ws-cardbody'); if (body.dataset.done) return;
       body.innerHTML = `<div class="skel" style="height:60px"></div>`;
       try { body.innerHTML = cardHtml(await fetchCard(d.dataset.c)); body.dataset.done = '1'; }
@@ -325,7 +328,7 @@ const Workspace = (() => {
         const box = document.createElement('details'); box.className = 'fold ws-card'; box.open = i === n;
         box.innerHTML = `<summary><h3>${esc(T('wsHintOf')(i, aids.hints))}</h3></summary><div class="ws-cardbody"><div class="skel" style="height:34px"></div></div>`;
         q('wsHintList').appendChild(box);
-        (async () => { try { hintCache[i] = hintCache[i] || await api(`/api/problems/${encodeURIComponent(p.id)}/hints/${i}?lang=${lang}`); box.querySelector('.ws-cardbody').innerHTML = `<p>${inline(hintCache[i].text)}</p>`; }
+        (async () => { try { hintCache[i] = hintCache[i] || await api(`/api/problems/${encodeURIComponent(p.id)}/hints/${i}?lang=${lang}`); box.querySelector('.ws-cardbody').innerHTML = `<p>${rich(hintCache[i].text)}</p>`; }
                        catch (err) { box.querySelector('.ws-cardbody').innerHTML = `<p class="errtxt">${esc(T('wsLoadErr'))}: ${esc(err.message)}</p>`; } })();
       }
       const b = q('wsNextHint');
@@ -346,7 +349,7 @@ const Workspace = (() => {
       q('wsPane').innerHTML = `<div class="skel" style="height:80px"></div>`;
       try {
         const s = await api(`/api/problems/${encodeURIComponent(p.id)}/solution?lang=${lang}`);
-        q('wsPane').innerHTML = `${s.review !== 'reviewed' ? `<span class="chip" title="${esc(T('wsDraftHint'))}">${esc(T('wsDraft'))}</span>` : ''}<h4>${esc(T('wsApproach'))}</h4>${md(s.approach)}${s.complexity ? `<h4>${esc(T('wsComplexity'))}</h4><p>${inline(s.complexity)}</p>` : ''}
+        q('wsPane').innerHTML = `${s.review !== 'reviewed' ? `<span class="chip" title="${esc(T('wsDraftHint'))}">${esc(T('wsDraft'))}</span>` : ''}<h4>${esc(T('wsApproach'))}</h4>${md(s.approach)}${s.complexity ? `<h4>${esc(T('wsComplexity'))}</h4><p>${rich(s.complexity)}</p>` : ''}
           ${s.files.length ? `<h4>${esc(T('wsRef'))}</h4>` + s.files.map(f => `<p class="muted">${esc(f.name)}</p><pre><code>${esc(f.code)}</code></pre>`).join('') : ''}<p class="ws-tldr">${esc(T('wsSolTip'))}</p>`;
       } catch (err) { q('wsPane').innerHTML = `<p class="errtxt">${esc(T('wsLoadErr'))}: ${esc(err.message)}</p>`; }
     };
@@ -396,6 +399,8 @@ const Workspace = (() => {
       if (q('wsExp')) q('wsExp').oninput = () => { const c = cases[active]; c.expected = q('wsExp').value.trim() ? q('wsExp').value : null; c.res = null; saveCases(); };
     };
     const latest = () => (lastAction === 'submit' ? lastSubmit : lastAction === 'run' ? lastRun : null);
+    /* One compiler typo often reports several errors on the same line: one button per line, with its messages together */
+    const byLine = errs => errs.reduce((acc, e) => { const g = acc.find(x => x.file === e.file && x.line === e.line); if (g) { if (!g.msgs.includes(e.message)) g.msgs.push(e.message); } else acc.push({file: e.file, line: e.line, msgs: [e.message]}); return acc; }, []);
     const drawOutput = () => {
       const r = latest(), body = q('wsConBody');
       if (!r || r.sql) { body.innerHTML = `<p class="muted">${esc(T('wsConsoleEmpty'))}</p>`; return; }
@@ -403,7 +408,7 @@ const Workspace = (() => {
       if (r.compile && !r.compile.ok) {
         const errs = r.compile.errors || [];
         h += `<p><b>${esc(T(isSql ? 'wsNoRunQ' : /^ctr-/.test(p.id) ? 'wsNoRead' : 'wsNoCompile'))}</b> ${isSql || /^ctr-/.test(p.id) ? '' : esc(T('wsNoCompileHint'))}</p>`
-           + (errs.length ? `<ul class="ws-errs">${errs.map(e => `<li><button type="button" class="ws-goto" data-line="${e.line}" data-file="${esc(e.file)}">${esc(T('wsLine'))} ${e.line}</button> ${esc(e.message)}</li>`).join('')}</ul>` : '')
+           + (errs.length ? `<ul class="ws-errs">${byLine(errs).map(g => `<li><button type="button" class="ws-goto" data-line="${g.line}" data-file="${esc(g.file)}">${esc(T('wsLine'))} ${g.line}</button> ${esc(g.msgs.join(' · '))}</li>`).join('')}</ul>` : '')
            + `<div class="errbox">${esc(r.compile.message)}</div>`;
       }
       (r.results || []).forEach(x => {
@@ -438,6 +443,7 @@ const Workspace = (() => {
       q('wsConToggle').onclick = () => toggleCon(conClosed());
       if (conClosed()) return;
       ({cases: drawCases, result: drawResult, output: drawOutput}[conTab] || drawCases)();
+      q('wsConBody').scrollTop = 0;
     }
 
     function goToLine(n){
@@ -460,7 +466,7 @@ const Workspace = (() => {
           if (hasIo) body.cases = cases.map(c => ({input: c.input, expected: c.expected}));
           const r = await post('/api/run', body);
           lastRun = r; lastAction = 'run'; markErrors(r.compile);
-          if (hasIo) cases.forEach((c, i) => { c.res = r.results[i] || null; });
+          if (hasIo) { cases.forEach((c, i) => { c.res = r.results[i] || null; }); const bad = cases.findIndex(c => c.res && c.res.status !== 'passed' && c.res.status !== 'ran'); if (bad >= 0) active = bad; }     // show the first problem first
           conTab = r.compile.ok ? 'cases' : 'output';
         }
         if (conClosed()) { ws.classList.remove('con-closed'); store('wsConOpen', true); }
