@@ -90,7 +90,8 @@ def summarize(runs: list, attempts: list, today: Optional[date] = None) -> dict:
 
     recent = [{"id": r["id"], "title": r["title"] or r["exam_id"], "finished_at": r["finished_at"], "overall": _round(r["overall_pct"]),
                "seniority": r["seniority"], "language": r["language"], "version": r["version"],
-               "sections_passed": sum(1 for s in r["sections"] if s["pct"] >= PASS_LINE), "sections_total": len(r["sections"]), "abandoned": bool(r.get("abandoned"))}
+               "sections_passed": sum(1 for s in r["sections"] if s["pct"] >= PASS_LINE), "sections_total": len(r["sections"]), "abandoned": bool(r.get("abandoned")),
+               "scale_score": r.get("scale_score"), "assessment": r.get("assessment")}
               for r in reversed(listed[-10:])]
 
     return {

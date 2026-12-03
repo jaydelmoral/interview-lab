@@ -52,6 +52,11 @@ MIGRATIONS = [
     UPDATE exam_runs SET abandoned = 1
      WHERE overall_pct = 0 AND NOT EXISTS (SELECT 1 FROM section_results s WHERE s.run_id = exam_runs.id AND COALESCE(s.correct, 0) > 0);
     """,
+    # --- v3: the general coding assessment (spec 0006) has a score on a 0-600 scale and a few facts about how it was taken (JSON, no code or text).
+    """
+    ALTER TABLE exam_runs ADD COLUMN scale_score INTEGER;
+    ALTER TABLE exam_runs ADD COLUMN assessment TEXT;
+    """,
 ]
 
 
@@ -105,10 +110,11 @@ class SqliteHistory:
     def record_run(self, profile_id: str, run: dict) -> int:
         with self._lock, self._conn() as c:
             cur = c.execute(
-                "INSERT OR IGNORE INTO exam_runs(profile_id, exam_id, finished_at, title, seniority, language, version, overall_pct, total_minutes, used_minutes, abandoned)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                "INSERT OR IGNORE INTO exam_runs(profile_id, exam_id, finished_at, title, seniority, language, version, overall_pct, total_minutes, used_minutes, abandoned, scale_score, assessment)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (profile_id, run["exam_id"], run["finished_at"], run.get("title"), run.get("seniority"), run.get("language"), run.get("version"),
-                 run["overall_pct"], run.get("total_minutes"), run.get("used_minutes"), 1 if run.get("abandoned") else 0))
+                 run["overall_pct"], run.get("total_minutes"), run.get("used_minutes"), 1 if run.get("abandoned") else 0,
+                 run.get("scale_score"), json.dumps(run["assessment"]) if run.get("assessment") else None))
             if cur.rowcount == 0:                           # same exam finished in the same second: already stored
                 return c.execute("SELECT id FROM exam_runs WHERE profile_id=? AND exam_id=? AND finished_at=?",
                                  (profile_id, run["exam_id"], run["finished_at"])).fetchone()[0]
@@ -133,6 +139,10 @@ class SqliteHistory:
             by_id = {r["id"]: r for r in rows}
             for r in rows:
                 r["sections"], r["missed"] = [], []
+                try:
+                    r["assessment"] = json.loads(r["assessment"]) if r.get("assessment") else None
+                except ValueError:
+                    r["assessment"] = None
             if rows:
                 q = ",".join("?" * len(by_id))
                 for s in c.execute(f"SELECT * FROM section_results WHERE run_id IN ({q}) ORDER BY id", list(by_id)):

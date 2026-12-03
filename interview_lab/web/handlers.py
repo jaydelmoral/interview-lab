@@ -92,7 +92,7 @@ class Handlers:
         return self.exams.list()
 
     def exam_create(self, req: Request):
-        cfg = {k: req.body.get(k) for k in ("seniority", "language", "version", "modules", "pace", "banks", "counts", "title", "avoid_recent")}
+        cfg = {k: req.body.get(k) for k in ("seniority", "language", "version", "modules", "pace", "banks", "counts", "title", "avoid_recent", "template", "profile", "tasks", "minutes")}
         return self.exams.create(cfg, req.lang)
 
     def exam_get(self, req: Request):
@@ -102,13 +102,25 @@ class Handlers:
         return self.exams.grade_section(req.params["id"], req.body.get("section"), req.body.get("answers"), req.lang, req.body.get("attempt"))
 
     def exam_start(self, req: Request):
-        return self.exams.start_section(req.params["id"], req.body.get("section"), req.body.get("attempt"))
+        return self.exams.start_section(req.params["id"], req.body.get("section"), req.body.get("attempt"), req.body.get("integrity"))
+
+    def exam_code(self, req: Request):
+        return self.exams.save_code(req.params["id"], req.body.get("section"), req.body.get("problem"), req.body.get("code"), req.body.get("attempt"))
+
+    def exam_events(self, req: Request):
+        return self.exams.record_integrity(req.params["id"], req.body.get("attempt"), req.body.get("counters"))
+
+    def assessment_plan(self, req: Request):
+        def num(name, default):
+            v = req.query.get(name)
+            return int(v) if isinstance(v, str) and v.isdigit() else default if v is None else -1
+        return self.exams.plan_assessment(req.query.get("profile", "rising"), num("tasks", 4), num("minutes", None))
 
     def exam_answers(self, req: Request):
         return self.exams.save_answers(req.params["id"], req.body.get("section"), req.body.get("answers"), req.body.get("attempt"))
 
     def exam_finish(self, req: Request):
-        return self.exams.finish(req.params["id"], req.body.get("sections"), req.body.get("attempt"), req.lang)
+        return self.exams.finish(req.params["id"], req.body.get("sections"), req.body.get("attempt"), req.lang, req.body.get("early"))
 
     # ---- memory banks
     def banks_list(self, req: Request):
@@ -147,10 +159,14 @@ class Handlers:
 
     def grade_code(self, req: Request):
         b = req.body
+        if b.get("dry") is True:                                   # the practice task of an assessment: graded, kept nowhere
+            if b.get("exam") is not None or b.get("attempt") is not None:
+                raise InvalidRequest("a practice grade belongs to no exam")
+            return self.practice.grade_dry(b.get("problem"), b.get("code"), req.lang)
         target = self.exams.code_target(b.get("exam"), b.get("attempt"), b.get("problem"))    # None: plain free practice
         report = self.practice.grade_code(b.get("problem"), b.get("code"), req.lang)
         if target:
-            self.exams.record_code(target, report)
+            self.exams.record_code(target, report, b.get("code"))
         return report
 
     def run_code(self, req: Request):
@@ -193,6 +209,7 @@ def build_routes(h: Handlers) -> list:
         r("GET", "/api/theory", h.theory_list),
         r("GET", r"/api/theory/(?P<id>[^/]+)", h.theory_get),
         r("GET", "/api/exams", h.exams_list),
+        r("GET", "/api/assessment/plan", h.assessment_plan),
         r("GET", r"/api/exams/(?P<id>[^/]+)", h.exam_get),
         r("GET", "/api/banks", h.banks_list),
     r("GET", "/api/runtimes", h.runtimes_list),
@@ -203,6 +220,8 @@ def build_routes(h: Handlers) -> list:
         r("POST", r"/api/exams/(?P<id>[^/]+)/section", h.exam_section),
         r("POST", r"/api/exams/(?P<id>[^/]+)/start", h.exam_start),
         r("POST", r"/api/exams/(?P<id>[^/]+)/answers", h.exam_answers),
+        r("POST", r"/api/exams/(?P<id>[^/]+)/code", h.exam_code, 100_000),
+        r("POST", r"/api/exams/(?P<id>[^/]+)/events", h.exam_events),
         r("POST", r"/api/exams/(?P<id>[^/]+)/finish", h.exam_finish),
         r("POST", "/api/banks", h.bank_create),
         r("POST", "/api/sql/run", h.sql_run),

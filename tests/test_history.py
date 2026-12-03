@@ -81,6 +81,29 @@ class TestSqliteHistory(unittest.TestCase):
         out = analytics.summarize(h.runs("local"), [])
         self.assertEqual((2, 2, 27.5), (out["kpis"]["runs"], out["kpis"]["abandoned"], out["kpis"]["avg_overall"]))
 
+    def test_an_assessment_run_keeps_its_scale_score_and_the_facts_about_how_it_was_taken(self):
+        facts = {"profile": "rising", "tasks_count": 4, "tiers": [1, 2, 3, 4], "minutes": 70, "integrity": {"switches": 2}}
+        rid = self.h.record_run("local", run() | {"scale_score": 482, "assessment": facts})
+        got = self.h.run("local", rid)
+        self.assertEqual((482, facts), (got["scale_score"], got["assessment"]))
+        plain = self.h.run("local", self.h.record_run("local", run() | {"exam_id": "other", "finished_at": "2026-12-03 10:00:00"}))
+        self.assertEqual((None, None), (plain["scale_score"], plain["assessment"]))                      # an ordinary simulation has neither
+        out = analytics.summarize(self.h.runs("local"), [])
+        self.assertEqual({482, None}, {r["scale_score"] for r in out["recent"]})
+
+    def test_the_third_migration_adds_the_columns_without_touching_the_rows(self):
+        import sqlite3
+        path = self.dir / "v2.db"
+        c = sqlite3.connect(path)
+        c.executescript(MIGRATIONS[0] + MIGRATIONS[1] + "\nPRAGMA user_version=2;")
+        c.execute("INSERT INTO profiles(id, name) VALUES ('local', 'Local')")
+        c.execute("INSERT INTO exam_runs(id, profile_id, exam_id, finished_at, overall_pct) VALUES (1, 'local', 'e1', '2026-12-01 10:00:00', 55.0)")
+        c.commit(); c.close()
+        h = SqliteHistory(path)
+        self.assertEqual(len(MIGRATIONS), h.schema_version())
+        row = h.runs("local")[0]
+        self.assertEqual((55.0, None, None), (row["overall_pct"], row["scale_score"], row["assessment"]))
+
     def test_records_run_with_sections_and_missed_and_is_idempotent(self):
         rid = self.h.record_run("local", run(missed=[{"section": "SQL", "question": "q", "expected": "x", "explanation": "e", "tags": ["join"]}]))
         self.assertEqual(self.h.record_run("local", run()), rid)                              # same exam, same second

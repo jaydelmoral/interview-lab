@@ -163,7 +163,7 @@ def public_item(exam_id: str, ref: dict, item: Optional[dict], lang: str) -> Opt
     key = item_key(ref)
     t = item["type"]
     if t == "code":
-        return {"key": key, "type": "code", "id": item["id"], "title": item["title"], "minutes": item["minutes"]}
+        return {"key": key, "type": "code", "id": item["id"], "title": item["title"], "minutes": item["minutes"], **({"tier": ref["tier"]} if "tier" in ref else {})}
     if t == "output":
         topic = item.get("topic_en") if lang == "en" and item.get("topic_en") else item.get("topic", "")
         return {"key": key, "type": "output", "topic": topic, "code": item["code"]}

@@ -9,7 +9,7 @@ import threading
 import time
 from pathlib import Path
 
-from ..domain import analytics, diagnostics
+from ..domain import analytics, assessment, diagnostics
 from ..domain import exam as rules
 from ..domain import guide as aids
 from ..domain import profile
@@ -48,6 +48,10 @@ def _clean_config(cfg: dict) -> dict:
             "banks": [b for b in (cfg.get("banks") if isinstance(cfg.get("banks"), list) else []) if isinstance(b, str)][:50],
             "counts": {k: min(v, 200) for k, v in counts.items() if isinstance(k, str) and isinstance(v, int) and not isinstance(v, bool)},
             "title": text(cfg.get("title")), "avoid_recent": cfg.get("avoid_recent") is not False}
+
+
+def _digest(code: str) -> str:
+    return hashlib.sha1(code.encode("utf-8", "replace")).hexdigest()
 
 
 def _clean_section(x: dict) -> dict:
@@ -99,9 +103,10 @@ class AnalysisService:
 
 # ------------------------------------------------------------------ exams
 class ExamService:
-    def __init__(self, catalog, exams, attempts, history=None, problems=None, clock=time.time):
+    def __init__(self, catalog, exams, attempts, history=None, problems=None, clock=time.time, grade_code=None, max_code=50_000):
         self.catalog, self.exams, self.history = catalog, exams, history
         self.attempts, self.problems = attempts, problems     # attempt state lives on the server: every exam call needs an attempt id
+        self.grade_code, self.max_code = grade_code, max_code  # grade_code(problem id, code, lang) -> report: grades a draft when an assessment ends
         self.clock = clock                                    # the server's clock is the only one that counts; injectable for tests
         self._lock = threading.Lock()                         # serializes read-modify-write of attempt state
 
@@ -110,14 +115,43 @@ class ExamService:
         return {"modules": [{"id": m, "title": rules.pick(rules.TITLES[m], lang), "count": counts.get(m, 0)} for m in rules.MODULE_ORDER],
                 "coming": [{"id": "ai", "title": "IA / LLMs"}], "fetch": fetch_enabled, "ai": ai_enabled}
 
+    def _recent_keys(self) -> list:
+        """What the last simulations already showed, newest first (the builders prefer problems that were not)."""
+        return [{rules.item_key(ref) for s in e.get("sections", []) for ref in s.get("items", []) if isinstance(ref, dict) and "t" in ref} for e in self.exams.list()[:RECENT_EXAMS]]
+
+    def plan_assessment(self, profile, tasks, minutes=None) -> dict:
+        """What the builder shows before creating: the tiers, the default clock and the time allowance of each tier."""
+        try:
+            return assessment.plan(profile, tasks, minutes) | {"tier_minutes": [assessment.TIER_MINUTES[t] for t in (1, 2, 3, 4)]}
+        except ValueError as e:
+            raise InvalidRequest(str(e))
+
+    def _create_assessment(self, cfg: dict, lang: str) -> dict:
+        """The general coding assessment (spec 0006): one coding section of 1 to 6 tasks under one clock."""
+        language = cfg.get("language").strip().lower() if isinstance(cfg.get("language"), str) and cfg["language"].strip() else "java"
+        if language != "java":
+            raise InvalidRequest("assessments are Java-only for now")
+        pl = self.plan_assessment(cfg["profile"] if cfg.get("profile") is not None else "rising", cfg["tasks"] if cfg.get("tasks") is not None else 4, cfg.get("minutes"))   # a missing value is the default
+        version = cfg.get("version")
+        config = {"language": "java", "title": cfg.get("title") if isinstance(cfg.get("title"), str) else "",
+                  "version": int(version) if isinstance(version, (int, str)) and not isinstance(version, bool) and str(version).isdigit() else None}
+        try:
+            exam = assessment.build_exam(pl, config, self.catalog.candidates(), seen=self._recent_keys(), lang=lang)
+        except assessment.PoolTooSmall as e:
+            level = {"jr": ("junior", "júnior"), "mid": ("mid-level", "de nivel medio"), "sr": ("senior", "sénior")}[e.level]
+            text = {"es": f"Solo hay {e.have} problema(s) {level[1]} disponible(s) y esa evaluación necesita {e.need}: pide {e.have} o menos, o cambia la dificultad.",
+                    "en": f"Only {e.have} {level[0]} problem(s) are available and that assessment needs {e.need}: ask for {e.have} or fewer, or change the difficulty."}
+            raise Unprocessable("not enough problems for that assessment", {"notes": [{"module": "coding", "text": text["en" if lang == "en" else "es"]}], "available": e.have})
+        self.exams.save(exam)
+        return rules.public_exam(exam, self.catalog.resolve, lang)
+
     def create(self, cfg: dict, lang: str) -> dict:
+        if cfg.get("template") == "assessment":
+            return self._create_assessment(cfg, lang)
         if not isinstance(cfg.get("modules"), list) or not cfg["modules"]:
             raise InvalidRequest("choose at least one module")
         config = _clean_config(cfg)
-        recent = []
-        if config["avoid_recent"]:                           # what the last simulations already showed, newest first
-            for e in self.exams.list()[:RECENT_EXAMS]:
-                recent.append({rules.item_key(ref) for s in e.get("sections", []) for ref in s.get("items", []) if isinstance(ref, dict) and "t" in ref})
+        recent = self._recent_keys() if config["avoid_recent"] else []
         exam = rules.build(config, self.catalog.candidates(), seen=recent)
         if not exam["sections"]:
             raise Unprocessable("nothing to build with those filters",
@@ -144,7 +178,8 @@ class ExamService:
 
     def _state(self, exam_id: str, attempt: str) -> dict:
         state = self.attempts.load(exam_id, attempt) or {}
-        for k, empty in (("sections", {}), ("code", {}), ("finished", None), ("started", {}), ("closed", {}), ("draft", {})):
+        for k, empty in (("sections", {}), ("code", {}), ("finished", None), ("started", {}), ("closed", {}), ("draft", {}),
+                          ("code_draft", {}), ("code_last", {}), ("options", {}), ("integrity", None), ("submitted", None)):
             state.setdefault(k, empty)                       # section number -> value; older files may lack the timing parts
         return state
 
@@ -165,7 +200,7 @@ class ExamService:
             raise InvalidRequest("the time for this section is over")
         return deadline
 
-    def start_section(self, exam_id: str, idx, attempt) -> dict:
+    def start_section(self, exam_id: str, idx, attempt, integrity=None) -> dict:
         """Starts the clock of a section (once: asking again after a reload returns the same deadline) and says how much time is left.
         `expired` means time is up (or the section was already closed): the caller must close it with /section."""
         exam = self._load(exam_id)
@@ -179,11 +214,16 @@ class ExamService:
             now = self.clock()
             if str(idx) not in state["started"]:
                 state["started"][str(idx)] = now
+                if assessment.is_assessment(exam):             # chosen once, in the pre-screen: on unless the person turned it off
+                    state["options"]["integrity"] = integrity is not False
                 self.attempts.save(exam["id"], attempt, state)
             deadline = self._deadline(exam, state, idx)
             closed = str(idx) in state["closed"]
-            return {"section": idx, "minutes": exam["sections"][idx]["minutes"], "remaining_ms": max(0, int((deadline - now) * 1000)),
-                    "expired": closed or now >= deadline, "closed": closed}
+            out = {"section": idx, "minutes": exam["sections"][idx]["minutes"], "remaining_ms": max(0, int((deadline - now) * 1000)),
+                   "expired": closed or now >= deadline, "closed": closed}
+            if assessment.is_assessment(exam):
+                out["integrity"] = bool(state["options"].get("integrity"))
+            return out
 
     def save_answers(self, exam_id: str, idx, answers, attempt) -> dict:
         """Keeps the latest answers of a running section on the server: if the time runs out, the section is graded with them."""
@@ -197,6 +237,39 @@ class ExamService:
                 raise InvalidRequest("this attempt is already finished")
             self._open_section(exam, state, idx)
             state["draft"][str(idx)] = rules.clean_answers(exam["sections"][idx], answers)
+            self.attempts.save(exam["id"], attempt, state)
+        return {"saved": True}
+
+    def save_code(self, exam_id: str, idx, problem, code, attempt) -> dict:
+        """Keeps the latest code of one task of a running section on the server, so that whatever was written is graded when time ends."""
+        exam = self._load(exam_id)
+        attempt = self._attempt(attempt)
+        if (not isinstance(idx, int) or isinstance(idx, bool) or not 0 <= idx < len(exam["sections"]) or not isinstance(problem, str)
+                or not isinstance(code, str) or len(code) > self.max_code):
+            raise InvalidRequest("invalid request")
+        ref = next((r for r in exam["sections"][idx]["items"] if r.get("t") == "code" and r.get("id") == problem), None)
+        if not ref:
+            raise InvalidRequest("that exercise is not part of this section")
+        with self._lock:
+            state = self._state(exam["id"], attempt)
+            if state["finished"]:
+                raise InvalidRequest("this attempt is already finished")
+            self._open_section(exam, state, idx)
+            state["code_draft"][rules.item_key(ref)] = code
+            self.attempts.save(exam["id"], attempt, state)
+        return {"saved": True}
+
+    def record_integrity(self, exam_id: str, attempt, counters) -> dict:
+        """The informational counters of an assessment (tab switches, large pastes). Counters only grow; nothing the person wrote is stored here."""
+        exam = self._load(exam_id)
+        attempt = self._attempt(attempt)
+        if not assessment.is_assessment(exam):
+            raise InvalidRequest("only an assessment records this")
+        with self._lock:
+            state = self._state(exam["id"], attempt)
+            if state["finished"] or not state["options"].get("integrity"):
+                return {"saved": False}                        # switched off in the pre-screen (or over): nothing is recorded
+            state["integrity"] = assessment.merge_integrity(state["integrity"], assessment.clean_integrity(counters))
             self.attempts.save(exam["id"], attempt, state)
         return {"saved": True}
 
@@ -248,18 +321,89 @@ class ExamService:
             self._open_section(exam, state, found[0][0])      # the exercise's section must be running: no grading after time is up
         return exam["id"], attempt, rules.item_key(found[0][1]), found[0][0]
 
-    def record_code(self, target: tuple, report: dict) -> None:
-        """Keeps the best graded score of each exercise of the attempt."""
-        exam_id, attempt, key, idx = target
+    @staticmethod
+    def _keep_best(state: dict, key: str, report: dict) -> None:
+        """Keeps the best graded score of an exercise, with the points it earned in each category."""
+        prev = state["code"].get(key)
+        if prev and report["score"] <= prev["score"]:
+            return
         tests = report.get("tests") or []
+        cats: dict = {}
+        for t in tests:
+            c = cats.setdefault(_txt(t.get("category"), 40), {"got": 0, "max": 0})
+            pts = int(_num(t.get("points"), 0, 100000, 0))
+            c["max"] += pts
+            c["got"] += pts if t.get("passed") else 0
+        state["code"][key] = {"score": int(report["score"]), "max": int(report["max"]), "passed": sum(1 for t in tests if t.get("passed")), "total": len(tests), "cats": cats}
+
+    def record_code(self, target: tuple, report: dict, code=None) -> None:
+        """Keeps the best graded score of each exercise of the attempt (and which code was the last one submitted)."""
+        exam_id, attempt, key, idx = target
         with self._lock:
             state = self._state(exam_id, attempt)
-            prev = state["code"].get(key)
-            if state["finished"] or str(idx) in state["closed"] or (prev and report["score"] <= prev["score"]):
+            if state["finished"] or str(idx) in state["closed"]:
                 return                                        # a grade that lands after its section was closed is not counted
-            state["code"][key] = {"score": int(report["score"]), "max": int(report["max"]),
-                                  "passed": sum(1 for t in tests if t.get("passed")), "total": len(tests)}
+            if isinstance(code, str):
+                state["code_last"][key] = _digest(code)
+            self._keep_best(state, key, report)
             self.attempts.save(exam_id, attempt, state)
+
+    def _grade_pending_drafts(self, exam: dict, attempt: str, lang: str) -> None:
+        """Assessment: the code the person wrote and never submitted (or changed after its last submission) is graded once, from the drafts
+        the server holds, and the task keeps the best of all its graded versions. The JVM runs outside the lock."""
+        if not self.grade_code:
+            return
+        section = exam["sections"][0]
+        with self._lock:
+            state = self._state(exam["id"], attempt)
+            if state["finished"]:
+                return
+            state["submitted"] = list(state["code"])           # what was really submitted: the bonus depends on it, not on the drafts graded now
+            self.attempts.save(exam["id"], attempt, state)
+            pending = [(ref, rules.item_key(ref), state["code_draft"][rules.item_key(ref)]) for ref in section["items"]
+                       if rules.item_key(ref) in state["code_draft"] and _digest(state["code_draft"][rules.item_key(ref)]) != state["code_last"].get(rules.item_key(ref))]
+        for ref, key, code in pending:
+            try:
+                report = self.grade_code(ref["id"], code, lang)
+            except Exception:                                  # noqa: BLE001 - one task that cannot be graded must not lose the others
+                log.exception("could not grade the saved code of %s", ref.get("id"))
+                continue
+            with self._lock:
+                state = self._state(exam["id"], attempt)
+                if state["finished"]:
+                    return
+                state["code_last"][key] = _digest(code)
+                self._keep_best(state, key, report)
+                self.attempts.save(exam["id"], attempt, state)
+
+    def _assess(self, exam: dict, state: dict, lang: str, early) -> dict:
+        """The result of an assessment from what the server holds: per task, the score, the categories, the time and the integrity counters."""
+        section = exam["sections"][0]
+        points = self._points(section)
+        submitted = set(state["submitted"] if state["submitted"] is not None else state["code"])
+        tasks, cats, passed, total = [], {}, 0, 0
+        for ref in section["items"]:
+            key, (available, n) = rules.item_key(ref), points.get(ref.get("id"), (0, 0))
+            best = state["code"].get(key)
+            earned = min(best["score"], available) if best else 0
+            item = rules.public_item(exam["id"], ref, self.catalog.resolve(ref), lang)
+            tasks.append({"id": ref.get("id"), "title": (item or {}).get("title", ref.get("id")), "tier": ref.get("tier", 3), "earned": earned, "available": available,
+                          "passed": best["passed"] if best else 0, "total": n, "submitted": key in submitted})
+            passed, total = passed + (best["passed"] if best else 0), total + n
+            for name, c in (best or {}).get("cats", {}).items():
+                a = cats.setdefault(name, {"got": 0, "max": 0})
+                a["got"], a["max"] = a["got"] + c["got"], a["max"] + c["max"]
+        now, deadline = self.clock(), self._deadline(exam, state, 0)
+        left = max(0.0, (deadline - now) / 60) if deadline is not None else 0.0
+        result = assessment.score(tasks, section["minutes"], left, bool(early) and deadline is not None and now < deadline)
+        for t, r in zip(tasks, result["tasks"]):
+            t["fraction"], t["weighted"] = r["fraction"], r["weighted"]
+        cfg = exam["config"]
+        on = bool(state["options"].get("integrity"))
+        return {"score": result["score"], "max": assessment.SCALE, "base": result["base"], "bonus": result["bonus"], "bonus_eligible": result["bonus_eligible"], "weighted": result["weighted"],
+                "pass_line": assessment.PASS_LINE, "profile": cfg.get("profile"), "tasks_count": cfg.get("tasks"), "tasks": tasks, "categories": cats, "passed": passed, "total": total,
+                "minutes": section["minutes"], "used_min": self._used_minutes(exam, state, 0), "finished_early": result["bonus_eligible"] or (bool(early) and deadline is not None and now < deadline),
+                "integrity_on": on, "integrity": state["integrity"] if on else None}
 
     def _points(self, section: dict) -> dict:
         """problem id -> (max points, number of tests), from the problem definitions."""
@@ -270,7 +414,7 @@ class ExamService:
             out[ref.get("id")] = (sum(t.get("points", 0) for t in tests), len(tests))
         return out
 
-    def finish(self, exam_id: str, sections, attempt, lang: str = "es") -> dict:
+    def finish(self, exam_id: str, sections, attempt, lang: str = "es", early=None) -> dict:
         """The client only says WHICH sections it finished; scores, totals, missed questions and the time used
         come from what the server graded and timed. Finishing twice returns the stored result, so a retry is harmless."""
         exam = self._load(exam_id)
@@ -280,6 +424,9 @@ class ExamService:
                 or not all(isinstance(x, dict) and isinstance(x.get("section"), int) and not isinstance(x["section"], bool) and 0 <= x["section"] < n for x in sections)
                 or len({x["section"] for x in sections}) != len(sections)):
             raise InvalidRequest("invalid request")
+        if assessment.is_assessment(exam):
+            self._grade_pending_drafts(exam, attempt, lang)    # whatever was written and never submitted counts: graded first, outside the lock
+        assessed = None
         with self._lock:
             state = self._state(exam["id"], attempt)
             if state["finished"]:
@@ -294,6 +441,9 @@ class ExamService:
                 if rules.is_code_section(section):
                     res = rules.code_result(section, state["code"], self._points(section))
                     engaged = engaged or any(rules.item_key(ref) in state["code"] for ref in section["items"])
+                    if assessment.is_assessment(exam):          # the percentage of an assessment is its weighted fraction, so the history agrees with the score
+                        assessed = self._assess(exam, state, lang, early)
+                        res = {"score": round(assessed["weighted"] * 10000), "max": 10000, "correct": assessed["passed"], "total": assessed["total"]}
                 else:                                        # never graded = nothing answered
                     report = state["sections"].get(str(x["section"])) or rules.grade_section(      # never closed: grade what the server holds
                         exam, x["section"], state["draft"].get(str(x["section"]), {}), self.catalog.resolve, lang)
@@ -305,7 +455,7 @@ class ExamService:
                 secs.append({"module": section["module"], "title": title, "score": round(pct), "max": 100, "pct": round(pct, 1),
                              "correct": res["correct"], "total": res["total"], "allotted": section["minutes"],
                              "used": self._used_minutes(exam, state, x["section"])})
-            state["finished"] = self._store_run(exam, secs, missed, abandoned=not engaged)
+            state["finished"] = self._store_run(exam, secs, missed, abandoned=not engaged, assessed=assessed)
             self.attempts.save(exam["id"], attempt, state)
             return state["finished"]
 
@@ -317,16 +467,16 @@ class ExamService:
         end = state["closed"].get(str(idx)) or min(self.clock(), start + exam["sections"][idx]["minutes"] * 60)
         return round(max(0.0, end - start) / 60, 1)
 
-    def _store_run(self, exam: dict, sections: list, missed, abandoned: bool = False) -> dict:
+    def _store_run(self, exam: dict, sections: list, missed, abandoned: bool = False, assessed=None) -> dict:
         now = time.strftime("%Y-%m-%d %H:%M:%S")
         rec = {"exam": exam["id"], "when": now, "score": sum(x["score"] for x in sections),
                "max": sum(x["max"] for x in sections),
                "sections": [{"module": str(x.get("module", ""))[:30], "score": x["score"], "max": x["max"]} for x in sections]}
         self.exams.record_result(rec)
-        self._record_history(exam, now, sections, missed, abandoned)
-        return rec
+        self._record_history(exam, now, sections, missed, abandoned, assessed)
+        return rec | ({"assessment": assessed} if assessed else {})
 
-    def _record_history(self, exam: dict, now: str, sections: list, missed, abandoned: bool = False) -> None:
+    def _record_history(self, exam: dict, now: str, sections: list, missed, abandoned: bool = False, assessed=None) -> None:
         """Best effort: the long-term history must never break finishing an exam."""
         if not self.history:
             return
@@ -338,6 +488,8 @@ class ExamService:
                 "language": cfg.get("language"), "version": cfg.get("version"), "total_minutes": exam.get("total_minutes"),
                 "overall_pct": round(sum(s["pct"] for s in secs) / len(secs), 2) if secs else 0.0,
                 "used_minutes": round(sum(s["used_min"] or 0 for s in secs), 2), "sections": secs, "abandoned": abandoned,
+                **({"scale_score": assessed["score"], "assessment": {k: assessed[k] for k in ("profile", "tasks_count", "minutes", "used_min", "bonus", "finished_early", "integrity_on", "integrity")}
+                    | {"tiers": [t["tier"] for t in assessed["tasks"]]}} if assessed else {}),
                 "missed": [_clean_missed(m) for m in (missed if isinstance(missed, list) else [])[:200] if isinstance(m, dict)]})
         except Exception:                                    # noqa: BLE001 - deliberate: log and move on
             log.exception("could not record exam history")
@@ -470,6 +622,20 @@ class PracticeService:
         if not meta or meta.get("language") != "sql" or not isinstance(query, str) or not self.sql:
             raise InvalidRequest("invalid request")
         return self.sql.run(pid, query)
+
+    def grade_dry(self, pid, code, lang: str) -> dict:
+        """A Submit that is only an exercise of the editor (the practice task of an assessment): graded like any, kept nowhere."""
+        meta = self.problems.meta(pid) if isinstance(pid, str) else None
+        if (not meta or meta.get("kind", "code") != "code" or meta.get("language", "java") != "java" or meta.get("files") or meta.get("grader") == "rules"
+                or not isinstance(code, str) or len(code) > self.max_code):
+            raise InvalidRequest("invalid code")
+        with self._lock, tempfile.TemporaryDirectory(prefix="ilab-dry-") as tmp:
+            path = Path(tmp) / "dry.java"
+            path.write_text(code)
+            report = self.grader.grade(pid, path, lang)
+        report.pop("solution", None)
+        report["compile"] = report["compile"] | {"errors": diagnostics.parse_javac(report["compile"].get("message", ""))}
+        return report
 
     def _kind(self, pid: str) -> str:
         m = self.problems.meta(pid)
