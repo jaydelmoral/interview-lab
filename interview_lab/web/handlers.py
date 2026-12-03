@@ -11,7 +11,7 @@ from ..application.errors import InvalidRequest, NotFound
 
 STATIC_TYPES = {".png": "image/png", ".json": "application/json; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".ttf": "font/ttf", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".map": "application/json"}
 PAGES = {"/": "landing.html", "/index.html": "landing.html", "/practice": "index.html", "/exam": "exam.html", "/history": "history.html"}
-ASSETS = {"/common.js", "/common.css", "/theme.js", "/editor.js", "/exam.js", "/history.js", "/index.js", "/landing.js", "/fonts/Outfit-latin-400-600.woff2"}
+ASSETS = {"/common.js", "/common.css", "/theme.js", "/editor.js", "/workspace.js", "/exam.js", "/history.js", "/index.js", "/landing.js", "/fonts/Outfit-latin-400-600.woff2"}
 EXAM_ID = re.compile(r"^\d{8}-\d{6}-[0-9a-f]{4}$")        # same shape as the ids the exam repository hands out
 BRAND_FILE = re.compile(r"^/brand/([a-z0-9._-]+\.(?:png|json))$")
 
@@ -48,8 +48,9 @@ def lang_of(value) -> str:
 class Handlers:
     """Holds the services (injected by the composition root) and exposes one method per endpoint."""
 
-    def __init__(self, settings, analysis, exams, banks, practice, ai_enabled: bool, generator_name: str, history=None, runtimes=None):
+    def __init__(self, settings, analysis, exams, banks, practice, ai_enabled: bool, generator_name: str, history=None, runtimes=None, guides=None):
         self.s, self.analysis, self.exams, self.banks, self.practice, self.history, self.runtimes = settings, analysis, exams, banks, practice, history, runtimes
+        self.guides = guides
         self.ai_enabled, self.generator_name = ai_enabled, generator_name
         self.web = settings.root / "web"
 
@@ -152,6 +153,21 @@ class Handlers:
             self.exams.record_code(target, report)
         return report
 
+    def run_code(self, req: Request):
+        return self.practice.run_code(req.body.get("problem"), req.body.get("code"), req.lang, req.body.get("cases"))
+
+    def hint(self, req: Request):
+        return self.guides.hint(req.params["id"], int(req.params["n"]), req.lang)
+
+    def solution(self, req: Request):
+        return self.guides.solution(req.params["id"], req.lang)
+
+    def theory_list(self, req: Request):
+        return self.guides.cards(req.lang)
+
+    def theory_get(self, req: Request):
+        return self.guides.card(req.params["id"], req.lang)
+
     def sql_run(self, req: Request):
         return self.practice.run_sql(req.body.get("problem"), req.body.get("query"))
 
@@ -172,6 +188,10 @@ def build_routes(h: Handlers) -> list:
         r("GET", "/api/modules", h.modules),
         r("GET", "/api/problems", h.problems_list),
         r("GET", r"/api/problems/(?P<id>[^/]+)", h.problem_get),
+        r("GET", r"/api/problems/(?P<id>[^/]+)/hints/(?P<n>\d{1,2})", h.hint),
+        r("GET", r"/api/problems/(?P<id>[^/]+)/solution", h.solution),
+        r("GET", "/api/theory", h.theory_list),
+        r("GET", r"/api/theory/(?P<id>[^/]+)", h.theory_get),
         r("GET", "/api/exams", h.exams_list),
         r("GET", r"/api/exams/(?P<id>[^/]+)", h.exam_get),
         r("GET", "/api/banks", h.banks_list),
@@ -186,6 +206,7 @@ def build_routes(h: Handlers) -> list:
         r("POST", r"/api/exams/(?P<id>[^/]+)/finish", h.exam_finish),
         r("POST", "/api/banks", h.bank_create),
         r("POST", "/api/sql/run", h.sql_run),
+        r("POST", "/api/run", h.run_code),
         r("POST", "/api/grade", h.grade_code),
         r("POST", "/api/quiz", h.grade_quiz),
         r("DELETE", r"/api/banks/(?P<id>[^/]+)", h.bank_delete),

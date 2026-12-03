@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "binary-search",
+    "big-o"
+  ],
+  "hints": [
+    {
+      "es": "El arreglo ya viene ordenado. ¿Qué puedes hacer con eso que no podrías hacer con un arreglo desordenado?",
+      "en": "The array comes sorted. What can you do with that which you could not do with an unsorted array?"
+    },
+    {
+      "es": "Compara con el elemento del medio: si el asiento buscado es menor, descarta la mitad derecha; si es mayor, la izquierda. Repite con la mitad que queda.",
+      "en": "Compare with the middle element: if the seat you look for is smaller, drop the right half; if it is larger, drop the left half. Repeat with the half that is left."
+    },
+    {
+      "es": "Mantén dos índices, `lo` y `hi`, y calcula el medio como `lo + (hi - lo) / 2` para no desbordar el `int`. Termina cuando `lo > hi`. Con un millón de elementos bastan unas 20 comparaciones.",
+      "en": "Keep two indexes, `lo` and `hi`, and compute the middle as `lo + (hi - lo) / 2` so the `int` cannot overflow. Stop when `lo > hi`. With a million elements about 20 comparisons are enough."
+    }
+  ],
+  "approach": {
+    "es": "Como el arreglo está ordenado, la **búsqueda binaria** encuentra el asiento en O(log n): en cada paso se compara con el elemento central y se descarta la mitad donde no puede estar.\n\nJava ya la trae: `Arrays.binarySearch(seats, seat)` devuelve un valor negativo cuando el elemento no está, así que basta comprobar `>= 0`. Recorrer el arreglo entero costaría O(n) por consulta, demasiado cuando hay muchas consultas sobre un millón de elementos.",
+    "en": "Because the array is sorted, **binary search** finds the seat in O(log n): each step compares with the middle element and drops the half where it cannot be.\n\nJava already has it: `Arrays.binarySearch(seats, seat)` returns a negative value when the element is missing, so checking `>= 0` is enough. Scanning the whole array would cost O(n) per query, too much with many queries over a million elements."
+  },
+  "complexity": {
+    "es": "Tiempo O(log n) por consulta · espacio O(1)",
+    "en": "Time O(log n) per query · space O(1)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

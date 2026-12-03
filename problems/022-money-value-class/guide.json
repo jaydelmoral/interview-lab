@@ -1,0 +1,32 @@
+{
+  "concepts": [
+    "equals-hashcode"
+  ],
+  "hints": [
+    {
+      "es": "Un objeto valor se define por sus datos, no por su identidad: dos `Money` con la misma moneda y centavos deben ser «el mismo» dinero.",
+      "en": "A value object is defined by its data, not its identity: two `Money` with the same currency and cents must be \"the same\" money."
+    },
+    {
+      "es": "Hazlo inmutable: clase `final`, campos `private final`, constructor privado y una fábrica `of` que valida la moneda. `add` devuelve un objeto nuevo.",
+      "en": "Make it immutable: a `final` class, `private final` fields, a private constructor and a factory `of` that validates the currency. `add` returns a new object."
+    },
+    {
+      "es": "Implementa `equals` y `hashCode` con los mismos campos (si no, falla dentro de un `HashSet`), `compareTo` rechazando monedas distintas con `IllegalArgumentException`, y `toString` con los centavos rellenos a dos dígitos (`%02d`) y el signo antes de la parte entera para los negativos.",
+      "en": "Implement `equals` and `hashCode` with the same fields (otherwise it fails inside a `HashSet`), `compareTo` rejecting different currencies with `IllegalArgumentException`, and `toString` with the cents padded to two digits (`%02d`) and the sign before the whole part for negatives."
+    }
+  ],
+  "approach": {
+    "es": "Los tres requisitos de un objeto valor: **inmutabilidad** (nada cambia después de construirlo), **igualdad por contenido** (`equals`/`hashCode` con los mismos campos) y **validación en un solo punto** (la fábrica). `compareTo` rechaza monedas distintas porque comparar importes de monedas diferentes no tiene sentido. En `toString`, se trabaja con el valor absoluto para que `-307` salga como `-3.07` y no como `-3.-7`.\n\nUsa `long` para los centavos: así se evitan los errores de redondeo de `double`.",
+    "en": "The three requirements of a value object: **immutability** (nothing changes after construction), **equality by content** (`equals`/`hashCode` with the same fields) and **validation in a single place** (the factory). `compareTo` rejects different currencies because comparing amounts of different currencies makes no sense. In `toString`, work with the absolute value so `-307` prints as `-3.07` and not `-3.-7`.\n\nUse `long` for cents: that avoids `double` rounding errors."
+  },
+  "complexity": {
+    "es": "Todas las operaciones: O(1)",
+    "en": "Every operation: O(1)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "edge-cases",
+    "big-o"
+  ],
+  "hints": [
+    {
+      "es": "Solo necesitas recordar el mejor candidato hasta ahora mientras recorres el arreglo una vez.",
+      "en": "You only need to remember the best candidate so far while you walk the array once."
+    },
+    {
+      "es": "Compara con `>` estricto, no con `>=`: así, ante un empate, se conserva el primero.",
+      "en": "Compare with a strict `>`, not `>=`: that way, on a tie, the first one is kept."
+    },
+    {
+      "es": "Comprueba primero `null` o vacío (devuelve `\"\"`). Empieza con `result = arr[0]` y recorre desde el índice 1: `if (arr[i].length() > result.length()) result = arr[i]`. No ordenes el arreglo: modificarías la entrada y costaría O(n log n).",
+      "en": "Check `null` or empty first (return `\"\"`). Start with `result = arr[0]` and walk from index 1: `if (arr[i].length() > result.length()) result = arr[i]`. Do not sort the array: you would modify the input and it would cost O(n log n)."
+    }
+  ],
+  "approach": {
+    "es": "Una sola pasada guardando la mejor cadena vista. Al actualizar solo cuando la nueva es **estrictamente** más larga, el primer empate se conserva sin código extra. Ordenar el arreglo sería más lento (O(n log n)) y además modificaría la entrada.\n\nSi prefieres streams, `Stream.max(Comparator.comparingInt(String::length))` también devuelve el primer elemento ante un empate.",
+    "en": "A single pass keeping the best string seen. Updating only when the new one is **strictly** longer keeps the first of a tie with no extra code. Sorting the array would be slower (O(n log n)) and would also modify the input.\n\nIf you prefer streams, `Stream.max(Comparator.comparingInt(String::length))` also returns the first element on a tie."
+  },
+  "complexity": {
+    "es": "Tiempo O(n) · espacio O(1)",
+    "en": "Time O(n) · space O(1)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

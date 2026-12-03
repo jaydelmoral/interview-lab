@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "sorting",
+    "big-o"
+  ],
+  "hints": [
+    {
+      "es": "Si dos ventanas se solapan, ¿qué relación hay entre sus inicios y sus fines? ¿Sería más fácil detectarlo si las ventanas estuvieran en cierto orden?",
+      "en": "If two windows overlap, how are their starts and ends related? Would it be easier to spot if the windows were in a certain order?"
+    },
+    {
+      "es": "Ordena las ventanas por hora de inicio. Después basta una pasada: compara cada ventana con la última que llevas fusionada.",
+      "en": "Sort the windows by start time. After that a single pass is enough: compare each window with the last one you have merged."
+    },
+    {
+      "es": "Si `inicio_actual <= fin_de_la_última`, se solapan o se tocan: fusiona con `fin = max(fin, fin_actual)` (usa `max`: una ventana contenida no debe achicar el fin). Si no, añade la ventana como nueva. No olvides el arreglo vacío.",
+      "en": "If `current_start <= end_of_last`, they overlap or touch: merge with `end = max(end, current_end)` (use `max`: a contained window must not shrink the end). Otherwise add the window as a new one. Do not forget the empty array."
+    }
+  ],
+  "approach": {
+    "es": "Ordenar por inicio convierte el problema en una sola pasada: cualquier ventana que se solape con la última fusionada es la siguiente en el orden. Se compara `inicio_actual <= fin_de_la_última` (el `<=` fusiona también las que solo se tocan) y se extiende el fin con `Math.max`, porque una ventana contenida en otra no debe acortarla.\n\nEl costo lo domina la ordenación: O(n log n). Comparar cada ventana con todas las demás sería O(n²).",
+    "en": "Sorting by start turns the problem into a single pass: any window that overlaps the last merged one comes next in the order. It compares `current_start <= end_of_last` (the `<=` also merges windows that only touch) and extends the end with `Math.max`, because a window contained in another must not shorten it.\n\nThe cost is dominated by the sort: O(n log n). Comparing every window with all the others would be O(n²)."
+  },
+  "complexity": {
+    "es": "Tiempo O(n log n) · espacio O(n)",
+    "en": "Time O(n log n) · space O(n)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

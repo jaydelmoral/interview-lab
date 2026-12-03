@@ -73,5 +73,69 @@
   },
   "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
   "license": "CC-BY-4.0",
-  "origin": "original"
+  "origin": "original",
+  "io": {
+    "method": "startingWithOne",
+    "returns": "List<Integer>",
+    "params": [
+      {
+        "name": "numbers",
+        "type": "List<Integer>",
+        "desc": {
+          "es": "los códigos de rastreo",
+          "en": "the tracking codes"
+        }
+      }
+    ],
+    "desc": {
+      "es": "una lista nueva, en el mismo orden, con los códigos cuyo primer dígito es 1",
+      "en": "a new list, in the same order, with the codes whose first digit is 1"
+    }
+  },
+  "constraints": {
+    "es": [
+      "`numbers` nunca es `null` y puede ser vacía; no se modifica",
+      "el primer dígito se toma del valor absoluto: `-17` empieza con 1 y `-250` no; `0` no",
+      "hasta un millón de códigos",
+      "se debe usar la API de streams"
+    ],
+    "en": [
+      "`numbers` is never `null` and may be empty; it is not modified",
+      "the first digit is taken from the absolute value: `-17` starts with 1 and `-250` does not; `0` does not",
+      "up to one million codes",
+      "the Stream API must be used"
+    ]
+  },
+  "examples": [
+    {
+      "input": [
+        "[120,35,1,-17,902,1999,21,-250]"
+      ],
+      "output": "[120,1,-17,1999]",
+      "explanation": {
+        "es": "`-17` empieza con 1 (el signo menos no cuenta como dígito); `-250` no.",
+        "en": "`-17` starts with 1 (the minus sign is not a digit); `-250` does not."
+      }
+    },
+    {
+      "input": [
+        "[10,15,8,49,25,98,19,32]"
+      ],
+      "output": "[10,15,19]",
+      "explanation": {
+        "es": "Se conserva el orden original.",
+        "en": "The original order is kept."
+      }
+    },
+    {
+      "input": [
+        "[0,-1,100]"
+      ],
+      "output": "[-1,100]",
+      "explanation": {
+        "es": "El cero no empieza con 1.",
+        "en": "Zero does not start with 1."
+      }
+    }
+  ]
 }

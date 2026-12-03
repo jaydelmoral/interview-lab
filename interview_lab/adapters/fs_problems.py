@@ -6,6 +6,8 @@ import re
 from pathlib import Path
 from typing import Optional
 
+from ..domain import guide as guides
+
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,63}$")
 
 
@@ -41,9 +43,35 @@ class FsProblems:
                 m = json.loads((d / "meta.json").read_text())
                 out.append({"id": m["id"], "title": m["title"], "time_limit_min": m["time_limit_min"], "tags": m["tags"],
                             "kind": m.get("kind", "code"), "language": m.get("language", "java"), "multi": bool(m.get("files")), "domain": m.get("domain", ""), "source": source,
+                            "module": m.get("module", ""), "level": m.get("level", ""), "difficulty": m.get("difficulty") or guides.DIFFICULTY_OF_LEVEL.get(m.get("level")),
                             "has_es": (d / "problem.es.md").exists() or m.get("kind") == "quiz"})
             except Exception:
                 continue                  # a malformed user problem must not break the list
+        return out
+
+    def guide(self, pid: str) -> Optional[dict]:
+        """The learning aids of a problem (`guide.json`), cleaned; None when there is none or it is unusable."""
+        found = self.find(pid)
+        f = found[0] / "guide.json" if found else None
+        try:
+            return guides.clean_guide(json.loads(f.read_text())) if f and f.is_file() else None
+        except (OSError, ValueError):
+            return None
+
+    def reference_files(self, pid: str) -> list:
+        """The author's solution, as [{"name", "code"}]: `reference/*` (Java), or `solution.*` (SQL, config files). Small files only."""
+        found = self.find(pid)
+        if not found:
+            return []
+        d = found[0]
+        files = sorted((d / "reference").glob("*")) if (d / "reference").is_dir() else sorted(d.glob("solution.*"))
+        out = []
+        for f in files[:5]:
+            try:
+                if f.is_file() and f.stat().st_size <= 20_000:
+                    out.append({"name": f.name, "code": f.read_text()})
+            except (OSError, UnicodeDecodeError):
+                continue
         return out
 
     def quiz_questions(self, pid: str) -> list:
@@ -68,6 +96,7 @@ class FsProblems:
                       "statement_es": es.read_text() if es.exists() else None,
                       "starter": "" if m.get("files") else (d / (m.get("starter_file") or ("starter.sql" if language == "sql" else "starter.java"))).read_text(),
                       "tests": [{"title": t["title"], "category": t["category"], "points": t["points"]} for t in m["tests"]]}
+        out |= guides.public_spec(m, lang)                    # difficulty, signature, constraints, examples, languages
         if m.get("files"):                                     # a small project: given files (read-only) and files to complete
             out["files"] = [{"name": f["name"], "editable": bool(f.get("editable")), "content": (d / "files" / f["name"]).read_text()} for f in m["files"]]
         if language == "sql":                                  # a short lesson card (concept + example) and the dataset's name

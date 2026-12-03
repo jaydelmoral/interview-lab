@@ -1,0 +1,70 @@
+{
+  "id": "equals-hashcode",
+  "title": {
+    "es": "Objetos valor: equals, hashCode e inmutabilidad",
+    "en": "Value objects: equals, hashCode and immutability"
+  },
+  "tldr": {
+    "es": "Un objeto valor se define por sus datos. Si dos son iguales según `equals`, deben tener el mismo `hashCode`, y es más seguro que no cambien nunca.",
+    "en": "A value object is defined by its data. If two are equal according to `equals`, they must have the same `hashCode`, and it is safer if they never change."
+  },
+  "when": {
+    "es": [
+      "Dinero, coordenadas, identificadores: cosas que se comparan por contenido",
+      "El objeto va a vivir dentro de un `HashSet` o como clave de un `HashMap`",
+      "Quieres evitar errores por cambiar un objeto compartido"
+    ],
+    "en": [
+      "Money, coordinates, identifiers: things compared by content",
+      "The object will live in a `HashSet` or as a `HashMap` key",
+      "You want to avoid errors from changing a shared object"
+    ]
+  },
+  "body": {
+    "es": "`equals` por defecto compara referencias. Sobrescríbelo con los mismos campos que `hashCode`: los colecciones hash usan primero `hashCode` para ubicar el objeto y luego `equals` para confirmarlo. Si solo cambias uno, el objeto «desaparece» dentro de un `HashSet`.\n\nPara hacerlo **inmutable**: clase `final`, campos `private final`, sin métodos que los cambien (las operaciones devuelven un objeto nuevo) y validación en un solo punto (la fábrica o el constructor). Si implementas `Comparable`, mantén `compareTo` coherente con `equals`.\n\nDesde Java 16 un `record` genera `equals`, `hashCode` y `toString` por ti.",
+    "en": "The default `equals` compares references. Override it with the same fields as `hashCode`: hash collections use `hashCode` first to locate the object and then `equals` to confirm it. If you change only one, the object \"disappears\" inside a `HashSet`.\n\nTo make it **immutable**: `final` class, `private final` fields, no methods that change them (operations return a new object) and validation in a single place (the factory or the constructor). If you implement `Comparable`, keep `compareTo` consistent with `equals`.\n\nSince Java 16 a `record` generates `equals`, `hashCode` and `toString` for you."
+  },
+  "example": {
+    "code": "import java.util.*;\n\npublic class Demo {\n    static final class Point {\n        private final int x, y;\n        Point(int x, int y) { this.x = x; this.y = y; }\n        @Override public boolean equals(Object o) { return o instanceof Point p && p.x == x && p.y == y; }\n        @Override public int hashCode() { return Objects.hash(x, y); }\n    }\n\n    public static void main(String[] args) {\n        Set<Point> set = new HashSet<>();\n        set.add(new Point(1, 2));\n        System.out.println(set.contains(new Point(1, 2)));      // equal by content\n        System.out.println(new Point(1, 2) == new Point(1, 2)); // different references\n    }\n}",
+    "output": "true\nfalse",
+    "note": {
+      "es": "`contains` encuentra el punto porque `equals` y `hashCode` usan los mismos campos; `==` sigue comparando referencias.",
+      "en": "`contains` finds the point because `equals` and `hashCode` use the same fields; `==` still compares references."
+    }
+  },
+  "complexity": {
+    "es": "`equals`, `hashCode`: O(número de campos)",
+    "en": "`equals`, `hashCode`: O(number of fields)"
+  },
+  "traps": {
+    "es": [
+      "Sobrescribir `equals` y olvidar `hashCode` (o usar campos distintos)",
+      "Dejar campos mutables dentro de un objeto que es clave de un mapa",
+      "`toString` con `%d` de centavos sin rellenar ceros (`12.5` en lugar de `12.05`)"
+    ],
+    "en": [
+      "Overriding `equals` and forgetting `hashCode` (or using different fields)",
+      "Leaving mutable fields inside an object that is a map key",
+      "A `toString` that prints cents with `%d` and no zero padding (`12.5` instead of `12.05`)"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Object.equals (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)"
+    },
+    {
+      "title": "Object.hashCode (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#hashCode()"
+    },
+    {
+      "title": "Records (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html"
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

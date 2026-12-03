@@ -1,0 +1,32 @@
+{
+  "concepts": [
+    "design-patterns"
+  ],
+  "hints": [
+    {
+      "es": "Hay dos reglas: nadie fuera de la clase puede crear una instancia, y sin importar cuántos hilos pregunten a la vez, solo se crea una.",
+      "en": "There are two rules: nobody outside the class can create an instance, and no matter how many threads ask at once, only one is created."
+    },
+    {
+      "es": "Haz el constructor `private` y guarda la instancia en un campo `static`. El peligro está en crearla perezosamente con `if (instance == null)`: dos hilos pueden entrar a la vez.",
+      "en": "Make the constructor `private` and keep the instance in a `static` field. The danger is creating it lazily with `if (instance == null)`: two threads can get in at the same time."
+    },
+    {
+      "es": "La forma más simple y segura: una clase interna estática (`Holder`) con `static final Printer INSTANCE = new Printer()`. La JVM inicializa esa clase una sola vez y de forma segura entre hilos la primera vez que se usa. Y `print` debe rechazar `null` con `IllegalArgumentException`.",
+      "en": "The simplest safe way: a static inner class (`Holder`) with `static final Printer INSTANCE = new Printer()`. The JVM initializes that class once, thread-safely, the first time it is used. And `print` must reject `null` with `IllegalArgumentException`."
+    }
+  ],
+  "approach": {
+    "es": "El idioma del **holder**: una clase interna estática guarda la instancia en un `static final`; la JVM garantiza que la inicialización de una clase ocurre una sola vez y con visibilidad correcta entre hilos, y solo cuando se usa por primera vez (perezoso sin `synchronized`). El constructor `private` impide crear otras. `getInstance()` devuelve `Holder.INSTANCE`.\n\nOtras formas válidas: un `enum` con un solo valor, o un campo `static final` creado al cargar la clase (no perezoso).",
+    "en": "The **holder** idiom: a static inner class keeps the instance in a `static final`; the JVM guarantees that a class is initialized once and with correct visibility between threads, and only when it is first used (lazy without `synchronized`). The `private` constructor prevents creating others. `getInstance()` returns `Holder.INSTANCE`.\n\nOther valid ways: an `enum` with a single value, or a `static final` field created when the class loads (not lazy)."
+  },
+  "complexity": {
+    "es": "`getInstance`: O(1)",
+    "en": "`getInstance`: O(1)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

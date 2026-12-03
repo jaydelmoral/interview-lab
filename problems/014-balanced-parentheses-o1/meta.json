@@ -75,5 +75,67 @@
   },
   "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
   "license": "CC-BY-4.0",
-  "origin": "original"
+  "origin": "original",
+  "io": {
+    "method": "isBalanced",
+    "returns": "boolean",
+    "params": [
+      {
+        "name": "s",
+        "type": "String",
+        "desc": {
+          "es": "una cadena de `(` y `)`",
+          "en": "a string of `(` and `)`"
+        }
+      }
+    ],
+    "desc": {
+      "es": "`true` si cada `)` cierra una `(` previa y no queda ninguna abierta",
+      "en": "`true` when every `)` closes an earlier `(` and none is left open"
+    }
+  },
+  "constraints": {
+    "es": [
+      "`s` solo contiene `(` y `)`; puede ser vacía",
+      "hasta 5 millones de caracteres",
+      "sin colecciones ni arreglos extra: O(1) de espacio"
+    ],
+    "en": [
+      "`s` only contains `(` and `)`; it may be empty",
+      "up to 5 million characters",
+      "no collections and no extra arrays: O(1) extra space"
+    ]
+  },
+  "examples": [
+    {
+      "input": [
+        "\"(())\""
+      ],
+      "output": "true",
+      "explanation": {
+        "es": "Cada `(` se cierra con un `)`.",
+        "en": "Each `(` is closed by a `)`."
+      }
+    },
+    {
+      "input": [
+        "\"(()\""
+      ],
+      "output": "false",
+      "explanation": {
+        "es": "Queda una `(` abierta.",
+        "en": "One `(` is left open."
+      }
+    },
+    {
+      "input": [
+        "\")(\""
+      ],
+      "output": "false",
+      "explanation": {
+        "es": "Los conteos coinciden, pero el orden importa: el primer `)` no cierra nada.",
+        "en": "The counts match, but order matters: the first `)` closes nothing."
+      }
+    }
+  ]
 }

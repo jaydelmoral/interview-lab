@@ -1,0 +1,66 @@
+{
+  "id": "heap",
+  "title": {
+    "es": "Montículo (PriorityQueue): lo menor o lo mayor en O(1)",
+    "en": "Heap (PriorityQueue): the smallest or the largest in O(1)"
+  },
+  "tldr": {
+    "es": "Un montículo mantiene a mano el elemento más pequeño (o más grande) y lo reordena en O(log n) al insertar o sacar.",
+    "en": "A heap keeps the smallest (or largest) element at hand and reorders in O(log n) when you insert or remove."
+  },
+  "when": {
+    "es": [
+      "Los `k` mayores o menores de un flujo de datos",
+      "La mediana en línea (dos montículos)",
+      "Siempre atender primero lo más urgente o más barato"
+    ],
+    "en": [
+      "The `k` largest or smallest of a stream of data",
+      "A running median (two heaps)",
+      "Always handle the most urgent or cheapest thing first"
+    ]
+  },
+  "body": {
+    "es": "`PriorityQueue` es un montículo **mínimo**: `peek()` mira el menor en O(1), `offer` y `poll` cuestan O(log n). Para un montículo **máximo** usa `new PriorityQueue<>(Collections.reverseOrder())`.\n\nPara los `k` mayores, usa un montículo mínimo de tamaño `k`: inserta cada valor y, si pasa de `k`, saca el menor. Al final quedan los `k` mayores y el menor de ellos está en la cima.\n\nPara la mediana en línea, una mitad menor (montículo máximo) y otra mayor (mínimo): las cimas son los dos valores del centro. La clase no ordena al recorrerla: solo la cima está garantizada.",
+    "en": "`PriorityQueue` is a **min**-heap: `peek()` looks at the smallest in O(1), `offer` and `poll` cost O(log n). For a **max**-heap use `new PriorityQueue<>(Collections.reverseOrder())`.\n\nFor the `k` largest, use a min-heap of size `k`: insert each value and, if it goes over `k`, remove the smallest. At the end the `k` largest are left and the smallest of them is on top.\n\nFor a running median, keep a lower half (max-heap) and an upper half (min-heap): the tops are the two middle values. The class does not order when you iterate it: only the top is guaranteed."
+  },
+  "example": {
+    "code": "import java.util.*;\n\npublic class Demo {\n    public static void main(String[] args) {\n        int[] latencies = {40, 95, 12, 60, 88, 7, 73};\n        PriorityQueue<Integer> top3 = new PriorityQueue<>();      // min-heap: the smallest of the kept values is on top\n        for (int x : latencies) {\n            top3.offer(x);\n            if (top3.size() > 3) top3.poll();                      // drop the smallest: only the 3 largest stay\n        }\n        System.out.println(top3.peek());\n        System.out.println(new TreeSet<>(top3).descendingSet());\n    }\n}",
+    "output": "73\n[95, 88, 73]",
+    "note": {
+      "es": "Se guardan solo 3 valores sin ordenar los 7: O(n log 3) en lugar de ordenar todo.",
+      "en": "Only 3 values are kept without sorting all 7: O(n log 3) instead of sorting everything."
+    }
+  },
+  "complexity": {
+    "es": "`offer`, `poll`: O(log n) · `peek`: O(1) · espacio O(tamaño del montículo)",
+    "en": "`offer`, `poll`: O(log n) · `peek`: O(1) · space O(heap size)"
+  },
+  "traps": {
+    "es": [
+      "Esperar que al recorrer una `PriorityQueue` salgan ordenados",
+      "Usar un montículo mínimo cuando necesitas el mayor (y al revés)",
+      "Sumar dos `int` para promediar: puede desbordar, usa `double`"
+    ],
+    "en": [
+      "Expecting a `PriorityQueue` to iterate in order",
+      "Using a min-heap when you need the largest (and the other way round)",
+      "Adding two `int` to average them: it can overflow, use `double`"
+    ]
+  },
+  "sources": [
+    {
+      "title": "PriorityQueue (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/PriorityQueue.html"
+    },
+    {
+      "title": "Algorithms, 4th Edition (Sedgewick & Wayne): book site",
+      "url": "https://algs4.cs.princeton.edu/"
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

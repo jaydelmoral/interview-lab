@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "sliding-window",
+    "hash-map"
+  ],
+  "hints": [
+    {
+      "es": "Imagina una ventana [izquierda, derecha] que solo contiene códigos distintos. ¿Qué haces cuando el siguiente código ya está dentro de la ventana?",
+      "en": "Picture a window [left, right] that only holds distinct codes. What do you do when the next code is already inside the window?"
+    },
+    {
+      "es": "No reinicies desde cero: mueve el borde izquierdo justo después de la última aparición del código repetido. Cada borde solo avanza, nunca retrocede.",
+      "en": "Do not start over: move the left edge to just after the last appearance of the repeated code. Each edge only moves forward, never back."
+    },
+    {
+      "es": "Guarda en un mapa el último índice de cada código. Al llegar a `right` con el código `c`, si `c` estaba dentro de la ventana (`last[c] >= left`) haz `left = last[c] + 1`. Actualiza `last[c] = right` y el máximo con `right - left + 1`. Con `abba`, el `left` nunca debe retroceder.",
+      "en": "Store the last index of each code in a map. When `right` reaches code `c`, if `c` was inside the window (`last[c] >= left`) set `left = last[c] + 1`. Update `last[c] = right` and the maximum with `right - left + 1`. With `abba`, `left` must never move back."
+    }
+  ],
+  "approach": {
+    "es": "Es una **ventana deslizante**: dos bordes que solo avanzan. Un mapa guarda el último índice donde apareció cada código; cuando el código nuevo ya está dentro de la ventana, el borde izquierdo salta a la posición siguiente a esa aparición. Cada carácter se visita una vez: O(n).\n\nEl error típico es mover `left` hacia atrás con un código que apareció antes de la ventana (`abba`): por eso se compara `last[c] >= left` antes de saltar.",
+    "en": "This is a **sliding window**: two edges that only move forward. A map stores the last index where each code appeared; when the new code is already inside the window, the left edge jumps to the position after that appearance. Each character is visited once: O(n).\n\nThe classic mistake is moving `left` backwards for a code that appeared before the window (`abba`): that is why `last[c] >= left` is checked before jumping."
+  },
+  "complexity": {
+    "es": "Tiempo O(n) · espacio O(k), con k códigos distintos",
+    "en": "Time O(n) · space O(k), with k distinct codes"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

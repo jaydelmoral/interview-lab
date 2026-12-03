@@ -63,5 +63,70 @@
   "static_checks": {},
   "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
   "license": "CC-BY-4.0",
-  "origin": "original"
+  "origin": "original",
+  "io": {
+    "method": "groupScrambled",
+    "returns": "List<List<String>>",
+    "unordered": true,
+    "params": [
+      {
+        "name": "codes",
+        "type": "String[]",
+        "desc": {
+          "es": "los códigos escaneados",
+          "en": "the scanned codes"
+        }
+      }
+    ],
+    "desc": {
+      "es": "los grupos de códigos que son reordenaciones entre sí (el orden no importa)",
+      "en": "the groups of codes that are rearrangements of each other (order does not matter)"
+    }
+  },
+  "constraints": {
+    "es": [
+      "`codes` puede ser vacío",
+      "hasta unos 100 000 códigos de hasta 6 caracteres",
+      "los códigos repetidos se conservan",
+      "el orden de los grupos y el de los códigos dentro de un grupo no importa"
+    ],
+    "en": [
+      "`codes` may be empty",
+      "up to about 100,000 codes of up to 6 characters",
+      "repeated codes are kept",
+      "the order of the groups, and of the codes inside a group, does not matter"
+    ]
+  },
+  "examples": [
+    {
+      "input": [
+        "[\"A7B\",\"XY\",\"7BA\",\"YX\",\"Q9\",\"B7A\"]"
+      ],
+      "output": "[[\"A7B\",\"7BA\",\"B7A\"],[\"XY\",\"YX\"],[\"Q9\"]]",
+      "explanation": {
+        "es": "`A7B`, `7BA` y `B7A` tienen los mismos caracteres; `XY` y `YX` también.",
+        "en": "`A7B`, `7BA` and `B7A` have the same characters; so do `XY` and `YX`."
+      }
+    },
+    {
+      "input": [
+        "[\"ab\",\"ba\",\"c\",\"ab\"]"
+      ],
+      "output": "[[\"ab\",\"ab\",\"ba\"],[\"c\"]]",
+      "explanation": {
+        "es": "Los códigos repetidos se conservan dentro de su grupo.",
+        "en": "Repeated codes are kept inside their group."
+      }
+    },
+    {
+      "input": [
+        "[]"
+      ],
+      "output": "[]",
+      "explanation": {
+        "es": "Sin códigos no hay grupos.",
+        "en": "No codes, no groups."
+      }
+    }
+  ]
 }

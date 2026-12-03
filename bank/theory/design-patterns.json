@@ -1,0 +1,66 @@
+{
+  "id": "design-patterns",
+  "title": {
+    "es": "Singleton y Observer",
+    "en": "Singleton and Observer"
+  },
+  "tldr": {
+    "es": "Singleton: una sola instancia garantizada, incluso con hilos. Observer: avisar a quien se suscribió sin que el emisor los conozca.",
+    "en": "Singleton: a single guaranteed instance, even with threads. Observer: notify whoever subscribed without the sender knowing them."
+  },
+  "when": {
+    "es": [
+      "Un recurso compartido que no debe duplicarse (impresora, configuración)",
+      "Módulos que reaccionan a eventos de otros sin acoplarse",
+      "Piden «thread-safe» o «sin que se rompa al suscribir durante el envío»"
+    ],
+    "en": [
+      "A shared resource that must not be duplicated (printer, configuration)",
+      "Modules that react to others' events without coupling",
+      "They ask for \"thread-safe\" or \"does not break when subscribing during delivery\""
+    ]
+  },
+  "body": {
+    "es": "**Singleton seguro:** constructor `private` y una clase interna estática que guarda la instancia (`Holder`). La JVM inicializa esa clase una sola vez, de forma segura entre hilos, la primera vez que se usa: sin `synchronized` y sin trucos. Un `if (instance == null)` perezoso, en cambio, deja que dos hilos creen dos instancias.\n\n**Observer:** el emisor guarda una lista de suscriptores y los llama al publicar. Si un suscriptor puede suscribir o cancelar *durante* el envío, una lista normal lanza `ConcurrentModificationException`; `CopyOnWriteArrayList` recorre una copia instantánea y evita el problema. Atrapa las excepciones de cada suscriptor para que uno defectuoso no detenga a los demás.",
+    "en": "**Safe singleton:** a `private` constructor and a static inner class that holds the instance (`Holder`). The JVM initializes that class once, in a thread-safe way, the first time it is used: no `synchronized` and no tricks. A lazy `if (instance == null)`, in contrast, lets two threads create two instances.\n\n**Observer:** the sender keeps a list of subscribers and calls them when publishing. If a subscriber may subscribe or cancel *during* delivery, a normal list throws `ConcurrentModificationException`; `CopyOnWriteArrayList` iterates over a snapshot and avoids the problem. Catch each subscriber's exceptions so a faulty one does not stop the others."
+  },
+  "example": {
+    "code": "import java.util.*;\nimport java.util.concurrent.CopyOnWriteArrayList;\n\npublic class Demo {\n    static final class Registry {\n        private static final class Holder { static final Registry INSTANCE = new Registry(); }\n        private final List<Runnable> listeners = new CopyOnWriteArrayList<>();\n        private Registry() { }\n        static Registry get() { return Holder.INSTANCE; }\n        void onEvent(Runnable r) { listeners.add(r); }\n        void fire() { for (Runnable r : listeners) r.run(); }      // walks a snapshot: adding a listener while firing is safe\n    }\n\n    public static void main(String[] args) {\n        Registry.get().onEvent(() -> System.out.println(\"first\"));\n        Registry.get().onEvent(() -> System.out.println(\"second\"));\n        System.out.println(Registry.get() == Registry.get());\n        Registry.get().fire();\n    }\n}",
+    "output": "true\nfirst\nsecond",
+    "note": {
+      "es": "Las dos llamadas a `get()` devuelven el mismo objeto; los suscriptores se llaman en el orden en que se registraron.",
+      "en": "Both calls to `get()` return the same object; subscribers are called in the order they were registered."
+    }
+  },
+  "complexity": {
+    "es": "`get()`: O(1) · `fire()`: O(suscriptores) · cada alta en `CopyOnWriteArrayList` copia la lista: O(suscriptores)",
+    "en": "`get()`: O(1) · `fire()`: O(subscribers) · each add to `CopyOnWriteArrayList` copies the list: O(subscribers)"
+  },
+  "traps": {
+    "es": [
+      "Un singleton perezoso sin sincronizar: dos hilos, dos instancias",
+      "Dejar un constructor accesible (`public` o por paquete) en un singleton",
+      "Un suscriptor que lanza una excepción y corta la entrega a todos los demás"
+    ],
+    "en": [
+      "A lazy singleton without synchronization: two threads, two instances",
+      "Leaving a constructor accessible (`public` or package-private) in a singleton",
+      "A subscriber that throws and cuts delivery to all the others"
+    ]
+  },
+  "sources": [
+    {
+      "title": "CopyOnWriteArrayList (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html"
+    },
+    {
+      "title": "The Java Language Specification, 12.4.2: Detailed Initialization Procedure",
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-12.html#jls-12.4.2"
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

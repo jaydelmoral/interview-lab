@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "recursion-trees",
+    "big-o"
+  ],
+  "hints": [
+    {
+      "es": "Piensa recursivamente: ¿qué le preguntarías a cada subárbol acerca de `p` y `q`?",
+      "en": "Think recursively: what would you ask each subtree about `p` and `q`?"
+    },
+    {
+      "es": "Pregunta a los subárboles izquierdo y derecho si contienen a alguno de los dos. Si cada lado encontró uno, el nodo actual es el ancestro común más bajo.",
+      "en": "Ask the left and right subtrees whether they contain either of them. If each side found one, the current node is the lowest common ancestor."
+    },
+    {
+      "es": "Caso base: si `root` es `null`, `p` o `q`, devuelve `root` (una persona cuenta como estar debajo de sí misma). Si ambos lados devuelven algo no nulo, devuelve `root`; si no, devuelve el lado que no sea `null`. Es una sola pasada por el árbol.",
+      "en": "Base case: if `root` is `null`, `p` or `q`, return `root` (a person counts as being below themselves). If both sides return something non-null, return `root`; otherwise return the side that is not `null`. It is a single pass over the tree."
+    }
+  ],
+  "approach": {
+    "es": "Cada llamada recursiva responde: «¿qué nodo de interés (`p` o `q`) encontré en este subárbol, si hay alguno?». Si el nodo actual es `p` o `q`, lo devuelve sin bajar más (el otro, de existir, está debajo de él, y esa persona cuenta como su propio subordinado). Si ambos hijos devuelven algo, `p` y `q` están en ramas distintas y el nodo actual es el ancestro común más bajo; si solo uno devuelve algo, esa respuesta sube.\n\nCada nodo se visita una vez: O(n) de tiempo y O(altura) de espacio por la pila de llamadas.",
+    "en": "Each recursive call answers: \"which node of interest (`p` or `q`) did I find in this subtree, if any?\". If the current node is `p` or `q`, it returns it without going deeper (the other one, if present, is below it, and that person counts as being their own subordinate). If both children return something, `p` and `q` are in different branches and the current node is the lowest common ancestor; if only one returns something, that answer goes up.\n\nEach node is visited once: O(n) time and O(height) space for the call stack."
+  },
+  "complexity": {
+    "es": "Tiempo O(n) · espacio O(altura)",
+    "en": "Time O(n) · space O(height)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

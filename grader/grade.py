@@ -28,6 +28,7 @@ PROBLEM_DIRS = [ROOT / "problems", HOME / "problems"]  # built-in first, then yo
 RUNS = HOME / "runs"
 MAX_DETAIL = 400
 MAX_OUTPUT = 200_000        # bytes kept from each output stream of the code under test; anything beyond is read and discarded
+MAX_STDOUT_LINES, MAX_STDOUT_CHARS = 60, 4000     # what a Run shows of the program's own output
 
 
 def problem_dir(problem_id: str) -> Path:
@@ -114,27 +115,47 @@ def compile_java(workdir: Path, lang: str = "es"):
     return code == 0, msg
 
 
-def run_test(workdir: Path, test_id: str, timeout_ms: int, lang: str):
+def program_output(out: str) -> dict:
+    """What the code under test printed itself: stdout before our RESULT line (which starts with a line break of its own), cut to a size a page can show."""
+    i = out.rfind("\nRESULT ")                            # the runner's own line is the last one: a line the program printed that looks like it stays program output
+    text = out if i < 0 else out[:i]
+    lines = _without_jvm_notices(text).split("\n") if text else []
+    if lines and lines[-1] == "":
+        lines.pop()                                       # the last line break is not an extra empty line
+    shown = "\n".join(lines[:MAX_STDOUT_LINES])
+    return {"stdout": shown[:MAX_STDOUT_CHARS], "stdout_cut": len(lines) > MAX_STDOUT_LINES or len(shown) > MAX_STDOUT_CHARS}
+
+
+VERDICTS = {"PASS": "passed", "FAIL": "failed", "ERROR": "error"}   # FAIL: an assertion did not hold; ERROR: the code threw something else
+
+
+def run_test(workdir: Path, test_id: str, timeout_ms: int, lang: str, capture: bool = False):
+    """One test in its own JVM: {passed, status, ms, detail, mem_kb?}. With `capture` (a Run, never a Submit) it also carries what the program printed."""
     t0 = time.monotonic()
     _, out, err, timed_out = run_capped(
         ["java", "-Xmx256m", "-Xss1m", f"-Dilab.lang={lang}", "-cp", str(workdir / "out"), "Harness", test_id],
         timeout_ms / 1000, workdir, clean_env(workdir))
     ms = int((time.monotonic() - t0) * 1000)
+    extra = program_output(out) if capture else {}
     if timed_out:
-        return {"passed": False, "ms": ms,
-                "detail": (f"TIMEOUT: exceeded {timeout_ms} ms" if lang == "en" else f"TIMEOUT: superó {timeout_ms} ms")}
-    for line in out.splitlines():
+        return {"passed": False, "status": "timeout", "ms": ms,
+                "detail": (f"TIMEOUT: exceeded {timeout_ms} ms" if lang == "en" else f"TIMEOUT: superó {timeout_ms} ms"), **extra}
+    lines = out.splitlines()
+    mem = next((int(ln[4:]) for ln in lines if ln.startswith("MEM ") and ln[4:].strip().lstrip("-").isdigit()), -1)
+    memory = {"mem_kb": mem} if mem >= 0 else {}
+    for line in reversed(lines):                                       # the runner prints its verdict last: an earlier "RESULT ..." line is the program's own text
         if line.startswith("RESULT "):
             parts = line.split(" ", 4)
             verdict = parts[3] if len(parts) > 3 else "FAIL"
             rest = parts[4] if len(parts) > 4 else ""
-            return {"passed": verdict == "PASS", "ms": ms, "detail": rest[:MAX_DETAIL]}
+            return {"passed": verdict == "PASS", "status": VERDICTS.get(verdict, "failed"), "ms": ms, "detail": rest[:MAX_DETAIL], **memory, **extra}
     msg = (_without_jvm_notices(err).strip()[:200] or ("no output" if lang == "en" else "sin salida"))
-    return {"passed": False, "ms": ms,
-            "detail": ("No result (did the JVM fail?): " if lang == "en" else "Sin resultado (¿falló la JVM?): ") + msg}
+    return {"passed": False, "status": "error", "ms": ms,
+            "detail": ("No result (did the JVM fail?): " if lang == "en" else "Sin resultado (¿falló la JVM?): ") + msg, **extra}
 
 
-def grade(problem_id: str, solution: Path, lang: str = "es"):
+def grade(problem_id: str, solution: Path, lang: str = "es", only=None, capture: bool = False):
+    """Grades a submission. `only` (a set of test ids) runs just those tests, as the Run button does; `capture` adds the program's own output to each test."""
     lang = "en" if lang == "en" else "es"
     pdir = problem_dir(problem_id)
     meta = json.loads((pdir / "meta.json").read_text())
@@ -179,6 +200,8 @@ def grade(problem_id: str, solution: Path, lang: str = "es"):
         static = meta.get("static_checks", {})
         verdicts = {}                      # test id -> passed, so that a test can require another one (mutants count only if the correct code passes)
         for t in meta["tests"]:
+            if only is not None and t["id"] not in only:
+                continue                                  # a Run: the other tests are not part of this report
             report["max"] += t["points"]
             why = t.get("fail_why_en") if lang == "en" and t.get("fail_why_en") else t["fail_why"]
             how = t.get("fail_how_en") if lang == "en" and t.get("fail_how_en") else t["fail_how"]
@@ -192,26 +215,94 @@ def grade(problem_id: str, solution: Path, lang: str = "es"):
                     passed = not re.search(rule["forbid"], clean)
                 entry.update(passed=passed, ms=0, detail=("static check of the source code" if lang == "en" else "chequeo estático del código fuente"))
             elif t.get("requires") and not verdicts.get(t["requires"]):
-                entry.update(passed=False, ms=0, detail=("Not counted: your tests must first pass on the correct code" if lang == "en" else "No cuenta: primero tus pruebas deben pasar con el código correcto"))
+                entry.update(passed=False, status="not_run", ms=0, detail=("Not counted: your tests must first pass on the correct code" if lang == "en" else "No cuenta: primero tus pruebas deben pasar con el código correcto"))
             elif t.get("overlay"):
                 with tempfile.TemporaryDirectory(prefix="ilab-mut-") as tmp2:
                     w2 = Path(tmp2)
                     populate(w2, t["overlay"])
                     ok2, msg2 = compile_java(w2, lang)
                     if not ok:
-                        entry.update(passed=False, ms=0, detail=("Does not compile" if lang == "en" else "No compila"))
+                        entry.update(passed=False, status="not_run", ms=0, detail=("Does not compile" if lang == "en" else "No compila"))
                     elif not ok2:
-                        entry.update(passed=False, ms=0, detail=("The broken variant does not compile with your code: " if lang == "en" else "La variante rota no compila con tu código: ") + msg2[:200])
+                        entry.update(passed=False, status="not_run", ms=0, detail=("The broken variant does not compile with your code: " if lang == "en" else "La variante rota no compila con tu código: ") + msg2[:200])
                     else:
-                        entry.update(run_test(w2, t["id"], meta.get("timeout_ms", 3000), lang))
+                        entry.update(run_test(w2, t["id"], meta.get("timeout_ms", 3000), lang, capture))
             elif not ok:
-                entry.update(passed=False, ms=0, detail=("Does not compile" if lang == "en" else "No compila"))
+                entry.update(passed=False, status="not_run", ms=0, detail=("Does not compile" if lang == "en" else "No compila"))
             else:
-                entry.update(run_test(work, t["id"], meta.get("timeout_ms", 3000), lang))
+                entry.update(run_test(work, t["id"], meta.get("timeout_ms", 3000), lang, capture))
+            entry.setdefault("status", "passed" if entry["passed"] else "failed")
+            if capture:
+                entry.setdefault("stdout", "")                 # same shape whether the test ran or not (it did not when the code does not compile)
+                entry.setdefault("stdout_cut", False)
             verdicts[t["id"]] = entry["passed"]
             if entry["passed"]:
                 report["score"] += t["points"]
             report["tests"].append(entry)
+    return report
+
+
+def run_case(work: Path, meta: dict, case: dict, lang: str, nonce: str) -> dict:
+    """One typed input through `Playground` in its own JVM. Only lines carrying this run's nonce are ours; everything before them is the program's own output."""
+    io, tag = meta["io"], f"@@{nonce}:"
+    timeout_ms = max(int(meta.get("timeout_ms", 3000)), 3000)
+    cmd = ["java", "-Xmx256m", "-Xss1m", f"-Dilab.lang={lang}", "-cp", str(work / "out"), "Playground", nonce, meta.get("class", "Solution"), io["method"],
+           case.get("expected") or "", "1" if io.get("unordered") else "0", *case["input"]]
+    t0 = time.monotonic()
+    _, out, err, timed_out = run_capped(cmd, timeout_ms / 1000, work, clean_env(work))
+    ms = int((time.monotonic() - t0) * 1000)
+    i = out.find("\n" + tag)
+    program = program_output(out[:i] + "\nRESULT x" if i >= 0 else out)         # the same cut as for a test: only what the program printed
+    fields = {}
+    for ln in (out[i + 1:] if i >= 0 else "").splitlines():
+        if ln.startswith(tag):
+            kind, _, text = ln[len(tag):].partition(" ")
+            fields.setdefault(kind, text)
+    res = {"input": case["input"], "expected": fields.get("EXPECTED", case.get("expected")), "output": fields.get("OUT"), "ms": ms, **program}
+    if "TIME" in fields and fields["TIME"].isdigit():
+        res["ms"] = int(fields["TIME"])
+    if fields.get("MEM", "").lstrip("-").isdigit() and int(fields["MEM"]) >= 0:
+        res["mem_kb"] = int(fields["MEM"])
+    if timed_out:
+        return res | {"status": "timeout", "error": (f"TIMEOUT: exceeded {timeout_ms} ms" if lang == "en" else f"TIMEOUT: superó {timeout_ms} ms")}
+    if "ERR" in fields:
+        kind, _, text = fields["ERR"].partition(" ")
+        res |= {"status": "error", "error": text, "error_kind": "input" if kind == "INPUT" else "exception"}
+        if fields.get("LINE", "").isdigit():
+            res["line"] = int(fields["LINE"])
+        return res
+    if "OUT" not in fields:
+        msg = _without_jvm_notices(err).strip()[:200] or ("no output" if lang == "en" else "sin salida")
+        return res | {"status": "error", "error_kind": "exception", "error": ("No result (did the JVM fail?): " if lang == "en" else "Sin resultado (¿falló la JVM?): ") + msg}
+    if "MATCH" in fields:
+        return res | {"status": "passed" if fields["MATCH"] == "true" else "failed"}
+    return res | {"status": "ran"}                                   # no expected output was given: nothing to judge, only to show
+
+
+def play(problem_id: str, solution: Path, cases: list, lang: str = "es") -> dict:
+    """The Run button on typed inputs (the examples, or inputs the student wrote): compiles the submission and calls the method named in
+    `meta["io"]` once per case, each in its own JVM. No hidden tests are involved: the student only sees what they typed."""
+    lang = "en" if lang == "en" else "es"
+    pdir = problem_dir(problem_id)
+    meta = json.loads((pdir / "meta.json").read_text())
+    report = {"problem": problem_id, "lang": lang, "mode": "cases", "compile": {}, "results": [], "timestamp": time.strftime("%Y-%m-%d %H:%M:%S")}
+    nonce = os.urandom(8).hex()
+    with tempfile.TemporaryDirectory(prefix="ilab-play-") as tmp:
+        work = Path(tmp)
+        (work / (meta.get("class", "A") + ".java")).write_text(solution.read_text())
+        for name in meta.get("support", []):
+            if not name.startswith("Harness"):
+                shutil.copy(pdir / name, work / name)
+        for common in (ROOT / "grader" / "common").glob("*.java"):
+            shutil.copy(common, work / common.name)
+        ok, msg = compile_java(work, lang)
+        report["compile"] = {"ok": ok, "message": msg}
+        for n, case in enumerate(cases, 1):
+            base = {"id": f"case-{n}", "title": f"{'Case' if lang == 'en' else 'Caso'} {n}"}
+            if not ok:
+                report["results"].append(base | {"input": case["input"], "expected": case.get("expected"), "status": "not_run", "ms": 0, "stdout": "", "stdout_cut": False})
+            else:
+                report["results"].append(base | run_case(work, meta, case, lang, nonce))
     return report
 
 

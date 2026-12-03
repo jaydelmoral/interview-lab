@@ -73,5 +73,69 @@
   },
   "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
   "license": "CC-BY-4.0",
-  "origin": "original"
+  "origin": "original",
+  "io": {
+    "method": "evenReadings",
+    "returns": "List<Integer>",
+    "params": [
+      {
+        "name": "readings",
+        "type": "List<Integer>",
+        "desc": {
+          "es": "las lecturas enteras de los sensores",
+          "en": "the integer sensor readings"
+        }
+      }
+    ],
+    "desc": {
+      "es": "una lista nueva, en el mismo orden, solo con las lecturas pares",
+      "en": "a new list, in the same order, with only the even readings"
+    }
+  },
+  "constraints": {
+    "es": [
+      "`readings` nunca es `null` y puede ser vacía; no se modifica",
+      "el cero y los pares negativos cuentan como pares; `-3` es impar",
+      "hasta un millón de lecturas",
+      "se debe usar la API de streams"
+    ],
+    "en": [
+      "`readings` is never `null` and may be empty; it is not modified",
+      "zero and negative even numbers count as even; `-3` is odd",
+      "up to one million readings",
+      "the Stream API must be used"
+    ]
+  },
+  "examples": [
+    {
+      "input": [
+        "[7,12,-4,0,9,30,15]"
+      ],
+      "output": "[12,-4,0,30]",
+      "explanation": {
+        "es": "Se conservan 12, -4, 0 y 30, en su orden original.",
+        "en": "12, -4, 0 and 30 are kept, in their original order."
+      }
+    },
+    {
+      "input": [
+        "[1,2,3,4,5,6]"
+      ],
+      "output": "[2,4,6]",
+      "explanation": {
+        "es": "Se conservan los pares: 2, 4 y 6.",
+        "en": "The even ones are kept: 2, 4 and 6."
+      }
+    },
+    {
+      "input": [
+        "[-9,-8,-3,-2,-1,0,1,2,3]"
+      ],
+      "output": "[-8,-2,0,2]",
+      "explanation": {
+        "es": "Los negativos pares y el cero cuentan como pares.",
+        "en": "Even negatives and zero count as even."
+      }
+    }
+  ]
 }

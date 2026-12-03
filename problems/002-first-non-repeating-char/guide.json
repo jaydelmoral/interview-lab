@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "hash-map",
+    "edge-cases"
+  ],
+  "hints": [
+    {
+      "es": "Para saber si un carácter es único hay que haberlo contado en **toda** la cadena, no solo hasta donde vas.",
+      "en": "To know whether a character is unique you must have counted it in the **whole** string, not only up to where you are."
+    },
+    {
+      "es": "Haz dos pasadas: la primera cuenta cuántas veces aparece cada carácter; la segunda busca, en el orden original, el primero con cuenta 1.",
+      "en": "Make two passes: the first counts how often each character appears; the second looks, in the original order, for the first one with a count of 1."
+    },
+    {
+      "es": "Un `Map<Character, Integer>` sirve para contar (`merge(c, 1, Integer::sum)`). Si luego recorres el mapa, usa `LinkedHashMap`: conserva el orden de aparición, que un `HashMap` no garantiza. Recuerda el caso `null`/vacío antes de empezar.",
+      "en": "A `Map<Character, Integer>` works for counting (`merge(c, 1, Integer::sum)`). If you then walk the map, use `LinkedHashMap`: it keeps the order of appearance, which a `HashMap` does not guarantee. Remember the `null`/empty case before starting."
+    }
+  ],
+  "approach": {
+    "es": "Se cuenta cada carácter con un `LinkedHashMap<Character, Integer>`, que conserva el orden de primera aparición, y después se devuelve la primera entrada cuyo conteo sea 1 (`Optional.empty()` si no hay).\n\nEs O(n) de tiempo: una pasada para contar y otra, como mucho, por los caracteres distintos. Ordenar o buscar con `indexOf` por cada letra sería O(n²).",
+    "en": "Each character is counted in a `LinkedHashMap<Character, Integer>`, which keeps the order of first appearance, and then the first entry whose count is 1 is returned (`Optional.empty()` if there is none).\n\nIt is O(n) time: one pass to count and, at most, another over the distinct characters. Sorting, or calling `indexOf` for every letter, would be O(n²)."
+  },
+  "complexity": {
+    "es": "Tiempo O(n) · espacio O(k), con k caracteres distintos",
+    "en": "Time O(n) · space O(k), with k distinct characters"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

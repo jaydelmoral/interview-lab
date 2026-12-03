@@ -1,0 +1,66 @@
+{
+  "id": "sliding-window",
+  "title": {
+    "es": "Ventana deslizante",
+    "en": "Sliding window"
+  },
+  "tldr": {
+    "es": "Dos bordes que solo avanzan recorren un bloque consecutivo sin recalcularlo desde cero: O(n).",
+    "en": "Two edges that only move forward walk a consecutive block without recomputing it from scratch: O(n)."
+  },
+  "when": {
+    "es": [
+      "Piden el mejor bloque consecutivo (subcadena, subarreglo)",
+      "La condición de la ventana se puede actualizar al entrar y salir un elemento",
+      "El enunciado dice «consecutivos» o «contiguos»"
+    ],
+    "en": [
+      "They ask for the best consecutive block (substring, subarray)",
+      "The window's condition can be updated as an element enters and another leaves",
+      "The statement says \"consecutive\" or \"contiguous\""
+    ]
+  },
+  "body": {
+    "es": "Hay dos variantes. **Tamaño fijo `k`**: al avanzar, suma el que entra y resta el que sale. **Tamaño variable**: el borde derecho avanza siempre; el izquierdo avanza solo cuando la ventana deja de cumplir la condición.\n\nLa clave de O(n) es que ningún borde retrocede: cada elemento entra una vez y sale una vez. Si sientes que necesitas retroceder, probablemente guardas mal el estado (por ejemplo, un mapa con el último índice y comparar con `left`).",
+    "en": "There are two variants. **Fixed size `k`**: as you advance, add the one that enters and subtract the one that leaves. **Variable size**: the right edge always advances; the left one advances only when the window stops meeting the condition.\n\nThe key to O(n) is that no edge moves backwards: each element enters once and leaves once. If you feel you need to go back, you are probably keeping the state wrong (for example, a map with the last index and comparing against `left`)."
+  },
+  "example": {
+    "code": "public class Demo {\n    public static void main(String[] args) {\n        int[] sales = {4, 2, 7, 1, 9, 3, 5};\n        int k = 3, window = 0;\n        for (int i = 0; i < k; i++) window += sales[i];\n        int best = window;\n        for (int right = k; right < sales.length; right++) {\n            window += sales[right] - sales[right - k];     // one element enters, one leaves\n            best = Math.max(best, window);\n        }\n        System.out.println(best);\n    }\n}",
+    "output": "17",
+    "note": {
+      "es": "El mejor bloque de 3 días suma 17 (7 + 1 + 9, y también 9 + 3 + 5), sin volver a sumar cada bloque entero.",
+      "en": "The best 3-day block adds up to 17 (7 + 1 + 9, and also 9 + 3 + 5), without re-adding every whole block."
+    }
+  },
+  "complexity": {
+    "es": "Tiempo O(n) · espacio O(1) o O(k) si guardas el contenido de la ventana",
+    "en": "Time O(n) · space O(1), or O(k) if you store the window's content"
+  },
+  "traps": {
+    "es": [
+      "Recalcular toda la ventana en cada paso (vuelve a ser O(n·k))",
+      "Mover el borde izquierdo hacia atrás con un código que ya quedó fuera de la ventana",
+      "Confundir «subsecuencia» (con huecos) con «subcadena» (consecutiva)"
+    ],
+    "en": [
+      "Recomputing the whole window at every step (back to O(n·k))",
+      "Moving the left edge backwards for a code that is already outside the window",
+      "Confusing \"subsequence\" (with gaps) with \"substring\" (consecutive)"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Math.max (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html#max(int,int)"
+    },
+    {
+      "title": "Algorithms, 4th Edition (Sedgewick & Wayne): book site",
+      "url": "https://algs4.cs.princeton.edu/"
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

@@ -73,5 +73,67 @@
   },
   "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
   "license": "CC-BY-4.0",
-  "origin": "original"
+  "origin": "original",
+  "io": {
+    "method": "repeatedInvoices",
+    "returns": "List<String>",
+    "params": [
+      {
+        "name": "invoiceIds",
+        "type": "List<String>",
+        "desc": {
+          "es": "los números de factura recibidos",
+          "en": "the invoice numbers received"
+        }
+      }
+    ],
+    "desc": {
+      "es": "los números repetidos, cada uno una vez, en el orden de su segunda aparición",
+      "en": "the repeated numbers, each once, in the order of their second appearance"
+    }
+  },
+  "constraints": {
+    "es": [
+      "`invoiceIds` nunca es `null`, puede ser vacía y no se modifica",
+      "los números son texto exacto: `F-1` y `f-1` son distintos",
+      "hasta 300 000 facturas por lote"
+    ],
+    "en": [
+      "`invoiceIds` is never `null`, may be empty and is not modified",
+      "numbers are exact text: `F-1` and `f-1` are different",
+      "up to 300,000 invoices per batch"
+    ]
+  },
+  "examples": [
+    {
+      "input": [
+        "[\"F-10\",\"F-11\",\"F-10\",\"F-12\",\"F-11\",\"F-10\"]"
+      ],
+      "output": "[\"F-10\",\"F-11\"]",
+      "explanation": {
+        "es": "`F-10` se repite primero (posición 2) y `F-11` después (posición 4); `F-10` se lista una sola vez.",
+        "en": "`F-10` repeats first (position 2) and `F-11` after (position 4); `F-10` is listed only once."
+      }
+    },
+    {
+      "input": [
+        "[\"B\",\"A\",\"A\",\"B\"]"
+      ],
+      "output": "[\"A\",\"B\"]",
+      "explanation": {
+        "es": "`A` se repite en la posición 2 y `B` en la 3: ese es el orden de salida.",
+        "en": "`A` repeats at position 2 and `B` at 3: that is the output order."
+      }
+    },
+    {
+      "input": [
+        "[\"a\",\"b\",\"c\"]"
+      ],
+      "output": "[]",
+      "explanation": {
+        "es": "Sin repeticiones, la lista queda vacía.",
+        "en": "With no repetitions, the list is empty."
+      }
+    }
+  ]
 }

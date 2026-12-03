@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "design-patterns",
+    "hash-map"
+  ],
+  "hints": [
+    {
+      "es": "Guarda, por tema, la lista de manejadores en el orden en que se suscribieron.",
+      "en": "Keep, per topic, the list of handlers in the order they subscribed."
+    },
+    {
+      "es": "Mientras se entrega un mensaje, un manejador puede suscribir o cancelar: con una lista normal obtendrás `ConcurrentModificationException`. Busca una lista pensada para eso.",
+      "en": "While a message is being delivered, a handler may subscribe or cancel: with a normal list you will get `ConcurrentModificationException`. Look for a list made for that."
+    },
+    {
+      "es": "`CopyOnWriteArrayList` recorre una *copia instantánea*: la entrega en curso no se ve afectada y los nuevos suscriptores empiezan en el siguiente mensaje. Envuelve cada `accept` en `try/catch (RuntimeException)` para que un manejador que falla no detenga a los demás, y cuenta solo los que terminan sin lanzar. `subscribe` devuelve un `Runnable` que quita *esa* suscripción.",
+      "en": "`CopyOnWriteArrayList` iterates over a *snapshot*: the delivery in progress is not affected and new subscribers start with the next message. Wrap each `accept` in `try/catch (RuntimeException)` so a failing handler does not stop the others, and count only those that finish without throwing. `subscribe` returns a `Runnable` that removes *that* subscription."
+    }
+  ],
+  "approach": {
+    "es": "Un `ConcurrentHashMap<String, CopyOnWriteArrayList<Suscripción>>` guarda los manejadores por tema. Publicar recorre la lista (una copia instantánea, así las altas y bajas durante la entrega no afectan a la que está en curso), llama a cada manejador dentro de un `try/catch` y cuenta los que no lanzaron. Cancelar quita la suscripción concreta (un objeto propio por alta, no el manejador, para que dos altas del mismo manejador sean independientes); llamarlo otra vez no hace nada.\n\nValida `null` en el tema y el manejador con `IllegalArgumentException`.",
+    "en": "A `ConcurrentHashMap<String, CopyOnWriteArrayList<Subscription>>` keeps the handlers per topic. Publishing walks the list (a snapshot, so additions and removals during delivery do not affect the one in progress), calls each handler inside a `try/catch` and counts those that did not throw. Cancelling removes the specific subscription (an object of its own per add, not the handler, so two adds of the same handler are independent); calling it again does nothing.\n\nValidate `null` for the topic and the handler with `IllegalArgumentException`."
+  },
+  "complexity": {
+    "es": "`publish`: O(suscriptores del tema) · `subscribe`: O(suscriptores) por la copia",
+    "en": "`publish`: O(subscribers of the topic) · `subscribe`: O(subscribers) because of the copy"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

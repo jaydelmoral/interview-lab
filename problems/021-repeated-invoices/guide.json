@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "hash-set",
+    "big-o"
+  ],
+  "hints": [
+    {
+      "es": "Para cada número necesitas saber si ya lo habías visto antes. ¿Qué estructura responde «¿está aquí?» en O(1)?",
+      "en": "For each number you need to know whether you had already seen it. Which structure answers \"is it here?\" in O(1)?"
+    },
+    {
+      "es": "Un `HashSet` de los vistos: `seen.add(id)` devuelve `false` cuando ya estaba. Eso marca la segunda aparición, el momento en que hay que reportar el número.",
+      "en": "A `HashSet` of the seen ones: `seen.add(id)` returns `false` when it was already there. That marks the second appearance, the moment to report the number."
+    },
+    {
+      "es": "Usa un segundo conjunto `reported` para listar cada número una sola vez aunque aparezca cuatro veces: `if (!seen.add(id) && reported.add(id)) out.add(id)`. Así el orden de salida es el de la segunda aparición.",
+      "en": "Use a second set `reported` to list each number only once even if it appears four times: `if (!seen.add(id) && reported.add(id)) out.add(id)`. That gives the order of the second appearance."
+    }
+  ],
+  "approach": {
+    "es": "Dos `HashSet`: `seen` (los ya vistos) y `reported` (los ya reportados). El valor devuelto por `Set.add` indica si el elemento era nuevo, así que `!seen.add(id)` detecta la repetición, y `reported.add(id)` evita listar el mismo número más de una vez. Como se recorre la lista una sola vez, la salida sale en orden de segunda aparición.\n\nBuscar con `List.contains` sería O(n²) con 300 000 facturas.",
+    "en": "Two `HashSet`s: `seen` (already seen) and `reported` (already reported). The value returned by `Set.add` says whether the element was new, so `!seen.add(id)` detects the repetition and `reported.add(id)` avoids listing the same number more than once. Because the list is walked once, the output comes in order of second appearance.\n\nSearching with `List.contains` would be O(n²) with 300,000 invoices."
+  },
+  "complexity": {
+    "es": "Tiempo O(n) · espacio O(n)",
+    "en": "Time O(n) · space O(n)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

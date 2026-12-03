@@ -162,8 +162,13 @@ class GraderRouter:
     def __init__(self, problems, java, sql: SqlGrader, config=None):
         self.problems, self.java, self.sql, self.config = problems, java, sql, config
 
-    def grade(self, pid: str, source: Path, lang: str = "es") -> dict:
+    def grade(self, pid: str, source: Path, lang: str = "es", only=None, capture: bool = False) -> dict:
         meta = self.problems.meta(pid) or {}
+        if only is not None:                                   # a Run: sample tests on the JVM only (SQL has its own Run, config files have none)
+            return self.java.grade(pid, source, lang, only=only, capture=capture)
         if meta.get("grader") == "rules" and self.config:
             return self.config.grade(pid, source, lang)
         return (self.sql if meta.get("language") == "sql" else self.java).grade(pid, source, lang)
+
+    def play(self, pid: str, source: Path, cases: list, lang: str = "es") -> dict:
+        return self.java.play(pid, source, cases, lang)

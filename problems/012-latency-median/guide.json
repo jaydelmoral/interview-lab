@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "heap",
+    "big-o"
+  ],
+  "hints": [
+    {
+      "es": "La mediana está entre las dos mitades de los datos. ¿Necesitas tener todo ordenado, o solo conocer el borde entre la mitad menor y la mayor?",
+      "en": "The median sits between the two halves of the data. Do you need everything sorted, or only to know the edge between the lower and the upper half?"
+    },
+    {
+      "es": "Mantén dos montículos: uno con la mitad menor (el máximo arriba) y otro con la mitad mayor (el mínimo arriba). Los valores del borde están en las cimas, accesibles en O(1).",
+      "en": "Keep two heaps: one with the lower half (maximum on top) and one with the upper half (minimum on top). The edge values are on the tops, reachable in O(1)."
+    },
+    {
+      "es": "Al registrar: mete el valor en el montículo de los menores, pasa su cima al de los mayores y, si el de los mayores quedó con más elementos, devuelve una cima al de los menores. La mediana es la cima de los menores si el total es impar, o el promedio de las dos cimas si es par. Promedia con `double`: sumar dos `int` puede desbordar.",
+      "en": "When recording: put the value into the lower heap, move its top to the upper heap and, if the upper heap ended up with more elements, move a top back to the lower one. The median is the top of the lower heap if the total is odd, or the average of the two tops if it is even. Average with `double`: adding two `int` can overflow."
+    }
+  ],
+  "approach": {
+    "es": "Dos montículos equilibran los datos: el de los menores (máximo arriba) tiene igual o un elemento más que el de los mayores (mínimo arriba). Insertar es O(log n) y la mediana sale de las cimas en O(1). Guardar todo en una lista y ordenarla en cada consulta costaría O(n log n) por consulta.\n\nEl invariante a vigilar tras cada inserción es doble: ningún elemento del montículo bajo es mayor que alguno del alto, y los tamaños difieren como mucho en uno.",
+    "en": "Two heaps balance the data: the lower one (maximum on top) has the same number of elements as the upper one (minimum on top), or one more. Inserting is O(log n) and the median comes from the tops in O(1). Keeping everything in a list and sorting it on each query would cost O(n log n) per query.\n\nThe invariant to watch after each insertion is twofold: no element of the lower heap is larger than any of the upper one, and the sizes differ by at most one."
+  },
+  "complexity": {
+    "es": "`record`: O(log n) · `median`: O(1) · espacio O(n)",
+    "en": "`record`: O(log n) · `median`: O(1) · space O(n)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

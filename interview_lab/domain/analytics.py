@@ -1,7 +1,7 @@
 """DOMAIN: pure analytics over finished exam runs and code attempts. No I/O, no SQL: easy to test.
 
 Input shapes (produced by a HistoryRepository, oldest first):
-  run     = {id, exam_id, finished_at 'YYYY-MM-DD HH:MM:SS', title, seniority, language, version, overall_pct,
+  run     = {id, exam_id, finished_at 'YYYY-MM-DD HH:MM:SS', title, seniority, language, version, overall_pct, abandoned (0|1: nothing was sent),
              total_minutes, used_minutes, sections: [{module, title, pct, correct, total, used_min, allotted_min}],
              missed: [{section, question, expected, explanation, tags: [str]}]}
   attempt = {problem_id, kind 'code'|'quiz', attempted_at, score, max, passed, total}
@@ -42,6 +42,9 @@ def streak_days(days: set, today: Optional[date] = None) -> int:
 
 
 def summarize(runs: list, attempts: list, today: Optional[date] = None) -> dict:
+    listed = runs                                                  # every run is listed...
+    runs = [r for r in runs if not r.get("abandoned")]             # ...but a simulation finished without sending anything is not a score of 0: it does not count
+    abandoned = len(listed) - len(runs)
     overall = [r["overall_pct"] for r in runs]
     days = {r["finished_at"][:10] for r in runs} | {a["attempted_at"][:10] for a in attempts}
 
@@ -87,11 +90,11 @@ def summarize(runs: list, attempts: list, today: Optional[date] = None) -> dict:
 
     recent = [{"id": r["id"], "title": r["title"] or r["exam_id"], "finished_at": r["finished_at"], "overall": _round(r["overall_pct"]),
                "seniority": r["seniority"], "language": r["language"], "version": r["version"],
-               "sections_passed": sum(1 for s in r["sections"] if s["pct"] >= PASS_LINE), "sections_total": len(r["sections"])}
-              for r in reversed(runs[-10:])]
+               "sections_passed": sum(1 for s in r["sections"] if s["pct"] >= PASS_LINE), "sections_total": len(r["sections"]), "abandoned": bool(r.get("abandoned"))}
+              for r in reversed(listed[-10:])]
 
     return {
-        "kpis": {"runs": len(runs), "avg_overall": _round(_mean(overall)), "best_overall": _round(max(overall)) if overall else None,
+        "kpis": {"runs": len(runs), "abandoned": abandoned, "avg_overall": _round(_mean(overall)), "best_overall": _round(max(overall)) if overall else None,
                  "last_overall": _round(overall[-1]) if overall else None, "delta": delta(overall),
                  "minutes_used": _round(sum(r["used_minutes"] or 0 for r in runs)), "attempts": len(attempts),
                  "active_days": len(days), "streak_days": streak_days(days, today)},

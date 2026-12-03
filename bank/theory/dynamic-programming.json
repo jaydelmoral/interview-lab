@@ -1,0 +1,70 @@
+{
+  "id": "dynamic-programming",
+  "title": {
+    "es": "Programación dinámica",
+    "en": "Dynamic programming"
+  },
+  "tldr": {
+    "es": "Resuelve primero los subproblemas pequeños, guarda sus respuestas y construye con ellas la respuesta grande, sin repetir cálculos.",
+    "en": "Solve the small subproblems first, store their answers and build the big answer from them, without repeating work."
+  },
+  "when": {
+    "es": [
+      "La respuesta de `n` depende de las respuestas de casos menores",
+      "Una recursión repite los mismos subproblemas (la voraz falla)",
+      "Piden contar maneras, el mejor valor o «¿es posible?»"
+    ],
+    "en": [
+      "The answer for `n` depends on the answers of smaller cases",
+      "A recursion repeats the same subproblems (greedy fails)",
+      "They ask to count ways, the best value or \"is it possible?\""
+    ]
+  },
+  "body": {
+    "es": "Los pasos: 1) define qué guarda `dp[i]` con una frase clara; 2) escribe el caso base; 3) escribe cómo `dp[i]` se obtiene de los anteriores; 4) decide en qué orden llenar la tabla; 5) di cuál celda es la respuesta.\n\nEs la misma idea con dos nombres: de abajo hacia arriba (una tabla que llenas con un bucle) o de arriba hacia abajo (recursión con memoria). Si `dp[i]` solo mira los dos anteriores, puedes guardar solo dos variables y ahorrar memoria.",
+    "en": "The steps: 1) define what `dp[i]` stores in one clear sentence; 2) write the base case; 3) write how `dp[i]` comes from the previous ones; 4) decide the order in which to fill the table; 5) say which cell is the answer.\n\nIt is the same idea with two names: bottom-up (a table you fill with a loop) or top-down (recursion with memory). If `dp[i]` only looks at the previous two, you can keep just two variables and save memory."
+  },
+  "example": {
+    "code": "public class Demo {\n    public static void main(String[] args) {\n        int n = 10;                                     // ways to climb n stairs taking 1 or 2 at a time\n        long[] ways = new long[n + 1];\n        ways[0] = 1;                                    // base case: one way to stay on the ground\n        ways[1] = 1;\n        for (int i = 2; i <= n; i++) ways[i] = ways[i - 1] + ways[i - 2];\n        System.out.println(ways[n]);\n    }\n}",
+    "output": "89",
+    "note": {
+      "es": "Para llegar al escalón `i` vienes del `i-1` o del `i-2`: suma las maneras de ambos.",
+      "en": "To reach step `i` you come from `i-1` or `i-2`: add the ways of both."
+    }
+  },
+  "complexity": {
+    "es": "Tiempo y espacio O(tamaño de la tabla), a menudo O(n) o O(n²)",
+    "en": "Time and space O(size of the table), often O(n) or O(n²)"
+  },
+  "traps": {
+    "es": [
+      "No definir en una frase qué significa `dp[i]`",
+      "Llenar la tabla en un orden en que aún no existen los valores que necesitas",
+      "Desbordar `int` al contar maneras: usa `long`"
+    ],
+    "en": [
+      "Not defining in one sentence what `dp[i]` means",
+      "Filling the table in an order where the values you need do not exist yet",
+      "Overflowing `int` when counting ways: use `long`"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Arrays (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html"
+    },
+    {
+      "title": "MIT OpenCourseWare 6.006: Introduction to Algorithms",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/"
+    },
+    {
+      "title": "Algorithms, 4th Edition (Sedgewick & Wayne): book site",
+      "url": "https://algs4.cs.princeton.edu/"
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "concepts": [
+    "rate-limit-retry"
+  ],
+  "hints": [
+    {
+      "es": "El bucle de intentos es sencillo; lo delicado es cuándo esperar y cuánto.",
+      "en": "The attempt loop is simple; what is delicate is when to wait and for how long."
+    },
+    {
+      "es": "Tras un intento fallido que no sea el último, espera `base`, luego `2·base`, `4·base`… sin pasar de 30 000 ms. No esperes después del último intento. Guarda la última excepción para lanzarla si se agotan los intentos.",
+      "en": "After a failed attempt that is not the last, wait `base`, then `2·base`, `4·base`… never above 30,000 ms. Do not wait after the last attempt. Keep the last exception to throw it if the attempts run out."
+    },
+    {
+      "es": "Calcula el retardo duplicando en un bucle que se detiene al llegar al tope (así no hay desbordamiento con muchos intentos) y aplica `Math.min(d, 30_000)`. Captura solo `RuntimeException`: un `Error` debe salir de inmediato. Valida `maxAttempts < 1` antes de ejecutar nada.",
+      "en": "Compute the delay by doubling in a loop that stops when it reaches the cap (so there is no overflow with many attempts) and apply `Math.min(d, 30_000)`. Catch only `RuntimeException`: an `Error` must escape immediately. Validate `maxAttempts < 1` before running anything."
+    }
+  ],
+  "approach": {
+    "es": "Un bucle de `maxAttempts` intentos: si `action.get()` funciona, devuelve su valor (aunque sea `null`); si lanza `RuntimeException`, la guarda y, si no era el último intento, llama a `sleeper.accept(retardo)`. El retardo es `base × 2^(intento-1)` limitado a 30 000 ms, calculado duplicando con parada en el tope para evitar el desbordamiento de `long`. Al agotar los intentos lanza **la última** excepción.\n\nEl «dormir» inyectado (`LongConsumer`) es lo que permite probar las esperas sin esperar de verdad.",
+    "en": "A loop of `maxAttempts` attempts: if `action.get()` works, return its value (even if `null`); if it throws `RuntimeException`, keep it and, if it was not the last attempt, call `sleeper.accept(delay)`. The delay is `base × 2^(attempt-1)` capped at 30,000 ms, computed by doubling and stopping at the cap to avoid `long` overflow. When the attempts run out it throws **the last** exception.\n\nThe injected \"sleep\" (`LongConsumer`) is what allows testing the waits without really waiting."
+  },
+  "complexity": {
+    "es": "Tiempo O(intentos) sin contar las esperas · espacio O(1)",
+    "en": "Time O(attempts), not counting the waits · space O(1)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

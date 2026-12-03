@@ -63,5 +63,80 @@
   "static_checks": {},
   "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
   "license": "CC-BY-4.0",
-  "origin": "original"
+  "origin": "original",
+  "io": {
+    "method": "canSegment",
+    "returns": "boolean",
+    "params": [
+      {
+        "name": "code",
+        "type": "String",
+        "desc": {
+          "es": "la cadena escaneada, sin separadores",
+          "en": "the scanned string, without separators"
+        }
+      },
+      {
+        "name": "catalog",
+        "type": "List<String>",
+        "desc": {
+          "es": "los códigos de producto válidos",
+          "en": "the valid product codes"
+        }
+      }
+    ],
+    "desc": {
+      "es": "`true` si `code` se puede partir en códigos del catálogo",
+      "en": "`true` when `code` can be split into catalog codes"
+    }
+  },
+  "constraints": {
+    "es": [
+      "`code` puede ser vacía (cuenta como válida)",
+      "un código del catálogo se puede usar cuantas veces haga falta",
+      "el catálogo puede estar vacío",
+      "cadenas de cientos de caracteres: se espera O(n²)"
+    ],
+    "en": [
+      "`code` may be empty (it counts as valid)",
+      "a catalog code can be used any number of times",
+      "the catalog may be empty",
+      "strings of hundreds of characters: O(n²) is expected"
+    ]
+  },
+  "examples": [
+    {
+      "input": [
+        "\"redbluered\"",
+        "[\"red\",\"blue\"]"
+      ],
+      "output": "true",
+      "explanation": {
+        "es": "`red` + `blue` + `red`.",
+        "en": "`red` + `blue` + `red`."
+      }
+    },
+    {
+      "input": [
+        "\"redgreenblue\"",
+        "[\"red\",\"blue\",\"gre\"]"
+      ],
+      "output": "false",
+      "explanation": {
+        "es": "Después de `red` queda `greenblue`, y `gre` deja `enblue`, que no se puede formar.",
+        "en": "After `red`, `greenblue` is left, and `gre` leaves `enblue`, which cannot be formed."
+      }
+    },
+    {
+      "input": [
+        "\"\"",
+        "[\"a\"]"
+      ],
+      "output": "true",
+      "explanation": {
+        "es": "La cadena vacía se puede formar con cero códigos.",
+        "en": "The empty string can be formed with zero codes."
+      }
+    }
+  ]
 }

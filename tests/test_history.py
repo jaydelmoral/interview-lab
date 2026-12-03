@@ -5,7 +5,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from interview_lab.adapters.sqlite_history import SqliteHistory
+from interview_lab.adapters.sqlite_history import MIGRATIONS, SqliteHistory
 from interview_lab.domain import analytics
 from tests.helpers import RunningServer
 
@@ -59,8 +59,27 @@ class TestSqliteHistory(unittest.TestCase):
         self.h = SqliteHistory(self.dir / "ilab.db")
 
     def test_schema_is_versioned_and_reopening_is_safe(self):
-        self.assertEqual(self.h.schema_version(), 1)
-        self.assertEqual(SqliteHistory(self.dir / "ilab.db").schema_version(), 1)
+        self.assertEqual(self.h.schema_version(), len(MIGRATIONS))
+        self.assertEqual(SqliteHistory(self.dir / "ilab.db").schema_version(), len(MIGRATIONS))
+
+    def test_the_second_migration_keeps_the_data_and_marks_only_the_runs_that_scored_nothing(self):
+        import sqlite3
+        path = self.dir / "old.db"
+        c = sqlite3.connect(path)
+        c.executescript(MIGRATIONS[0] + "\nPRAGMA user_version=1;")                      # a database as the first version left it
+        c.execute("INSERT INTO profiles(id, name) VALUES ('local', 'Local')")
+        for rid, when, pct, correct in ((1, "2026-11-01 10:00:00", 0.0, 0), (2, "2026-11-02 10:00:00", 55.0, 6), (3, "2026-11-03 10:00:00", 0.0, None), (4, "2026-11-04 10:00:00", 0.0, 2)):
+            c.execute("INSERT INTO exam_runs(id, profile_id, exam_id, finished_at, overall_pct) VALUES (?, 'local', ?, ?, ?)", (rid, f"e{rid}", when, pct))
+            c.execute("INSERT INTO section_results(run_id, module, pct, correct, total) VALUES (?, 'sql', ?, ?, 10)", (rid, pct, correct))
+        c.commit(); c.close()
+        h = SqliteHistory(path)
+        self.assertEqual(len(MIGRATIONS), h.schema_version())
+        runs = {r["id"]: r for r in h.runs("local")}
+        self.assertEqual({1: 1, 2: 0, 3: 1, 4: 0}, {i: r["abandoned"] for i, r in runs.items()})         # 0 % with no correct answer: abandoned; the rest as they were
+        self.assertEqual([55.0], [r["overall_pct"] for r in runs.values() if r["overall_pct"] > 0])        # nothing was lost
+        self.assertEqual(4, len(runs))
+        out = analytics.summarize(h.runs("local"), [])
+        self.assertEqual((2, 2, 27.5), (out["kpis"]["runs"], out["kpis"]["abandoned"], out["kpis"]["avg_overall"]))
 
     def test_records_run_with_sections_and_missed_and_is_idempotent(self):
         rid = self.h.record_run("local", run(missed=[{"section": "SQL", "question": "q", "expected": "x", "explanation": "e", "tags": ["join"]}]))
@@ -105,7 +124,8 @@ class TestHistoryApi(unittest.TestCase):
         self.assertEqual(st, 200)
         att = "1" * 32
         self.c.post(f"/api/exams/{exam['id']}/start", {"section": 0, "attempt": att})
-        st, rep = self.c.post(f"/api/exams/{exam['id']}/section", {"section": 0, "answers": {}, "lang": "es", "attempt": att})   # nothing answered
+        wrong = {i["key"]: 99 for i in exam["sections"][0]["items"]}                                 # a real attempt that scores 0 (an option that does not exist)
+        st, rep = self.c.post(f"/api/exams/{exam['id']}/section", {"section": 0, "answers": wrong, "lang": "es", "attempt": att})
         self.assertEqual(st, 200)
         st, _ = self.c.post(f"/api/exams/{exam['id']}/finish", {"sections": [{"section": 0}], "attempt": att, "lang": "es"})
         self.assertEqual(st, 200)
@@ -118,6 +138,18 @@ class TestHistoryApi(unittest.TestCase):
         st, detail = self.c.get(f"/api/history/runs/{run_id}")
         self.assertEqual((st, len(detail["sections"])), (200, 1))
         self.assertEqual(len(rep["items"]), len(detail["missed"]))
+
+    def test_a_simulation_finished_without_sending_anything_is_abandoned_and_does_not_count(self):
+        st, exam = self.c.post("/api/exams", {"seniority": "sr", "language": "java", "version": 21, "pace": "standard", "modules": ["sql"], "banks": [], "lang": "es"})
+        att = "2" * 32
+        self.c.post(f"/api/exams/{exam['id']}/start", {"section": 0, "attempt": att})
+        self.assertEqual(200, self.c.post(f"/api/exams/{exam['id']}/finish", {"sections": [{"section": 0}], "attempt": att, "lang": "es"})[0])      # nothing was sent
+        data = self.c.get("/api/history")[1]
+        self.assertGreaterEqual(data["kpis"]["abandoned"], 1)
+        self.assertTrue(any(r["abandoned"] and r["overall"] == 0.0 for r in data["recent"]))      # it is listed, marked as abandoned
+        self.assertNotIn(exam["id"], [t["title"] for t in data["trend"]])                          # ...but it is not a point of the trend
+        counted = [r for r in data["recent"] if not r["abandoned"]]
+        self.assertTrue(all(r["overall"] is not None for r in counted))
 
     def test_unknown_run_is_404_and_bad_id_is_not_routed(self):
         self.assertEqual(self.c.get("/api/history/runs/999999")[0], 404)

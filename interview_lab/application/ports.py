@@ -22,6 +22,13 @@ class ProblemRepository(Protocol):
     def meta(self, pid: str) -> Optional[dict]: ...
     def public(self, pid: str, lang: str) -> Optional[dict]: ...
     def quiz_questions(self, pid: str) -> list: ...
+    def guide(self, pid: str) -> Optional[dict]: ...             # hints, concepts and approach of a problem (None: no guide)
+    def reference_files(self, pid: str) -> list: ...             # [{"name", "code"}] the author's solution
+
+
+class TheoryRepository(Protocol):
+    def ids(self) -> list: ...
+    def get(self, card_id: str) -> Optional[dict]: ...           # a cleaned card (see domain/guide.py) or None
 
 
 class Catalog(Protocol):
@@ -60,7 +67,8 @@ class QuestionGenerator(Protocol):
 
 
 class CodeGrader(Protocol):
-    def grade(self, problem_id: str, source: Path, lang: str) -> dict: ...
+    def grade(self, problem_id: str, source: Path, lang: str, only=None, capture: bool = False) -> dict: ...   # only/capture: the Run button on sample tests
+    def play(self, problem_id: str, source: Path, cases: list, lang: str) -> dict: ...                         # the Run button on typed inputs (examples or custom)
 
 
 class ResultsLog(Protocol):

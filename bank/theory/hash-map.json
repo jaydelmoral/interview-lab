@@ -1,0 +1,66 @@
+{
+  "id": "hash-map",
+  "title": {
+    "es": "Mapa hash: buscar y contar en O(1)",
+    "en": "Hash map: look up and count in O(1)"
+  },
+  "tldr": {
+    "es": "Un `HashMap` guarda pares clave → valor y encuentra una clave en tiempo casi constante, sin recorrer nada.",
+    "en": "A `HashMap` stores key → value pairs and finds a key in nearly constant time, without scanning anything."
+  },
+  "when": {
+    "es": [
+      "Contar cuántas veces aparece cada cosa",
+      "Responder «¿ya vi esto?» o «¿qué necesito para completar esta pareja?»",
+      "Agrupar elementos por una clave calculada"
+    ],
+    "en": [
+      "Counting how many times each thing appears",
+      "Answering \"have I seen this?\" or \"what do I need to complete this pair?\"",
+      "Grouping elements by a computed key"
+    ]
+  },
+  "body": {
+    "es": "Cambia tiempo por memoria: en lugar de recorrer el arreglo cada vez que preguntas algo, lo recorres una vez y guardas lo que necesitas en el mapa. Eso suele convertir un O(n²) en O(n).\n\nMétodos que conviene dominar: `merge(k, 1, Integer::sum)` para contar, `getOrDefault(k, 0)`, `computeIfAbsent(k, x -> new ArrayList<>())` para agrupar y `containsKey`.\n\n`HashMap` no garantiza ningún orden al recorrerlo. Si necesitas el de inserción usa `LinkedHashMap`; si lo quieres ordenado por clave, `TreeMap`.",
+    "en": "It trades memory for time: instead of scanning the array every time you ask something, you scan it once and keep what you need in the map. That usually turns an O(n²) into O(n).\n\nMethods worth knowing: `merge(k, 1, Integer::sum)` to count, `getOrDefault(k, 0)`, `computeIfAbsent(k, x -> new ArrayList<>())` to group, and `containsKey`.\n\n`HashMap` guarantees no order when you walk it. If you need insertion order use `LinkedHashMap`; if you want it sorted by key, `TreeMap`."
+  },
+  "example": {
+    "code": "import java.util.*;\n\npublic class Demo {\n    public static void main(String[] args) {\n        Map<String, Integer> counts = new HashMap<>();\n        for (String w : \"to be or not to be\".split(\" \")) counts.merge(w, 1, Integer::sum);\n        System.out.println(new TreeMap<>(counts));        // sorted only to print it the same way every time\n        System.out.println(counts.getOrDefault(\"question\", 0));\n    }\n}",
+    "output": "{be=2, not=1, or=1, to=2}\n0",
+    "note": {
+      "es": "`merge` cuenta sin escribir el `if` de «¿ya existe?».",
+      "en": "`merge` counts without writing the \"does it exist yet?\" `if`."
+    }
+  },
+  "complexity": {
+    "es": "Buscar, insertar y borrar: O(1) en promedio · recorrer: O(n)",
+    "en": "Look up, insert, delete: O(1) on average · iterate: O(n)"
+  },
+  "traps": {
+    "es": [
+      "Confiar en el orden de un `HashMap`: no existe",
+      "Usar como clave un objeto mutable o sin `equals`/`hashCode` coherentes",
+      "Modificar el mapa mientras lo recorres (`ConcurrentModificationException`)"
+    ],
+    "en": [
+      "Relying on the order of a `HashMap`: there is none",
+      "Using as key a mutable object, or one without consistent `equals`/`hashCode`",
+      "Modifying the map while iterating it (`ConcurrentModificationException`)"
+    ]
+  },
+  "sources": [
+    {
+      "title": "HashMap (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html"
+    },
+    {
+      "title": "Map (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html"
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

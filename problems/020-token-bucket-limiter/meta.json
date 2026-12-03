@@ -26,7 +26,8 @@
       "fail_why": "No se respeta la capacidad: se permiten más (o menos) solicitudes seguidas de las que caben en el cubo.",
       "fail_how": "El cubo empieza lleno: con capacidad 3 las primeras 3 llamadas devuelven true y la cuarta false si no pasó el tiempo.",
       "fail_why_en": "The capacity is not respected: more (or fewer) back-to-back requests are allowed than the bucket holds.",
-      "fail_how_en": "The bucket starts full: with capacity 3 the first 3 calls return true and the 4th false if no time has passed."
+      "fail_how_en": "The bucket starts full: with capacity 3 the first 3 calls return true and the 4th false if no time has passed.",
+      "sample": true
     },
     {
       "id": "refill",

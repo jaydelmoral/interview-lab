@@ -48,7 +48,8 @@ class FilteredHistoryTest(unittest.TestCase):
 
     def _finish(self, e, attempt):
         self.c.post(f"/api/exams/{e['id']}/start", {"section": 0, "attempt": attempt})
-        self.c.post(f"/api/exams/{e['id']}/section", {"section": 0, "answers": {}, "lang": "es", "attempt": attempt})
+        wrong = {i["key"]: 99 for i in e["sections"][0]["items"]}               # a real attempt that scores 0 (nothing at all would make the run "abandoned")
+        self.c.post(f"/api/exams/{e['id']}/section", {"section": 0, "answers": wrong, "lang": "es", "attempt": attempt})
         st, _ = self.c.post(f"/api/exams/{e['id']}/finish", {"sections": [{"section": 0}], "attempt": attempt, "lang": "es"})
         self.assertEqual(st, 200)
 

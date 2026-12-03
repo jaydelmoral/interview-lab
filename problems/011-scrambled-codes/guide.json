@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "hash-map",
+    "sorting"
+  ],
+  "hints": [
+    {
+      "es": "¿Qué tienen en común todas las reordenaciones de un mismo código? Busca una «firma» que sea igual para todas.",
+      "en": "What do all the rearrangements of one code have in common? Look for a \"signature\" that is the same for all of them."
+    },
+    {
+      "es": "Si ordenas los caracteres de cada código, todas sus reordenaciones dan exactamente el mismo texto. Úsalo como clave de un mapa.",
+      "en": "If you sort the characters of each code, all its rearrangements give exactly the same text. Use it as a map key."
+    },
+    {
+      "es": "`Map<String, List<String>>`: para cada código, ordena sus caracteres (`char[]` + `Arrays.sort`), crea la clave con `new String(chars)` y haz `groups.computeIfAbsent(clave, k -> new ArrayList<>()).add(codigo)`. Devuelve `new ArrayList<>(groups.values())`.",
+      "en": "`Map<String, List<String>>`: for each code, sort its characters (`char[]` + `Arrays.sort`), build the key with `new String(chars)` and do `groups.computeIfAbsent(key, k -> new ArrayList<>()).add(code)`. Return `new ArrayList<>(groups.values())`."
+    }
+  ],
+  "approach": {
+    "es": "Dos códigos son reordenaciones entre sí si y solo si sus caracteres ordenados son iguales, así que esa cadena ordenada es una **clave canónica**. Se agrupa en un `HashMap` de clave → lista con `computeIfAbsent`, y el resultado son los valores del mapa.\n\nCon códigos cortos de longitud k, ordenar cada uno cuesta O(k log k) y el total es O(n · k log k).",
+    "en": "Two codes are rearrangements of each other if and only if their sorted characters are equal, so that sorted string is a **canonical key**. Group them in a `HashMap` of key → list with `computeIfAbsent`, and the result is the map's values.\n\nWith short codes of length k, sorting each one costs O(k log k) and the total is O(n · k log k)."
+  },
+  "complexity": {
+    "es": "Tiempo O(n · k log k) · espacio O(n · k)",
+    "en": "Time O(n · k log k) · space O(n · k)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

@@ -25,7 +25,8 @@
       "fail_why": "Los suscriptores no reciben el mensaje, lo reciben desordenados o el conteo devuelto no coincide.",
       "fail_how": "Guarda una lista de manejadores por tema (Map<String, List<...>>) y recórrela en orden. publish devuelve cuántos manejadores se ejecutaron sin error.",
       "fail_why_en": "Subscribers do not get the message, get it out of order or the returned count does not match.",
-      "fail_how_en": "Keep a list of handlers per topic (Map<String, List<...>>) and walk it in order. publish returns how many handlers ran without error."
+      "fail_how_en": "Keep a list of handlers per topic (Map<String, List<...>>) and walk it in order. publish returns how many handlers ran without error.",
+      "sample": true
     },
     {
       "id": "topics",

@@ -1,0 +1,66 @@
+{
+  "id": "prefix-suffix",
+  "title": {
+    "es": "Prefijos y sufijos acumulados",
+    "en": "Prefix and suffix accumulators"
+  },
+  "tldr": {
+    "es": "Guarda el resultado acumulado de todo lo que queda a la izquierda (prefijo) y a la derecha (sufijo) de cada posición, en una pasada cada uno.",
+    "en": "Keep the accumulated result of everything to the left (prefix) and to the right (suffix) of each position, in one pass each."
+  },
+  "when": {
+    "es": [
+      "Sumas o productos de un rango o de «todo menos uno»",
+      "Prohíben dividir o recalcular el rango entero cada vez",
+      "Muchas consultas sobre los mismos datos"
+    ],
+    "en": [
+      "Sums or products of a range, or of \"everything except one\"",
+      "Division, or recomputing the whole range each time, is not allowed",
+      "Many queries over the same data"
+    ]
+  },
+  "body": {
+    "es": "Con prefijos de suma, `prefix[i]` es la suma de los primeros `i` elementos y la suma del rango `[a, b)` es `prefix[b] - prefix[a]`: cada consulta cuesta O(1) después de una pasada inicial O(n).\n\nPara «todo menos uno», el resultado en `i` es (acumulado a su izquierda) × (acumulado a su derecha). Se calcula con una pasada hacia la derecha y otra hacia la izquierda con una variable acumuladora, sin dividir; por eso los ceros no rompen nada.",
+    "en": "With sum prefixes, `prefix[i]` is the sum of the first `i` elements and the sum of the range `[a, b)` is `prefix[b] - prefix[a]`: each query costs O(1) after an initial O(n) pass.\n\nFor \"everything except one\", the result at `i` is (accumulated to its left) × (accumulated to its right). It is computed with one pass to the right and another to the left with an accumulator variable, without dividing; that is why zeros break nothing."
+  },
+  "example": {
+    "code": "import java.util.*;\n\npublic class Demo {\n    public static void main(String[] args) {\n        int[] a = {3, 1, 4, 1, 5, 9};\n        int[] prefix = new int[a.length + 1];\n        for (int i = 0; i < a.length; i++) prefix[i + 1] = prefix[i] + a[i];\n        System.out.println(Arrays.toString(prefix));\n        System.out.println(prefix[5] - prefix[2]);        // sum of a[2], a[3], a[4]\n    }\n}",
+    "output": "[0, 3, 4, 8, 9, 14, 23]\n10",
+    "note": {
+      "es": "4 + 1 + 5 = 10, sin volver a sumar ese rango.",
+      "en": "4 + 1 + 5 = 10, without adding that range again."
+    }
+  },
+  "complexity": {
+    "es": "Preparación O(n) · cada consulta O(1) · espacio O(n)",
+    "en": "Preparation O(n) · each query O(1) · space O(n)"
+  },
+  "traps": {
+    "es": [
+      "Desfasar un índice (el prefijo tiene `n + 1` posiciones)",
+      "Dividir el total entre el elemento: falla con ceros",
+      "Desbordar `int` con sumas grandes: usa `long`"
+    ],
+    "en": [
+      "Being off by one (the prefix array has `n + 1` positions)",
+      "Dividing the total by the element: it fails with zeros",
+      "Overflowing `int` with large sums: use `long`"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Arrays.toString (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html"
+    },
+    {
+      "title": "MIT OpenCourseWare 6.006: Introduction to Algorithms",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/"
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

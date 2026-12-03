@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "streams",
+    "edge-cases"
+  ],
+  "hints": [
+    {
+      "es": "Hay dos partes: decidir si un número «empieza con 1» y quedarte solo con los que cumplen. Los streams tienen una operación para cada cosa.",
+      "en": "There are two parts: deciding whether a number \"starts with 1\" and keeping only those that do. Streams have an operation for each."
+    },
+    {
+      "es": "`stream().filter(...).collect(...)` devuelve una lista nueva y no modifica la original. Falta el predicado: ¿cómo obtienes el primer dígito de un número negativo?",
+      "en": "`stream().filter(...).collect(...)` returns a new list and does not modify the original. The predicate is missing: how do you get the first digit of a negative number?"
+    },
+    {
+      "es": "Una forma simple: convertir el número a texto (`Integer.toString(n)`), quitar el `-` y comprobar `startsWith(\"1\")`. Evita `Math.abs`: con `Integer.MIN_VALUE` devuelve un valor negativo.",
+      "en": "A simple way: turn the number into text (`Integer.toString(n)`), remove the `-` and check `startsWith(\"1\")`. Avoid `Math.abs`: with `Integer.MIN_VALUE` it returns a negative value."
+    }
+  ],
+  "approach": {
+    "es": "`filter` con un predicado sobre el texto del número y `collect(Collectors.toList())` para construir una lista nueva. El texto de un `int` incluye el signo, así que se quita antes de mirar el primer carácter; con `Integer.toString` se evita el problema de `Math.abs(Integer.MIN_VALUE)`.\n\nEs O(n) y no modifica la entrada, porque los streams no tocan su fuente.",
+    "en": "`filter` with a predicate over the number's text and `collect(Collectors.toList())` to build a new list. The text of an `int` includes the sign, so it is removed before looking at the first character; `Integer.toString` avoids the `Math.abs(Integer.MIN_VALUE)` problem.\n\nIt is O(n) and does not modify the input, because streams do not touch their source."
+  },
+  "complexity": {
+    "es": "Tiempo O(n) · espacio O(n) por la lista nueva",
+    "en": "Time O(n) · space O(n) for the new list"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

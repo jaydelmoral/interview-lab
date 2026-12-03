@@ -25,7 +25,8 @@
       "fail_why": "Los totales por región del ejemplo no coinciden.",
       "fail_how": "Agrupa por region y suma amountCents: Collectors.groupingBy(Sale::region, Collectors.summingLong(Sale::amountCents)).",
       "fail_why_en": "The per-region totals of the example do not match.",
-      "fail_how_en": "Group by region and add amountCents: Collectors.groupingBy(Sale::region, Collectors.summingLong(Sale::amountCents))."
+      "fail_how_en": "Group by region and add amountCents: Collectors.groupingBy(Sale::region, Collectors.summingLong(Sale::amountCents)).",
+      "sample": true
     },
     {
       "id": "refunds",

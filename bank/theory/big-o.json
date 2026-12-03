@@ -1,0 +1,70 @@
+{
+  "id": "big-o",
+  "title": {
+    "es": "Big O: cuánto cuesta tu solución",
+    "en": "Big O: what your solution costs"
+  },
+  "tldr": {
+    "es": "Big O describe cómo crece el tiempo (o la memoria) cuando crece la entrada, sin importar la máquina.",
+    "en": "Big O describes how time (or memory) grows as the input grows, whatever the machine."
+  },
+  "when": {
+    "es": [
+      "Antes de codificar: para elegir entre dos ideas sin escribirlas",
+      "Cuando el enunciado da un tamaño grande (100 000, un millón…)",
+      "Para explicar tu solución en voz alta en una entrevista"
+    ],
+    "en": [
+      "Before coding: to choose between two ideas without writing them",
+      "When the statement gives a large size (100,000, a million…)",
+      "To explain your solution out loud in an interview"
+    ]
+  },
+  "body": {
+    "es": "Cuenta cuántas veces se repite lo más caro de tu código en función de `n`. Un solo recorrido es O(n); un recorrido dentro de otro es O(n²); partir el problema a la mitad en cada paso es O(log n); ordenar suele ser O(n log n).\n\nSe ignoran las constantes y los términos menores: `3n + 20` es O(n). Importa la **forma** de la curva, no el valor exacto.\n\nUna regla práctica: una computadora actual hace del orden de 10⁸ operaciones simples por segundo. Con n = 1 000 000, O(n²) son 10¹² operaciones: no termina; O(n log n) son unos 2·10⁷: sí.",
+    "en": "Count how many times the most expensive part of your code repeats as a function of `n`. A single pass is O(n); a pass inside another is O(n²); halving the problem at each step is O(log n); sorting is usually O(n log n).\n\nConstants and lower terms are ignored: `3n + 20` is O(n). What matters is the **shape** of the curve, not the exact value.\n\nA rule of thumb: a current computer does around 10⁸ simple operations per second. With n = 1,000,000, O(n²) is 10¹² operations: it never ends; O(n log n) is about 2·10⁷: it does."
+  },
+  "example": {
+    "code": "public class Demo {\n    public static void main(String[] args) {\n        int n = 1_000_000;\n        int[] sorted = new int[n];\n        for (int i = 0; i < n; i++) sorted[i] = i * 2;\n        int target = (n - 1) * 2;                      // the last element: the worst case for a scan\n        int scan = 0;\n        for (int x : sorted) { scan++; if (x == target) break; }\n        int lo = 0, hi = n - 1, binary = 0;\n        while (lo <= hi) {\n            binary++;\n            int mid = lo + (hi - lo) / 2;\n            if (sorted[mid] == target) break;\n            if (sorted[mid] < target) lo = mid + 1; else hi = mid - 1;\n        }\n        System.out.println(\"scan: \" + scan + \" steps\");\n        System.out.println(\"binary search: \" + binary + \" steps\");\n    }\n}",
+    "output": "scan: 1000000 steps\nbinary search: 20 steps",
+    "note": {
+      "es": "Mismo resultado, 1 000 000 de pasos contra 20: la diferencia entre O(n) y O(log n).",
+      "en": "Same result, 1,000,000 steps against 20: the difference between O(n) and O(log n)."
+    }
+  },
+  "complexity": {
+    "es": "O(1) constante · O(log n) · O(n) · O(n log n) · O(n²), de menor a mayor costo",
+    "en": "O(1) constant · O(log n) · O(n) · O(n log n) · O(n²), from cheapest to most expensive"
+  },
+  "traps": {
+    "es": [
+      "Olvidar el costo escondido de una llamada: `list.contains` o `String.substring` también recorren",
+      "Contar solo tu bucle y no lo que hace la biblioteca dentro de él",
+      "Optimizar el tiempo y olvidar la memoria extra (mapas, copias)"
+    ],
+    "en": [
+      "Forgetting the hidden cost of a call: `list.contains` or `String.substring` also walk",
+      "Counting only your loop and not what the library does inside it",
+      "Optimizing time and forgetting the extra memory (maps, copies)"
+    ]
+  },
+  "sources": [
+    {
+      "title": "HashMap: constant-time basic operations",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html"
+    },
+    {
+      "title": "PriorityQueue: log(n) enqueue and dequeue",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/PriorityQueue.html"
+    },
+    {
+      "title": "MIT OpenCourseWare 6.006: Introduction to Algorithms",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/"
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

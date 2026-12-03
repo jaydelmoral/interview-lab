@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "streams",
+    "hash-map"
+  ],
+  "hints": [
+    {
+      "es": "Es agrupar por región y sumar. Los *collectors* de los streams hacen justo eso.",
+      "en": "It is grouping by region and summing. Stream *collectors* do exactly that."
+    },
+    {
+      "es": "`Collectors.groupingBy(clasificador, fábricaDeMapa, collector)`: el clasificador es la región, la fábrica puede ser `TreeMap::new` (así el resultado sale en orden alfabético) y `Collectors.summingLong` suma los montos.",
+      "en": "`Collectors.groupingBy(classifier, mapFactory, collector)`: the classifier is the region, the factory can be `TreeMap::new` (so the result comes out alphabetically) and `Collectors.summingLong` adds the amounts."
+    },
+    {
+      "es": "Después de agrupar, quita las regiones cuyo total sea exactamente 0 (reembolsos que cancelan ventas) con un `filter` sobre las entradas y recolecta de nuevo en un `TreeMap` para conservar el orden alfabético.",
+      "en": "After grouping, remove the regions whose total is exactly 0 (refunds that cancel sales) with a `filter` on the entries and collect again into a `TreeMap` to keep the alphabetical order."
+    }
+  ],
+  "approach": {
+    "es": "Un único `collect(groupingBy(Sale::region, TreeMap::new, summingLong(Sale::amountCents)))` produce el total por región ya ordenado. Para dejar fuera las regiones con total 0 se filtra la vista de entradas y se vuelve a recolectar en un `TreeMap` (o se quita con `removeIf` sobre el mapa resultante).\n\nEs O(n) para agrupar más O(r log r) por las `r` regiones al ordenar el mapa, no por las ventas.",
+    "en": "A single `collect(groupingBy(Sale::region, TreeMap::new, summingLong(Sale::amountCents)))` yields the total per region already sorted. To leave out the regions with a total of 0, filter the entry view and collect again into a `TreeMap` (or remove them with `removeIf` on the resulting map).\n\nIt is O(n) to group plus O(r log r) for the `r` regions when ordering the map, not for the sales."
+  },
+  "complexity": {
+    "es": "Tiempo O(n + r log r) · espacio O(r)",
+    "en": "Time O(n + r log r) · space O(r)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

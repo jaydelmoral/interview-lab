@@ -45,6 +45,13 @@ MIGRATIONS = [
     CREATE INDEX idx_missed_run ON missed_items(run_id);
     CREATE INDEX idx_attempts_profile ON code_attempts(profile_id, attempted_at);
     """,
+    # --- v2: a simulation finished without sending anything is "abandoned" and must not count as a score of 0.
+    # Runs stored before this version have no such record: those with 0 % and not one correct answer in any section are marked, the rest stay as they were.
+    """
+    ALTER TABLE exam_runs ADD COLUMN abandoned INTEGER NOT NULL DEFAULT 0;
+    UPDATE exam_runs SET abandoned = 1
+     WHERE overall_pct = 0 AND NOT EXISTS (SELECT 1 FROM section_results s WHERE s.run_id = exam_runs.id AND COALESCE(s.correct, 0) > 0);
+    """,
 ]
 
 
@@ -98,10 +105,10 @@ class SqliteHistory:
     def record_run(self, profile_id: str, run: dict) -> int:
         with self._lock, self._conn() as c:
             cur = c.execute(
-                "INSERT OR IGNORE INTO exam_runs(profile_id, exam_id, finished_at, title, seniority, language, version, overall_pct, total_minutes, used_minutes)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?)",
+                "INSERT OR IGNORE INTO exam_runs(profile_id, exam_id, finished_at, title, seniority, language, version, overall_pct, total_minutes, used_minutes, abandoned)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                 (profile_id, run["exam_id"], run["finished_at"], run.get("title"), run.get("seniority"), run.get("language"), run.get("version"),
-                 run["overall_pct"], run.get("total_minutes"), run.get("used_minutes")))
+                 run["overall_pct"], run.get("total_minutes"), run.get("used_minutes"), 1 if run.get("abandoned") else 0))
             if cur.rowcount == 0:                           # same exam finished in the same second: already stored
                 return c.execute("SELECT id FROM exam_runs WHERE profile_id=? AND exam_id=? AND finished_at=?",
                                  (profile_id, run["exam_id"], run["finished_at"])).fetchone()[0]

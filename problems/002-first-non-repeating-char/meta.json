@@ -74,5 +74,67 @@
   },
   "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
   "license": "CC-BY-4.0",
-  "origin": "original"
+  "origin": "original",
+  "io": {
+    "method": "firstUnique",
+    "returns": "Optional<Character>",
+    "params": [
+      {
+        "name": "s",
+        "type": "String",
+        "desc": {
+          "es": "el texto a revisar (puede ser `null` o vacío)",
+          "en": "the text to check (may be `null` or empty)"
+        }
+      }
+    ],
+    "desc": {
+      "es": "la primera letra que aparece una sola vez, o `Optional.empty()` (se escribe `null`)",
+      "en": "the first character that appears only once, or `Optional.empty()` (written `null`)"
+    }
+  },
+  "constraints": {
+    "es": [
+      "`s` puede ser `null` o una cadena vacía",
+      "hasta unos 300 000 caracteres",
+      "si todos los caracteres se repiten, el resultado es `Optional.empty()`"
+    ],
+    "en": [
+      "`s` may be `null` or an empty string",
+      "up to about 300,000 characters",
+      "if every character repeats, the result is `Optional.empty()`"
+    ]
+  },
+  "examples": [
+    {
+      "input": [
+        "\"swiss\""
+      ],
+      "output": "\"w\"",
+      "explanation": {
+        "es": "`s` aparece tres veces; `w` es la primera letra que aparece una sola vez.",
+        "en": "`s` appears three times; `w` is the first character that appears only once."
+      }
+    },
+    {
+      "input": [
+        "\"aabb\""
+      ],
+      "output": "null",
+      "explanation": {
+        "es": "Todas se repiten: no hay ninguna única, el resultado es `Optional.empty()`.",
+        "en": "Everything repeats: there is no unique one, the result is `Optional.empty()`."
+      }
+    },
+    {
+      "input": [
+        "\"cbaa\""
+      ],
+      "output": "\"c\"",
+      "explanation": {
+        "es": "Gana la primera en aparecer (`c`), no la menor alfabéticamente.",
+        "en": "The first to appear wins (`c`), not the alphabetically smallest."
+      }
+    }
+  ]
 }

@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "stack",
+    "big-o"
+  ],
+  "hints": [
+    {
+      "es": "Con un solo tipo de paréntesis no necesitas recordar *cuáles* abriste, solo *cuántos* siguen abiertos.",
+      "en": "With a single kind of bracket you do not need to remember *which* ones you opened, only *how many* are still open."
+    },
+    {
+      "es": "Mantén un contador: suma 1 al ver `(` y resta 1 al ver `)`.",
+      "en": "Keep a counter: add 1 on `(` and subtract 1 on `)`."
+    },
+    {
+      "es": "Si el contador se vuelve negativo en algún momento, hubo un `)` sin su `(`: devuelve `false` de inmediato (por eso `)(` es inválida aunque los conteos coincidan). Al final el contador debe ser 0.",
+      "en": "If the counter ever goes negative, there was a `)` without its `(`: return `false` right away (that is why `)(` is invalid even though the counts match). At the end the counter must be 0."
+    }
+  ],
+  "approach": {
+    "es": "Con un único tipo de paréntesis, la pila del problema anterior (paréntesis de reglas) se reduce a un **contador**: lo único que importa de la pila es su altura. Se suma al abrir, se resta al cerrar, y si baja de 0 hay un cierre sin apertura. Al terminar debe valer 0.\n\nEs O(n) de tiempo y O(1) de espacio.",
+    "en": "With a single kind of bracket, the stack of the previous problem (rule brackets) shrinks to a **counter**: the only thing that matters about the stack is its height. Add on open, subtract on close, and if it drops below 0 there is a closing without an opening. At the end it must be 0.\n\nIt is O(n) time and O(1) space."
+  },
+  "complexity": {
+    "es": "Tiempo O(n) · espacio O(1)",
+    "en": "Time O(n) · space O(1)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

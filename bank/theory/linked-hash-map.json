@@ -1,0 +1,62 @@
+{
+  "id": "linked-hash-map",
+  "title": {
+    "es": "LinkedHashMap: orden de inserción, orden de acceso y caché LRU",
+    "en": "LinkedHashMap: insertion order, access order and an LRU cache"
+  },
+  "tldr": {
+    "es": "Un `LinkedHashMap` recuerda un orden al recorrerlo. En modo de acceso, el último elemento usado pasa al final: con `removeEldestEntry` es una caché LRU de pocas líneas.",
+    "en": "A `LinkedHashMap` remembers an order when you iterate it. In access mode the element used last moves to the end: with `removeEldestEntry` it is an LRU cache in a few lines."
+  },
+  "when": {
+    "es": [
+      "Necesitas un mapa que se recorra en un orden predecible",
+      "Una caché de tamaño fijo que expulsa lo usado hace más tiempo",
+      "Contar o agrupar conservando el orden de primera aparición"
+    ],
+    "en": [
+      "You need a map that iterates in a predictable order",
+      "A fixed-size cache that evicts what was used longest ago",
+      "Counting or grouping while keeping the order of first appearance"
+    ]
+  },
+  "body": {
+    "es": "Por dentro es un `HashMap` más una lista doblemente enlazada de sus entradas. Por eso busca en O(1) *y* sabe cuál es la entrada más antigua o menos usada.\n\nEl constructor `LinkedHashMap(capacidad, factorDeCarga, true)` activa el **orden de acceso**: cada `get` o `put` sobre una clave existente la manda al final. Sobrescribe `removeEldestEntry(eldest)` y devuelve `size() > capacidad`: tras cada inserción, si se pasó, expulsa la entrada más antigua, es decir, la menos usada.\n\nSin el tercer argumento (`false`) el orden es el de **inserción** y volver a insertar una clave no la mueve.",
+    "en": "Inside, it is a `HashMap` plus a doubly linked list of its entries. That is why it looks up in O(1) *and* knows which entry is the oldest or least used.\n\nThe constructor `LinkedHashMap(capacity, loadFactor, true)` turns on **access order**: each `get` or `put` on an existing key sends it to the end. Override `removeEldestEntry(eldest)` and return `size() > capacity`: after each insertion, if it went over, the eldest entry (the least recently used) is evicted.\n\nWithout the third argument (`false`) the order is **insertion** order and re-inserting a key does not move it."
+  },
+  "example": {
+    "code": "import java.util.*;\n\npublic class Demo {\n    public static void main(String[] args) {\n        int capacity = 2;\n        Map<String, Integer> cache = new LinkedHashMap<>(16, 0.75f, true) {\n            @Override\n            protected boolean removeEldestEntry(Map.Entry<String, Integer> eldest) {\n                return size() > capacity;\n            }\n        };\n        cache.put(\"a\", 1);\n        cache.put(\"b\", 2);\n        cache.get(\"a\");                 // \"a\" is now the most recently used\n        cache.put(\"c\", 3);              // over capacity: \"b\", the least recently used, is evicted\n        System.out.println(cache.keySet());\n    }\n}",
+    "output": "[a, c]",
+    "note": {
+      "es": "`get(\"a\")` cuenta como uso: por eso se expulsa `b` y no `a`.",
+      "en": "`get(\"a\")` counts as a use: that is why `b` is evicted and not `a`."
+    }
+  },
+  "complexity": {
+    "es": "`get`, `put`: O(1) · espacio O(capacidad)",
+    "en": "`get`, `put`: O(1) · space O(capacity)"
+  },
+  "traps": {
+    "es": [
+      "Olvidar el `true` del orden de acceso: se convierte en una caché FIFO",
+      "Escribir `>=` en `removeEldestEntry` y guardar un elemento menos de lo pedido",
+      "Recorrer el mapa mientras lo usas con `get` en orden de acceso: `get` modifica el orden"
+    ],
+    "en": [
+      "Forgetting the `true` for access order: it turns into a FIFO cache",
+      "Writing `>=` in `removeEldestEntry` and keeping one element fewer than asked",
+      "Iterating the map while calling `get` in access order: `get` changes the order"
+    ]
+  },
+  "sources": [
+    {
+      "title": "LinkedHashMap (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html"
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "concepts": [
+    "hash-map",
+    "sorting",
+    "streams"
+  ],
+  "hints": [
+    {
+      "es": "Primero normaliza: pasa todo a minúsculas y separa por cualquier cosa que no sea una letra. Después cuenta.",
+      "en": "First normalize: lower-case everything and split on anything that is not a letter. Then count."
+    },
+    {
+      "es": "Usa un `Map<String, Integer>` para contar (`merge(w, 1, Integer::sum)`). Para el top `k`, ordena las entradas por conteo descendente y, ante un empate, por palabra ascendente.",
+      "en": "Use a `Map<String, Integer>` to count (`merge(w, 1, Integer::sum)`). For the top `k`, sort the entries by count descending and, on a tie, by word ascending."
+    },
+    {
+      "es": "`entries.stream().sorted(Map.Entry.<String,Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey())).limit(Math.max(0, k))`. Ordenar solo las palabras *distintas* es suficiente aunque el texto tenga cientos de miles de palabras. `split(\"[^a-z]+\")` puede dejar una cadena vacía al inicio: descártala.",
+      "en": "`entries.stream().sorted(Map.Entry.<String,Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey())).limit(Math.max(0, k))`. Sorting only the *distinct* words is enough even if the text has hundreds of thousands of words. `split(\"[^a-z]+\")` can leave an empty string at the start: skip it."
+    }
+  ],
+  "approach": {
+    "es": "Se cuenta la frecuencia de cada palabra en un `HashMap` y se ordenan las **entradas** con un comparador compuesto: conteo descendente y, en empate, clave ascendente. `limit(k)` toma las primeras (con `Math.max(0, k)` para `k` negativo).\n\nContar es O(n) y ordenar las `d` palabras distintas O(d log d); no hace falta ordenar todo el texto.",
+    "en": "Each word's frequency is counted in a `HashMap` and the **entries** are sorted with a composite comparator: count descending and, on a tie, key ascending. `limit(k)` takes the first ones (with `Math.max(0, k)` for a negative `k`).\n\nCounting is O(n) and sorting the `d` distinct words O(d log d); there is no need to sort the whole text."
+  },
+  "complexity": {
+    "es": "Tiempo O(n + d log d), con d palabras distintas · espacio O(d)",
+    "en": "Time O(n + d log d), with d distinct words · space O(d)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

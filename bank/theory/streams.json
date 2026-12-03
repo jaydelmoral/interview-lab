@@ -1,0 +1,66 @@
+{
+  "id": "streams",
+  "title": {
+    "es": "Streams: filtrar, transformar, recolectar",
+    "en": "Streams: filter, map, collect"
+  },
+  "tldr": {
+    "es": "`stream().filter(...).map(...).collect(...)` describe qué quieres obtener sin escribir el bucle y sin tocar la lista original.",
+    "en": "`stream().filter(...).map(...).collect(...)` describes what you want without writing the loop and without touching the original list."
+  },
+  "when": {
+    "es": [
+      "Quedarte con los elementos que cumplen una condición",
+      "Transformar cada elemento o agruparlos (`Collectors.groupingBy`)",
+      "El enunciado pide expresamente usar streams"
+    ],
+    "en": [
+      "Keeping the elements that meet a condition",
+      "Transforming each element or grouping them (`Collectors.groupingBy`)",
+      "The statement explicitly asks for streams"
+    ]
+  },
+  "body": {
+    "es": "Un stream no almacena datos: es una *tubería* que se ejecuta cuando llamas a una operación terminal (`collect`, `count`, `findFirst`…). Las operaciones intermedias (`filter`, `map`, `sorted`, `limit`) son perezosas.\n\nNo modifican su fuente, así que devuelven resultados nuevos. Si la entrada puede ser enorme, un solo stream que filtra y recolecta es O(n); cuidado con `sorted`, que es O(n log n).\n\n`Collectors.toList()` devuelve una lista modificable pero sin garantías; `stream.toList()` (Java 16+) devuelve una lista **inmutable**.",
+    "en": "A stream does not store data: it is a *pipeline* that runs when you call a terminal operation (`collect`, `count`, `findFirst`…). Intermediate operations (`filter`, `map`, `sorted`, `limit`) are lazy.\n\nThey do not modify their source, so they return new results. If the input can be huge, a single stream that filters and collects is O(n); beware of `sorted`, which is O(n log n).\n\n`Collectors.toList()` returns a list with no guarantees about mutability; `stream.toList()` (Java 16+) returns an **immutable** list."
+  },
+  "example": {
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\npublic class Demo {\n    public static void main(String[] args) {\n        List<Integer> in = List.of(5, 12, 8, 3, 20);\n        List<Integer> out = in.stream().filter(n -> n > 7).map(n -> n * 2).collect(Collectors.toList());\n        System.out.println(out);\n        System.out.println(in);                          // the source is not modified\n    }\n}",
+    "output": "[24, 16, 40]\n[5, 12, 8, 3, 20]",
+    "note": {
+      "es": "`filter` conserva 12, 8 y 20; `map` los duplica; la lista original queda igual.",
+      "en": "`filter` keeps 12, 8 and 20; `map` doubles them; the original list stays the same."
+    }
+  },
+  "complexity": {
+    "es": "Una tubería de `filter`/`map` es O(n) · `sorted` añade O(n log n)",
+    "en": "A `filter`/`map` pipeline is O(n) · `sorted` adds O(n log n)"
+  },
+  "traps": {
+    "es": [
+      "Reutilizar un stream ya consumido (`IllegalStateException`)",
+      "Modificar la lista de origen dentro de una operación del stream",
+      "Poner efectos secundarios en `map` o `filter` en lugar de usar `forEach` al final"
+    ],
+    "en": [
+      "Reusing a stream that was already consumed (`IllegalStateException`)",
+      "Modifying the source list inside a stream operation",
+      "Putting side effects in `map` or `filter` instead of using `forEach` at the end"
+    ]
+  },
+  "sources": [
+    {
+      "title": "java.util.stream (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html"
+    },
+    {
+      "title": "Collectors (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html"
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

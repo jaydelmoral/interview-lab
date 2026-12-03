@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "linked-hash-map",
+    "hash-map"
+  ],
+  "hints": [
+    {
+      "es": "Necesitas dos cosas a la vez: buscar por clave en O(1) y saber cuál fue la usada hace más tiempo. Ninguna estructura simple hace las dos.",
+      "en": "You need two things at once: look up by key in O(1) and know which one was used longest ago. No simple structure does both."
+    },
+    {
+      "es": "Un mapa hash da la búsqueda; una lista doblemente enlazada ordenada por uso da «el menos reciente» en un extremo y permite mover un nodo al otro extremo en O(1). Java ya tiene ambas ideas juntas en una sola clase.",
+      "en": "A hash map gives the lookup; a doubly linked list ordered by use gives \"the least recent\" at one end and lets you move a node to the other end in O(1). Java already has both ideas together in a single class."
+    },
+    {
+      "es": "`LinkedHashMap(16, 0.75f, true)` ordena por *acceso* (el tercer argumento). Sobrescribe `removeEldestEntry` para devolver `size() > capacity`: al insertar de más, expulsa la entrada más antigua. `get` también debe contar como uso, y `getOrDefault(key, -1)` lo hace.",
+      "en": "`LinkedHashMap(16, 0.75f, true)` orders by *access* (the third argument). Override `removeEldestEntry` to return `size() > capacity`: when you insert past the limit, it evicts the eldest entry. `get` must also count as a use, and `getOrDefault(key, -1)` does."
+    }
+  ],
+  "approach": {
+    "es": "La caché LRU clásica combina un **mapa hash** (búsqueda en O(1)) con una **lista doblemente enlazada** por orden de uso (mover o quitar un nodo en O(1)). `LinkedHashMap` en modo de acceso ya es exactamente eso: cada `get` o `put` sobre una clave existente la manda al final y `removeEldestEntry` expulsa la del frente cuando se excede la capacidad.\n\nSi te piden implementarlo a mano, el diseño es el mismo: `HashMap<Integer, Nodo>` y una lista doble con nodos centinela al inicio y al final.",
+    "en": "The classic LRU cache combines a **hash map** (O(1) lookup) with a **doubly linked list** in order of use (moving or removing a node in O(1)). A `LinkedHashMap` in access mode is exactly that: each `get` or `put` on an existing key sends it to the end and `removeEldestEntry` evicts the one at the front when the capacity is exceeded.\n\nIf you are asked to build it by hand, the design is the same: a `HashMap<Integer, Node>` and a doubly linked list with sentinel nodes at both ends."
+  },
+  "complexity": {
+    "es": "`get` y `put`: O(1) · espacio O(capacidad)",
+    "en": "`get` and `put`: O(1) · space O(capacity)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

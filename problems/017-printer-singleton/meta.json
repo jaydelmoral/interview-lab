@@ -25,7 +25,8 @@
       "fail_why": "Cada llamada a getInstance() devuelve un objeto distinto (o null).",
       "fail_how": "Guarda la instancia en un campo static y devuélvela siempre: static final Printer INSTANCE = new Printer();",
       "fail_why_en": "Every call to getInstance() returns a different object (or null).",
-      "fail_how_en": "Keep the instance in a static field and always return it: static final Printer INSTANCE = new Printer();"
+      "fail_how_en": "Keep the instance in a static field and always return it: static final Printer INSTANCE = new Printer();",
+      "sample": true
     },
     {
       "id": "prints",

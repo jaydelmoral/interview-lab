@@ -1,0 +1,32 @@
+{
+  "concepts": [
+    "rate-limit-retry"
+  ],
+  "hints": [
+    {
+      "es": "No hace falta un hilo que reponga tokens: calcula cuántos corresponden al tiempo transcurrido cuando te pidan uno.",
+      "en": "You do not need a thread to refill tokens: compute how many correspond to the elapsed time when one is requested."
+    },
+    {
+      "es": "Guarda los tokens actuales y la marca de tiempo del último cálculo. Al llegar una petición: `transcurrido = ahora - última` (0 si el reloj retrocedió), suma lo ganado en ese tiempo sin pasar de la capacidad y, si hay un token, toma uno.",
+      "en": "Keep the current tokens and the timestamp of the last computation. When a request arrives: `elapsed = now - last` (0 if the clock went backwards), add what that time earned without going above the capacity and, if there is a token, take one."
+    },
+    {
+      "es": "Trabaja con enteros (nanosegundos) y guarda el residuo de la fracción de token ganada para no perder medias unidades. Haz `tryAcquire` `synchronized` para que varios hilos nunca reciban más permisos de los que existen, y valida los argumentos en el constructor.",
+      "en": "Work with integers (nanoseconds) and keep the remainder of the token fraction earned so half-units are not lost. Make `tryAcquire` `synchronized` so several threads never get more permits than exist, and validate the arguments in the constructor."
+    }
+  ],
+  "approach": {
+    "es": "El cubo no necesita temporizador: en cada `tryAcquire` se calcula `tokens = min(capacidad, tokens + transcurrido × tasa)` con la hora inyectada. Para no perder fracciones se acumula el sobrante (`carry`) en unidades de token-nanosegundo; si el reloj retrocede, `transcurrido` es 0.\n\nPara que muchos hilos compartan el cubo sin conceder de más, la operación completa (calcular, comprobar y tomar) debe ser atómica: `synchronized` basta.",
+    "en": "The bucket needs no timer: at each `tryAcquire` it computes `tokens = min(capacity, tokens + elapsed × rate)` with the injected time. To avoid losing fractions the remainder (`carry`) is accumulated in token-nanosecond units; if the clock goes backwards, `elapsed` is 0.\n\nFor many threads to share the bucket without granting too much, the whole operation (compute, check and take) must be atomic: `synchronized` is enough."
+  },
+  "complexity": {
+    "es": "`tryAcquire`: O(1) · espacio O(1)",
+    "en": "`tryAcquire`: O(1) · space O(1)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

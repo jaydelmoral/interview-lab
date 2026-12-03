@@ -1,0 +1,66 @@
+{
+  "id": "binary-search",
+  "title": {
+    "es": "Búsqueda binaria",
+    "en": "Binary search"
+  },
+  "tldr": {
+    "es": "En un arreglo ordenado, compara con el elemento del medio y descarta la mitad donde no puede estar: O(log n).",
+    "en": "In a sorted array, compare with the middle element and drop the half where it cannot be: O(log n)."
+  },
+  "when": {
+    "es": [
+      "El arreglo (o la respuesta) está ordenado",
+      "Muchas consultas sobre los mismos datos",
+      "Buscas el primer o el último elemento que cumple una condición"
+    ],
+    "en": [
+      "The array (or the answer) is sorted",
+      "Many queries over the same data",
+      "You look for the first or the last element that satisfies a condition"
+    ]
+  },
+  "body": {
+    "es": "Mantén dos límites `lo` y `hi`. En cada paso calcula `mid = lo + (hi - lo) / 2` (no `(lo + hi) / 2`, que puede desbordar), compara y mueve uno de los límites. Termina cuando `lo > hi`.\n\nJava ya la trae: `Arrays.binarySearch`. Si el elemento está devuelve su índice; si no, devuelve `-(punto de inserción) - 1`, un número negativo. Con duplicados, no garantiza *cuál* de ellos encuentra.",
+    "en": "Keep two bounds `lo` and `hi`. At each step compute `mid = lo + (hi - lo) / 2` (not `(lo + hi) / 2`, which can overflow), compare and move one of the bounds. Stop when `lo > hi`.\n\nJava already has it: `Arrays.binarySearch`. If the element is there it returns its index; if not, it returns `-(insertion point) - 1`, a negative number. With duplicates, it does not guarantee *which* one it finds."
+  },
+  "example": {
+    "code": "import java.util.*;\n\npublic class Demo {\n    public static void main(String[] args) {\n        int[] seats = {12, 18, 33, 47};\n        System.out.println(Arrays.binarySearch(seats, 33));   // found: its index\n        System.out.println(Arrays.binarySearch(seats, 20));   // missing: -(insertion point) - 1\n    }\n}",
+    "output": "2\n-3",
+    "note": {
+      "es": "20 se insertaría en la posición 2, por eso devuelve -(2) - 1 = -3.",
+      "en": "20 would be inserted at position 2, so it returns -(2) - 1 = -3."
+    }
+  },
+  "complexity": {
+    "es": "Tiempo O(log n) · espacio O(1)",
+    "en": "Time O(log n) · space O(1)"
+  },
+  "traps": {
+    "es": [
+      "Aplicarla a un arreglo que no está ordenado",
+      "`(lo + hi) / 2` desborda con arreglos enormes",
+      "Bucles infinitos por mover `lo` o `hi` sin sumar o restar 1"
+    ],
+    "en": [
+      "Applying it to an array that is not sorted",
+      "`(lo + hi) / 2` overflows with huge arrays",
+      "Infinite loops from moving `lo` or `hi` without adding or subtracting 1"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Arrays.binarySearch (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html#binarySearch(int%5B%5D,int)"
+    },
+    {
+      "title": "Algorithms, 4th Edition (Sedgewick & Wayne): book site",
+      "url": "https://algs4.cs.princeton.edu/"
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

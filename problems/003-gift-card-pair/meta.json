@@ -72,5 +72,81 @@
   "static_checks": {},
   "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
   "license": "CC-BY-4.0",
-  "origin": "original"
+  "origin": "original",
+  "io": {
+    "method": "pairForBalance",
+    "returns": "int[]",
+    "unordered": true,
+    "params": [
+      {
+        "name": "prices",
+        "type": "int[]",
+        "desc": {
+          "es": "precios (en centavos) de los artículos del carrito",
+          "en": "prices (in cents) of the items in the cart"
+        }
+      },
+      {
+        "name": "balance",
+        "type": "int",
+        "desc": {
+          "es": "saldo exacto de la tarjeta",
+          "en": "exact balance of the card"
+        }
+      }
+    ],
+    "desc": {
+      "es": "los índices de dos artículos distintos cuyos precios suman `balance` (en cualquier orden)",
+      "en": "the indices of two different items whose prices add up to `balance` (in any order)"
+    }
+  },
+  "constraints": {
+    "es": [
+      "hasta unos 200 000 artículos",
+      "los precios pueden repetirse y ser negativos (descuentos)",
+      "si ninguna pareja suma el saldo, se lanza `IllegalArgumentException`",
+      "no se puede usar el mismo artículo dos veces"
+    ],
+    "en": [
+      "up to about 200,000 items",
+      "prices may repeat and may be negative (discounts)",
+      "if no pair adds up to the balance, `IllegalArgumentException` is thrown",
+      "the same item cannot be used twice"
+    ]
+  },
+  "examples": [
+    {
+      "input": [
+        "[1200,350,899,4500]",
+        "1550"
+      ],
+      "output": "[0,1]",
+      "explanation": {
+        "es": "1200 + 350 = 1550.",
+        "en": "1200 + 350 = 1550."
+      }
+    },
+    {
+      "input": [
+        "[500,500,250]",
+        "1000"
+      ],
+      "output": "[0,1]",
+      "explanation": {
+        "es": "Dos artículos del mismo precio también cuentan, mientras sean índices distintos.",
+        "en": "Two items with the same price count too, as long as they are different indices."
+      }
+    },
+    {
+      "input": [
+        "[3,7,2]",
+        "5"
+      ],
+      "output": "[0,2]",
+      "explanation": {
+        "es": "3 + 2 = 5; el 7 no participa.",
+        "en": "3 + 2 = 5; the 7 is not part of it."
+      }
+    }
+  ]
 }

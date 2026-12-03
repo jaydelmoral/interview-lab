@@ -1,0 +1,70 @@
+{
+  "id": "recursion-trees",
+  "title": {
+    "es": "Recursión y árboles",
+    "en": "Recursion and trees"
+  },
+  "tldr": {
+    "es": "Resuelve un árbol pidiendo a cada subárbol su respuesta y combinándolas. Define bien el caso base y confía en la recursión.",
+    "en": "Solve a tree by asking each subtree for its answer and combining them. Define the base case well and trust the recursion."
+  },
+  "when": {
+    "es": [
+      "Estructuras que contienen estructuras iguales más pequeñas (árboles, jerarquías)",
+      "Piden profundidad, ancestros, rutas o sumas por subárbol",
+      "El problema se parte en subproblemas del mismo tipo"
+    ],
+    "en": [
+      "Structures that contain smaller structures of the same kind (trees, hierarchies)",
+      "They ask for depth, ancestors, paths or sums per subtree",
+      "The problem splits into subproblems of the same kind"
+    ]
+  },
+  "body": {
+    "es": "Tres preguntas bastan: 1) ¿cuál es el **caso base** (casi siempre, nodo `null`)? 2) ¿qué le pido a cada hijo? 3) ¿cómo combino sus respuestas con la del nodo actual?\n\nEn el ancestro común más bajo, cada llamada devuelve «el nodo que encontré o `null`». Si los dos hijos devuelven algo, el nodo actual es la respuesta.\n\nLa recursión usa la pila de llamadas: un árbol con miles de niveles en cadena puede producir `StackOverflowError`. Cada nodo se visita una vez, así que el costo es O(n) de tiempo y O(altura) de espacio.",
+    "en": "Three questions are enough: 1) what is the **base case** (almost always, a `null` node)? 2) what do I ask each child? 3) how do I combine their answers with the current node's?\n\nIn the lowest common ancestor, each call returns \"the node I found or `null`\". If both children return something, the current node is the answer.\n\nRecursion uses the call stack: a tree with thousands of chained levels can cause `StackOverflowError`. Each node is visited once, so the cost is O(n) time and O(height) space."
+  },
+  "example": {
+    "code": "public class Demo {\n    static class Node {\n        final int val;\n        final Node left, right;\n        Node(int val, Node left, Node right) { this.val = val; this.left = left; this.right = right; }\n    }\n\n    static int depth(Node n) {\n        if (n == null) return 0;                                  // base case: an empty tree has no levels\n        return 1 + Math.max(depth(n.left), depth(n.right));       // trust the recursion for each subtree\n    }\n\n    public static void main(String[] args) {\n        Node tree = new Node(1, new Node(2, new Node(4, null, null), null), new Node(3, null, null));\n        System.out.println(depth(tree));\n    }\n}",
+    "output": "3",
+    "note": {
+      "es": "La ruta más larga es 1 → 2 → 4: tres niveles.",
+      "en": "The longest path is 1 → 2 → 4: three levels."
+    }
+  },
+  "complexity": {
+    "es": "Tiempo O(n) · espacio O(altura) por la pila de llamadas",
+    "en": "Time O(n) · space O(height) for the call stack"
+  },
+  "traps": {
+    "es": [
+      "Olvidar el caso `null` y obtener `NullPointerException`",
+      "Recorrer el mismo subárbol varias veces (se vuelve O(n²) o peor)",
+      "Comparar nodos con `equals` de valores cuando el enunciado habla de la misma referencia (`==`)"
+    ],
+    "en": [
+      "Forgetting the `null` case and getting `NullPointerException`",
+      "Walking the same subtree several times (it becomes O(n²) or worse)",
+      "Comparing nodes by value when the statement means the same reference (`==`)"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Math.max (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html#max(int,int)"
+    },
+    {
+      "title": "Algorithms, 4th Edition (Sedgewick & Wayne): book site",
+      "url": "https://algs4.cs.princeton.edu/"
+    },
+    {
+      "title": "MIT OpenCourseWare 6.006: Introduction to Algorithms",
+      "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/"
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

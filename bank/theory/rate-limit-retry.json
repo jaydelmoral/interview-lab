@@ -1,0 +1,66 @@
+{
+  "id": "rate-limit-retry",
+  "title": {
+    "es": "Límite de tasa y reintentos con espera creciente",
+    "en": "Rate limiting and retries with growing waits"
+  },
+  "tldr": {
+    "es": "Un cubo de tokens limita cuántas peticiones pasan; un reintento con espera exponencial da tiempo a que el servicio se recupere.",
+    "en": "A token bucket limits how many requests get through; a retry with exponential backoff gives the service time to recover."
+  },
+  "when": {
+    "es": [
+      "Proteger una API de clientes que envían demasiado",
+      "Llamar a un servicio inestable sin saturarlo",
+      "Piden que el tiempo sea inyectable para poder probarlo"
+    ],
+    "en": [
+      "Protecting an API from clients that send too much",
+      "Calling an unstable service without overwhelming it",
+      "They ask for time to be injectable so it can be tested"
+    ]
+  },
+  "body": {
+    "es": "**Cubo de tokens:** guarda cuántos tokens hay y cuándo los calculaste por última vez. Al llegar una petición, calcula cuántos tokens ganó el tiempo transcurrido (sin pasar de la capacidad); si hay uno, toma uno. No necesita un hilo que reponga tokens. Guarda la fracción de token ya ganada para no perderla, y si el reloj retrocede considera que no pasó tiempo. Si varios hilos comparten el cubo, sincroniza la operación.\n\n**Reintento con espera exponencial:** tras cada fallo espera `base`, `2·base`, `4·base`… con un **tope**. No esperes tras el último intento y lanza la última excepción si se agotan. Reintenta solo errores que puedan ser temporales (aquí, `RuntimeException`): un `Error` no se reintenta.\n\nInyectar el reloj y el «dormir» (`LongSupplier`, `LongConsumer`) hace que las pruebas sean exactas y no esperen de verdad.",
+    "en": "**Token bucket:** it stores how many tokens there are and when you last computed them. When a request arrives, compute how many tokens the elapsed time earned (never above the capacity); if there is one, take one. It needs no thread to refill tokens. Keep the fraction of a token already earned so it is not lost, and if the clock goes backwards treat it as no time passed. If several threads share the bucket, synchronize the operation.\n\n**Retry with exponential backoff:** after each failure wait `base`, `2·base`, `4·base`… with a **cap**. Do not wait after the last attempt and throw the last exception if they run out. Retry only errors that may be temporary (here, `RuntimeException`): an `Error` is not retried.\n\nInjecting the clock and the \"sleep\" (`LongSupplier`, `LongConsumer`) makes tests exact and they do not really wait."
+  },
+  "example": {
+    "code": "public class Demo {\n    public static void main(String[] args) {\n        long base = 100, cap = 1_000;\n        StringBuilder waits = new StringBuilder();\n        long delay = base;\n        for (int attempt = 1; attempt <= 6; attempt++) {\n            waits.append(delay).append(' ');\n            delay = Math.min(delay * 2, cap);                 // double each time, never above the cap\n        }\n        System.out.println(waits.toString().trim());\n    }\n}",
+    "output": "100 200 400 800 1000 1000",
+    "note": {
+      "es": "La espera se duplica hasta llegar al tope de 1 000 ms y ahí se queda.",
+      "en": "The wait doubles until it reaches the 1,000 ms cap and stays there."
+    }
+  },
+  "complexity": {
+    "es": "Cubo de tokens: O(1) por petición · reintento: O(intentos)",
+    "en": "Token bucket: O(1) per request · retry: O(attempts)"
+  },
+  "traps": {
+    "es": [
+      "Multiplicar sin tope: con muchos intentos el retardo desborda `long`",
+      "Usar la hora real dentro del código: las pruebas ya no son exactas",
+      "Dejar pasar más permisos de los que existen cuando varios hilos piden a la vez"
+    ],
+    "en": [
+      "Multiplying with no cap: with many attempts the delay overflows `long`",
+      "Using the real time inside the code: tests are no longer exact",
+      "Granting more permits than exist when several threads ask at once"
+    ]
+  },
+  "sources": [
+    {
+      "title": "System.nanoTime (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/System.html#nanoTime()"
+    },
+    {
+      "title": "Math.min (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html#min(long,long)"
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

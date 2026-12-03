@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "prefix-suffix",
+    "big-o"
+  ],
+  "hints": [
+    {
+      "es": "Sin dividir, «el producto de todos menos uno» se puede ver como el producto de lo que está a su izquierda por el de lo que está a su derecha.",
+      "en": "Without division, \"the product of all but one\" can be seen as the product of what is to its left times the product of what is to its right."
+    },
+    {
+      "es": "Haz dos pasadas: una de izquierda a derecha acumulando el producto de los prefijos y otra de derecha a izquierda acumulando el de los sufijos.",
+      "en": "Make two passes: one from left to right accumulating the prefix product and another from right to left accumulating the suffix product."
+    },
+    {
+      "es": "En `out[i]` guarda primero el producto de todo lo que está a la izquierda de `i` (`out[i] = out[i-1] * factors[i-1]`, con `out[0] = 1`). Luego recorre de derecha a izquierda con una variable `suffix`: `out[i] *= suffix; suffix *= factors[i]`. Así solo usas el arreglo de salida.",
+      "en": "In `out[i]` first store the product of everything to the left of `i` (`out[i] = out[i-1] * factors[i-1]`, with `out[0] = 1`). Then walk right to left with a `suffix` variable: `out[i] *= suffix; suffix *= factors[i]`. That way you only use the output array."
+    }
+  ],
+  "approach": {
+    "es": "Para cada posición, el resultado es (producto de los elementos a su izquierda) × (producto de los elementos a su derecha). Una pasada hacia la derecha deja en `out[i]` el producto de los prefijos; una pasada hacia la izquierda, con un acumulador `suffix`, lo multiplica por el de los sufijos. No se divide, así que los ceros no son un problema.\n\nEs O(n) de tiempo y O(1) de espacio extra, sin contar el arreglo de salida.",
+    "en": "For each position the result is (product of the elements to its left) × (product of the elements to its right). A pass to the right leaves the prefix products in `out[i]`; a pass to the left, with a `suffix` accumulator, multiplies in the suffix products. Nothing is divided, so zeros are not a problem.\n\nIt is O(n) time and O(1) extra space, not counting the output array."
+  },
+  "complexity": {
+    "es": "Tiempo O(n) · espacio extra O(1)",
+    "en": "Time O(n) · extra space O(1)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

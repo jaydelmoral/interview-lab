@@ -1,0 +1,70 @@
+{
+  "id": "sorting",
+  "title": {
+    "es": "Ordenar y comparar",
+    "en": "Sorting and comparing"
+  },
+  "tldr": {
+    "es": "Ordenar cuesta O(n log n) y suele simplificar el problema: lo parecido queda junto y una sola pasada basta.",
+    "en": "Sorting costs O(n log n) and often simplifies the problem: similar things end up together and a single pass is enough."
+  },
+  "when": {
+    "es": [
+      "Intervalos que se solapan, parejas o duplicados cercanos",
+      "Necesitas un orden de salida (top k, alfabético, por fecha)",
+      "Una «firma» ordenada sirve de clave para agrupar"
+    ],
+    "en": [
+      "Overlapping intervals, pairs or nearby duplicates",
+      "You need an output order (top k, alphabetical, by date)",
+      "A sorted \"signature\" works as a key for grouping"
+    ]
+  },
+  "body": {
+    "es": "`Arrays.sort` y `List.sort` ordenan en O(n log n). Para criterios propios usa un `Comparator`: `Comparator.comparingInt(w -> w[0])`, y encadena desempates con `thenComparing`.\n\nAntes de ordenar, pregunta si puedes modificar la entrada: `clone()` o copia si no. Y recuerda que ordenar solo lo necesario (por ejemplo, las palabras *distintas* y no todo el texto) ahorra tiempo.\n\nEl sort de objetos (`List.sort`, `Arrays.sort(T[])`) es **estable**: los elementos iguales conservan su orden relativo.",
+    "en": "`Arrays.sort` and `List.sort` sort in O(n log n). For your own criteria use a `Comparator`: `Comparator.comparingInt(w -> w[0])`, and chain tie-breakers with `thenComparing`.\n\nBefore sorting, ask whether you may modify the input: `clone()` or copy if not. And remember that sorting only what is needed (for example, the *distinct* words and not the whole text) saves time.\n\nObject sorting (`List.sort`, `Arrays.sort(T[])`) is **stable**: equal elements keep their relative order."
+  },
+  "example": {
+    "code": "import java.util.*;\n\npublic class Demo {\n    public static void main(String[] args) {\n        int[][] windows = {{8, 10}, {1, 3}, {2, 6}};\n        Arrays.sort(windows, Comparator.comparingInt(w -> w[0]));\n        System.out.println(Arrays.deepToString(windows));\n        List<String> words = new ArrayList<>(List.of(\"pear\", \"fig\", \"apple\", \"kiwi\"));\n        words.sort(Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()));\n        System.out.println(words);\n    }\n}",
+    "output": "[[1, 3], [2, 6], [8, 10]]\n[fig, kiwi, pear, apple]",
+    "note": {
+      "es": "Primero por longitud; los empates, por orden alfabético.",
+      "en": "First by length; ties by alphabetical order."
+    }
+  },
+  "complexity": {
+    "es": "Tiempo O(n log n) · memoria extra O(n) en el peor caso para objetos",
+    "en": "Time O(n log n) · extra memory O(n) in the worst case for objects"
+  },
+  "traps": {
+    "es": [
+      "Restar enteros en un comparador (`a - b`) puede desbordar: usa `Integer.compare`",
+      "Ordenar el arreglo recibido y modificar la entrada sin avisar",
+      "Olvidar el desempate y obtener un orden distinto al pedido"
+    ],
+    "en": [
+      "Subtracting integers in a comparator (`a - b`) can overflow: use `Integer.compare`",
+      "Sorting the array you were given and modifying the input without saying so",
+      "Forgetting the tie-breaker and getting a different order from the one asked"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Arrays (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html"
+    },
+    {
+      "title": "Comparator (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Comparator.html"
+    },
+    {
+      "title": "Algorithms, 4th Edition (Sedgewick & Wayne): book site",
+      "url": "https://algs4.cs.princeton.edu/"
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

@@ -77,5 +77,67 @@
   },
   "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
   "license": "CC-BY-4.0",
-  "origin": "original"
+  "origin": "original",
+  "io": {
+    "method": "hasBalancedBrackets",
+    "returns": "boolean",
+    "params": [
+      {
+        "name": "s",
+        "type": "String",
+        "desc": {
+          "es": "una expresión reducida a sus paréntesis `( ) [ ] { }`",
+          "en": "an expression reduced to its brackets `( ) [ ] { }`"
+        }
+      }
+    ],
+    "desc": {
+      "es": "`true` si cada apertura se cierra con su tipo y en el orden correcto",
+      "en": "`true` when every opening is closed by the same type and in the right order"
+    }
+  },
+  "constraints": {
+    "es": [
+      "`s` solo contiene los caracteres `( ) [ ] { }`",
+      "`s` puede ser vacía (es válida)",
+      "hasta un millón de caracteres: se espera O(n)"
+    ],
+    "en": [
+      "`s` only contains the characters `( ) [ ] { }`",
+      "`s` may be empty (it is valid)",
+      "up to one million characters: O(n) is expected"
+    ]
+  },
+  "examples": [
+    {
+      "input": [
+        "\"{[()]}\""
+      ],
+      "output": "true",
+      "explanation": {
+        "es": "Cada apertura se cierra en orden inverso: `(` con `)`, luego `[` con `]`, luego `{` con `}`.",
+        "en": "Each opening is closed in reverse order: `(` with `)`, then `[` with `]`, then `{` with `}`."
+      }
+    },
+    {
+      "input": [
+        "\"(()\""
+      ],
+      "output": "false",
+      "explanation": {
+        "es": "Queda una `(` sin cerrar.",
+        "en": "One `(` is left unclosed."
+      }
+    },
+    {
+      "input": [
+        "\"{(})\""
+      ],
+      "output": "false",
+      "explanation": {
+        "es": "Los tipos coinciden en número pero se cierran en el orden equivocado.",
+        "en": "The types match in number but are closed in the wrong order."
+      }
+    }
+  ]
 }

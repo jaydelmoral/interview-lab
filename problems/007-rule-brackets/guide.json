@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "stack",
+    "big-o"
+  ],
+  "hints": [
+    {
+      "es": "Lo último que abres es lo primero que tienes que cerrar. ¿Qué estructura de datos funciona así?",
+      "en": "The last one you open is the first one you must close. Which data structure works like that?"
+    },
+    {
+      "es": "Usa una pila: al ver una apertura, apílala; al ver un cierre, desapila y comprueba que sea del mismo tipo.",
+      "en": "Use a stack: on an opening, push it; on a closing, pop and check that it is of the same type."
+    },
+    {
+      "es": "Truco: al apilar una apertura apila directamente el cierre que esperas (`(` → `)`). Si al llegar un cierre la pila está vacía o el tope no coincide, devuelve `false`. Al terminar, la pila debe estar vacía. Prefiere `ArrayDeque` a la clase `Stack`.",
+      "en": "Trick: when you push an opening, push the closing you expect instead (`(` → `)`). If on a closing the stack is empty or the top does not match, return `false`. At the end the stack must be empty. Prefer `ArrayDeque` to the `Stack` class."
+    }
+  ],
+  "approach": {
+    "es": "Los paréntesis anidados se cierran en orden inverso al de apertura, que es exactamente el comportamiento de una **pila** (LIFO). Se apila el cierre esperado de cada apertura y, ante un cierre, se desapila y se compara; si la pila está vacía o no coincide, la expresión es inválida. Al final la pila debe quedar vacía (si no, sobran aperturas).\n\n`ArrayDeque` es la opción moderna frente a `Stack`, que está sincronizada y es de una API antigua.",
+    "en": "Nested brackets close in the reverse order they were opened, which is exactly how a **stack** (LIFO) behaves. Push the expected closing for each opening and, on a closing, pop and compare; if the stack is empty or it does not match, the expression is invalid. At the end the stack must be empty (otherwise there are leftover openings).\n\n`ArrayDeque` is the modern choice over `Stack`, which is synchronized and part of an old API."
+  },
+  "complexity": {
+    "es": "Tiempo O(n) · espacio O(n)",
+    "en": "Time O(n) · space O(n)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

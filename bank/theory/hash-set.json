@@ -1,0 +1,66 @@
+{
+  "id": "hash-set",
+  "title": {
+    "es": "Conjunto hash: «¿ya lo vi?» en O(1)",
+    "en": "Hash set: \"have I seen it?\" in O(1)"
+  },
+  "tldr": {
+    "es": "Un `HashSet` guarda elementos sin repetir y dice en O(1) si uno está. `add` devuelve `false` si ya estaba.",
+    "en": "A `HashSet` stores elements without repeats and tells you in O(1) whether one is there. `add` returns `false` if it was already present."
+  },
+  "when": {
+    "es": [
+      "Detectar duplicados o quedarte con los únicos",
+      "Consultar pertenencia muchas veces (en vez de `list.contains`)",
+      "Convertir un catálogo en algo consultable rápido"
+    ],
+    "en": [
+      "Detecting duplicates or keeping the unique ones",
+      "Checking membership many times (instead of `list.contains`)",
+      "Turning a catalog into something quickly searchable"
+    ]
+  },
+  "body": {
+    "es": "`list.contains` recorre la lista: O(n) por consulta. Un `HashSet` responde en O(1) en promedio, así que consultar n veces pasa de O(n²) a O(n).\n\nEl valor que devuelve `add` ya te dice si el elemento era nuevo: `if (!seen.add(x)) { /* repetido */ }` detecta la segunda aparición sin una consulta aparte.\n\nIgual que `HashMap`, no tiene orden. Para conservar el orden de inserción usa `LinkedHashSet`.",
+    "en": "`list.contains` walks the list: O(n) per query. A `HashSet` answers in O(1) on average, so querying n times goes from O(n²) to O(n).\n\nThe value `add` returns already tells you whether the element was new: `if (!seen.add(x)) { /* repeated */ }` detects the second appearance without a separate lookup.\n\nLike `HashMap`, it has no order. To keep insertion order use `LinkedHashSet`."
+  },
+  "example": {
+    "code": "import java.util.*;\n\npublic class Demo {\n    public static void main(String[] args) {\n        Set<String> seen = new HashSet<>();\n        for (String id : List.of(\"A\", \"B\", \"A\", \"C\", \"B\")) {\n            System.out.println(id + (seen.add(id) ? \" new\" : \" repeated\"));\n        }\n    }\n}",
+    "output": "A new\nB new\nA repeated\nC new\nB repeated",
+    "note": {
+      "es": "`add` devuelve `false` cuando el elemento ya estaba.",
+      "en": "`add` returns `false` when the element was already there."
+    }
+  },
+  "complexity": {
+    "es": "`add`, `contains`, `remove`: O(1) en promedio",
+    "en": "`add`, `contains`, `remove`: O(1) on average"
+  },
+  "traps": {
+    "es": [
+      "Usar `List.contains` dentro de un bucle: O(n²) sin darte cuenta",
+      "Esperar un orden al recorrer un `HashSet`",
+      "Olvidar que dos objetos «iguales» solo cuentan como uno si `equals` y `hashCode` coinciden"
+    ],
+    "en": [
+      "Using `List.contains` inside a loop: O(n²) without noticing",
+      "Expecting an order when iterating a `HashSet`",
+      "Forgetting that two \"equal\" objects only count as one if `equals` and `hashCode` agree"
+    ]
+  },
+  "sources": [
+    {
+      "title": "HashSet (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashSet.html"
+    },
+    {
+      "title": "Set (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html"
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

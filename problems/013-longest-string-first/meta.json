@@ -71,5 +71,69 @@
   "static_checks": {},
   "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
   "license": "CC-BY-4.0",
-  "origin": "original"
+  "origin": "original",
+  "io": {
+    "method": "longestFirst",
+    "returns": "String",
+    "params": [
+      {
+        "name": "arr",
+        "type": "String[]",
+        "desc": {
+          "es": "las cadenas a revisar (puede ser `null` o vacío)",
+          "en": "the strings to check (may be `null` or empty)"
+        }
+      }
+    ],
+    "desc": {
+      "es": "la primera cadena de longitud máxima, o `\"\"` si no hay ninguna",
+      "en": "the first string with the maximum length, or `\"\"` when there is none"
+    }
+  },
+  "constraints": {
+    "es": [
+      "`arr` puede ser `null` o vacío (el resultado es `\"\"`)",
+      "hasta un millón de cadenas: se espera O(n)",
+      "ante un empate gana la que aparece primero",
+      "no se debe modificar el arreglo"
+    ],
+    "en": [
+      "`arr` may be `null` or empty (the result is `\"\"`)",
+      "up to a million strings: O(n) is expected",
+      "on a tie the one that appears first wins",
+      "the array must not be modified"
+    ]
+  },
+  "examples": [
+    {
+      "input": [
+        "[\"cat\",\"elephant\",\"dog\",\"hippo\",\"bee\"]"
+      ],
+      "output": "\"elephant\"",
+      "explanation": {
+        "es": "`elephant` es la más larga.",
+        "en": "`elephant` is the longest."
+      }
+    },
+    {
+      "input": [
+        "[\"aaa\",\"bbb\",\"c\"]"
+      ],
+      "output": "\"aaa\"",
+      "explanation": {
+        "es": "`aaa` y `bbb` empatan: gana la primera.",
+        "en": "`aaa` and `bbb` tie: the first one wins."
+      }
+    },
+    {
+      "input": [
+        "null"
+      ],
+      "output": "\"\"",
+      "explanation": {
+        "es": "Un arreglo `null` devuelve la cadena vacía.",
+        "en": "A `null` array returns the empty string."
+      }
+    }
+  ]
 }

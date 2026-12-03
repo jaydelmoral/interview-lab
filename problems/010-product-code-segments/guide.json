@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "dynamic-programming",
+    "hash-set"
+  ],
+  "hints": [
+    {
+      "es": "Una estrategia voraz (tomar siempre el primer código que coincide) falla: con `cars` y `car`, `ca`, `rs`, tomar `car` deja una `s` imposible, pero `ca` + `rs` sí funciona. Hay que probar las particiones sin repetir trabajo.",
+      "en": "A greedy strategy (always take the first matching code) fails: with `cars` and `car`, `ca`, `rs`, taking `car` leaves an impossible `s`, but `ca` + `rs` works. You must try the splits without repeating work."
+    },
+    {
+      "es": "Define `dp[i]` = «el prefijo de longitud `i` se puede formar con códigos del catálogo». ¿Cuándo es verdadero `dp[i]`, sabiendo los `dp[j]` con `j < i`?",
+      "en": "Define `dp[i]` = \"the prefix of length `i` can be built from catalog codes\". When is `dp[i]` true, given the `dp[j]` with `j < i`?"
+    },
+    {
+      "es": "`dp[0] = true`. Para cada `i`, `dp[i]` es verdadero si existe un `j < i` con `dp[j]` verdadero y `code.substring(j, i)` en el catálogo. Pasa el catálogo a un `HashSet` para consultar en O(1). La respuesta es `dp[n]`.",
+      "en": "`dp[0] = true`. For each `i`, `dp[i]` is true if there is a `j < i` with `dp[j]` true and `code.substring(j, i)` in the catalog. Put the catalog in a `HashSet` to look up in O(1). The answer is `dp[n]`."
+    }
+  ],
+  "approach": {
+    "es": "Es **programación dinámica** sobre los prefijos: `dp[i]` indica si los primeros `i` caracteres se pueden formar. Un prefijo se forma si existe un corte `j` tal que el prefijo de longitud `j` ya se formaba y el trozo `code[j..i)` es un código del catálogo. El catálogo va en un `HashSet` para que cada consulta sea O(1) (el `substring` cuesta lo que mide).\n\nLa versión voraz o la recursiva sin memoria fallan o se vuelven exponenciales; la tabla evita recalcular los mismos prefijos.",
+    "en": "This is **dynamic programming** over the prefixes: `dp[i]` says whether the first `i` characters can be built. A prefix can be built if there is a cut `j` such that the prefix of length `j` could already be built and the piece `code[j..i)` is a catalog code. The catalog goes in a `HashSet` so each lookup is O(1) (the `substring` costs its length).\n\nThe greedy version, or recursion without memory, fails or turns exponential; the table avoids recomputing the same prefixes."
+  },
+  "complexity": {
+    "es": "Tiempo O(n²) · espacio O(n)",
+    "en": "Time O(n²) · space O(n)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

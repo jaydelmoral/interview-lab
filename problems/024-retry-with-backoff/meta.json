@@ -26,7 +26,8 @@
       "fail_why": "Espera o reintenta aunque la acción funcionó a la primera.",
       "fail_how": "Si action.get() no lanza, devuelve su valor de inmediato (incluso null) sin llamar a sleeper.",
       "fail_why_en": "It waits or retries even though the action worked the first time.",
-      "fail_how_en": "If action.get() does not throw, return its value right away (even null) without calling the sleeper."
+      "fail_how_en": "If action.get() does not throw, return its value right away (even null) without calling the sleeper.",
+      "sample": true
     },
     {
       "id": "recovers",

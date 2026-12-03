@@ -17,7 +17,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "grader"))
+sys.path.insert(0, str(ROOT))
 import grade as G  # noqa: E402
+from interview_lab.domain import guide as aids  # noqa: E402
 
 BRANDS = json.loads((ROOT / "tools" / "brands.json").read_text())
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
@@ -167,7 +169,100 @@ def validate(pdir: Path, run: bool):
                 err("the starter template already scores 100%: tests are too weak")
         except Exception as e:
             err(f"could not run the grader: {e}")
+    return issues + validate_aids(pdir, meta, run and not issues_have_error(issues), ref)
+
+
+def theory_ids():
+    """Ids of the built-in theory cards (and the ones in your workspace)."""
+    ids = set()
+    for base in (ROOT / "bank" / "theory", G.HOME / "theory"):
+        if base.is_dir():
+            ids |= {f.stem for f in base.glob("*.json")}
+    return ids
+
+
+def validate_aids(pdir: Path, meta: dict, run: bool, ref):
+    """What a student gets while practicing: the structured statement (`io`, `constraints`, `examples`) and the guide (hints, theory, solution)."""
+    issues = []
+    err = lambda m: issues.append(("ERROR", m))  # noqa: E731
+    warn = lambda m: issues.append(("WARN", m))  # noqa: E731
+    io = meta.get("io")
+    if io is not None:
+        params = io.get("params") if isinstance(io, dict) else None
+        if not isinstance(io, dict) or not isinstance(io.get("method"), str) or not isinstance(params, list) or not params \
+                or not all(isinstance(x, dict) and x.get("name") and x.get("type") for x in params) or not io.get("returns"):
+            err("io: needs `method`, `returns` and a list of `params` with name and type")
+        elif meta.get("files"):
+            err("io: only for a single method of one class, not for a multi-file exercise")
+        else:
+            examples = meta.get("examples")
+            if not isinstance(examples, list) or not examples:
+                warn("io without examples: the student has nothing to run until they type an input")
+            else:
+                for i, e in enumerate(examples, 1):
+                    if not (isinstance(e, dict) and isinstance(e.get("input"), list) and len(e["input"]) == len(params) and all(isinstance(x, str) for x in e["input"]) and isinstance(e.get("output"), str)):
+                        err(f"examples[{i}]: needs one text per parameter in `input` and a text `output`")
+                    elif not aids.localized(e.get("explanation"), "es") or not aids.localized(e.get("explanation"), "en"):
+                        warn(f"examples[{i}]: no explanation in both languages")
+            cs = meta.get("constraints")
+            if not isinstance(cs, dict) or not cs.get("es") or not cs.get("en") or len(cs["es"]) != len(cs["en"]):
+                warn("io without constraints in both languages (same number of items)")
+            if run and ref and not issues_have_error(issues) and isinstance(examples, list):
+                try:
+                    rep = G.play(pdir.name, ref[0], aids.default_cases(meta), "en")
+                    if not rep["compile"]["ok"]:
+                        err("examples: the reference does not compile")
+                    for i, r in enumerate(rep["results"], 1):
+                        if r["status"] != "passed":
+                            err(f"examples[{i}]: the reference gives {r.get('output')!r} (status {r['status']}{', ' + r['error'] if r.get('error') else ''}), the example says {r.get('expected')!r}")
+                except Exception as e:
+                    err(f"could not run the examples: {e}")
+    elif not meta.get("files") and not aids.sample_test_ids(meta):
+        warn("no `io` and no sample test (a test with id 'example'): the Run button has nothing to run")
+    gf = pdir / "guide.json"
+    if gf.exists():
+        try:
+            guide = json.loads(gf.read_text())
+        except Exception as e:
+            return issues + [("ERROR", f"guide.json is not valid JSON: {e}")]
+        for m in aids.guide_errors(guide, theory_ids()):
+            err("guide.json: " + m)
+        allow = {a.lower() for a in meta.get("lint_allow", [])}
+        lint_text(f"{pdir.name}/guide.json", json.dumps({k: v for k, v in guide.items() if k != "review"}, ensure_ascii=False), allow, issues)   # not the review stamp: its date looks like a phone number
+    elif meta.get("module") == "coding":
+        warn("no guide.json: this problem has no hints, theory or explained solution yet")
     return issues
+
+
+def validate_theory(run: bool):
+    """The theory cards: structure, both languages, official sources, and an example that compiles and prints what the card says."""
+    out = []
+    for base in (ROOT / "bank" / "theory", G.HOME / "theory"):
+        if not base.is_dir():
+            continue
+        for f in sorted(base.glob("*.json")):
+            issues = []
+            try:
+                card = json.loads(f.read_text())
+            except Exception as e:
+                out.append((f.stem, [("ERROR", f"not valid JSON: {e}")]))
+                continue
+            issues += [("ERROR", m) for m in aids.card_errors(card, f.stem)]
+            if isinstance(card, dict):                           # the words of the card, not its source links (docs.oracle.com is a source, not a brand mention) or its review stamp
+                lint_text(f"theory/{f.name}", json.dumps({k: v for k, v in card.items() if k not in ("sources", "review") and not (k == "example")} | ({"example_code": card["example"].get("code", "")} if isinstance(card.get("example"), dict) else {}), ensure_ascii=False), set(), issues)
+            ex = card.get("example") if isinstance(card, dict) else None
+            if run and not issues_have_error(issues) and isinstance(ex, dict):
+                d = Path(tempfile.mkdtemp(prefix="ilab-card-"))
+                (d / "Demo.java").write_text(ex["code"] + "\n")
+                c = G.subprocess.run(["javac", "-d", str(d), str(d / "Demo.java")], capture_output=True, text=True)
+                if c.returncode != 0:
+                    issues.append(("ERROR", "the example does not compile: " + c.stderr[:200]))
+                else:
+                    r = G.subprocess.run(["java", "-cp", str(d), "Demo"], capture_output=True, text=True, timeout=30)
+                    if r.stdout.rstrip("\n") != ex["output"]:
+                        issues.append(("ERROR", f"the example prints {r.stdout.rstrip(chr(10))!r} and the card says {ex['output']!r}"))
+            out.append((f.stem, issues))
+    return out
 
 
 def validate_sql(pdir: Path, meta: dict, run: bool):
@@ -297,6 +392,15 @@ def main():
         print(f"{'FAIL' if e else 'ok  '} {d.name}" + (f"  ({e} errors, {w} warnings)" if issues else ""))
         for lv, msg in issues:
             print(f"     {lv}: {msg}")
+    if not args and "--sql-only" not in sys.argv:
+        cards = validate_theory(run)
+        for name, issues in cards:
+            e = sum(1 for lv, _ in issues if lv == "ERROR")
+            errors += e; warns += sum(1 for lv, _ in issues if lv == "WARN")
+            print(f"{'FAIL' if e else 'ok  '} theory/{name}" + (f"  ({len(issues)} issues)" if issues else ""))
+            for lv, msg in issues:
+                print(f"     {lv}: {msg}")
+        print(f"\n{len(cards)} theory cards")
     print(f"\n{len(dirs)} problems, {errors} errors, {warns} warnings")
     return 1 if errors else 0
 

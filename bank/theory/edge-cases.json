@@ -1,0 +1,66 @@
+{
+  "id": "edge-cases",
+  "title": {
+    "es": "Casos borde: lo que rompe soluciones correctas",
+    "en": "Edge cases: what breaks correct solutions"
+  },
+  "tldr": {
+    "es": "Antes de enviar, prueba lo vacío, lo mínimo, lo repetido y los límites del tipo: ahí fallan casi todas las pruebas ocultas.",
+    "en": "Before submitting, try the empty, the minimal, the repeated and the limits of the type: that is where almost every hidden test fails."
+  },
+  "when": {
+    "es": [
+      "Siempre, antes de pulsar Enviar",
+      "El enunciado menciona `null`, vacío, negativos o «puede haber repetidos»",
+      "Un resultado se ve bien en el ejemplo pero falla en uno distinto"
+    ],
+    "en": [
+      "Always, before pressing Submit",
+      "The statement mentions `null`, empty, negatives or \"may have duplicates\"",
+      "A result looks right on the example but fails on a different one"
+    ]
+  },
+  "body": {
+    "es": "Haz una lista corta y pruébala a mano: entrada vacía o `null`, un solo elemento, todos iguales, ya ordenado y al revés, negativos y cero, el mayor y el menor valor del tipo, y el tamaño máximo (¿tu solución sigue siendo rápida?).\n\nJava tiene sorpresas conocidas: el resto conserva el signo del dividendo (`-3 % 2` es `-1`), `Math.abs(Integer.MIN_VALUE)` sigue siendo negativo y `int` se desborda en silencio.",
+    "en": "Make a short list and try it by hand: empty or `null` input, a single element, all equal, already sorted and reversed, negatives and zero, the largest and smallest value of the type, and the maximum size (is your solution still fast?).\n\nJava has well-known surprises: the remainder keeps the dividend's sign (`-3 % 2` is `-1`), `Math.abs(Integer.MIN_VALUE)` is still negative and `int` overflows silently."
+  },
+  "example": {
+    "code": "public class Demo {\n    public static void main(String[] args) {\n        System.out.println(-3 % 2);\n        System.out.println(Math.abs(Integer.MIN_VALUE));\n        String s = null;\n        System.out.println(\"null\".equals(s));\n        System.out.println(Integer.MAX_VALUE + 1);\n    }\n}",
+    "output": "-1\n-2147483648\nfalse\n-2147483648",
+    "note": {
+      "es": "Cuatro «sorpresas» de Java: el signo del resto, `abs` del mínimo, `null` no es el texto \"null\" y el desbordamiento.",
+      "en": "Four Java \"surprises\": the sign of the remainder, `abs` of the minimum, `null` is not the text \"null\" and overflow."
+    }
+  },
+  "complexity": {
+    "es": "No añade costo: son pruebas que haces tú, no código",
+    "en": "It adds no cost: these are tests you run, not code"
+  },
+  "traps": {
+    "es": [
+      "Probar solo el ejemplo del enunciado",
+      "Suponer que la entrada viene ordenada o sin repetidos si no lo dice",
+      "Olvidar `null` cuando el enunciado lo permite"
+    ],
+    "en": [
+      "Testing only the statement's example",
+      "Assuming the input is sorted or has no duplicates when it does not say so",
+      "Forgetting `null` when the statement allows it"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Math.abs (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html#abs(int)"
+    },
+    {
+      "title": "The Java Language Specification, 15.17.3: Remainder Operator %",
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-15.html#jls-15.17.3"
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

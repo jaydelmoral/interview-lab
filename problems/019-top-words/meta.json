@@ -84,5 +84,80 @@
   },
   "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
   "license": "CC-BY-4.0",
-  "origin": "original"
+  "origin": "original",
+  "io": {
+    "method": "topWords",
+    "returns": "List<String>",
+    "params": [
+      {
+        "name": "text",
+        "type": "String",
+        "desc": {
+          "es": "el texto de los tickets",
+          "en": "the text of the tickets"
+        }
+      },
+      {
+        "name": "k",
+        "type": "int",
+        "desc": {
+          "es": "cuántas palabras devolver",
+          "en": "how many words to return"
+        }
+      }
+    ],
+    "desc": {
+      "es": "las `k` palabras más frecuentes, en minúsculas, de más a menos frecuente (en empate, alfabético)",
+      "en": "the `k` most frequent words, in lower case, most frequent first (alphabetical on a tie)"
+    }
+  },
+  "constraints": {
+    "es": [
+      "una palabra es una secuencia de letras `a-z`/`A-Z`; todo lo demás separa palabras",
+      "no importan las mayúsculas: se devuelven en minúsculas",
+      "con `k <= 0` o sin palabras, el resultado es una lista vacía",
+      "hasta cientos de miles de palabras"
+    ],
+    "en": [
+      "a word is a run of letters `a-z`/`A-Z`; anything else separates words",
+      "case does not matter: words are returned in lower case",
+      "with `k <= 0` or no words, the result is an empty list",
+      "up to hundreds of thousands of words"
+    ]
+  },
+  "examples": [
+    {
+      "input": [
+        "\"login error login timeout login error refund\"",
+        "2"
+      ],
+      "output": "[\"login\",\"error\"]",
+      "explanation": {
+        "es": "`login` aparece 3 veces y `error` 2.",
+        "en": "`login` appears 3 times and `error` 2."
+      }
+    },
+    {
+      "input": [
+        "\"zebra pear kiwi apple\"",
+        "4"
+      ],
+      "output": "[\"apple\",\"kiwi\",\"pear\",\"zebra\"]",
+      "explanation": {
+        "es": "Todas empatan con 1: salen en orden alfabético.",
+        "en": "All tie with 1: they come out in alphabetical order."
+      }
+    },
+    {
+      "input": [
+        "\"a b b c c a b\"",
+        "3"
+      ],
+      "output": "[\"b\",\"a\",\"c\"]",
+      "explanation": {
+        "es": "`b` aparece 3 veces; `a` y `c` empatan con 2 y salen alfabéticamente.",
+        "en": "`b` appears 3 times; `a` and `c` tie with 2 and come out alphabetically."
+      }
+    }
+  ]
 }

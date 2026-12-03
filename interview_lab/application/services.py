@@ -4,12 +4,14 @@ from __future__ import annotations
 import base64
 import hashlib
 import logging
+import tempfile
 import threading
 import time
 from pathlib import Path
 
-from ..domain import analytics
+from ..domain import analytics, diagnostics
 from ..domain import exam as rules
+from ..domain import guide as aids
 from ..domain import profile
 from .errors import Forbidden, InvalidRequest, NotFound, Unprocessable
 from .ports import FetchError, GenerationError
@@ -282,7 +284,7 @@ class ExamService:
             state = self._state(exam["id"], attempt)
             if state["finished"]:
                 return state["finished"]
-            secs, missed = [], []
+            secs, missed, engaged = [], [], False             # engaged: at least one answer or one code submission in the whole simulation
             for x in sorted(sections, key=lambda x: x["section"]):
                 section = exam["sections"][x["section"]]
                 key, deadline = str(x["section"]), self._deadline(exam, state, x["section"])
@@ -291,16 +293,19 @@ class ExamService:
                 title = _txt(x.get("title"), 80) or rules.pick(section["title"], lang)
                 if rules.is_code_section(section):
                     res = rules.code_result(section, state["code"], self._points(section))
+                    engaged = engaged or any(rules.item_key(ref) in state["code"] for ref in section["items"])
                 else:                                        # never graded = nothing answered
                     report = state["sections"].get(str(x["section"])) or rules.grade_section(      # never closed: grade what the server holds
                         exam, x["section"], state["draft"].get(str(x["section"]), {}), self.catalog.resolve, lang)
                     res = {"score": report["score"], "max": report["max"], "correct": report["score"], "total": report["max"]}
+                    given = report.get("answers") if isinstance(report.get("answers"), dict) else state["draft"].get(str(x["section"]), {})
+                    engaged = engaged or any(v not in (None, "", [], {}) for v in given.values())
                     missed += rules.missed_items(exam, x["section"], report, self.catalog.resolve, title, lang)
                 pct = 100.0 * res["score"] / res["max"] if res["max"] else 0.0
                 secs.append({"module": section["module"], "title": title, "score": round(pct), "max": 100, "pct": round(pct, 1),
                              "correct": res["correct"], "total": res["total"], "allotted": section["minutes"],
                              "used": self._used_minutes(exam, state, x["section"])})
-            state["finished"] = self._store_run(exam, secs, missed)
+            state["finished"] = self._store_run(exam, secs, missed, abandoned=not engaged)
             self.attempts.save(exam["id"], attempt, state)
             return state["finished"]
 
@@ -312,16 +317,16 @@ class ExamService:
         end = state["closed"].get(str(idx)) or min(self.clock(), start + exam["sections"][idx]["minutes"] * 60)
         return round(max(0.0, end - start) / 60, 1)
 
-    def _store_run(self, exam: dict, sections: list, missed) -> dict:
+    def _store_run(self, exam: dict, sections: list, missed, abandoned: bool = False) -> dict:
         now = time.strftime("%Y-%m-%d %H:%M:%S")
         rec = {"exam": exam["id"], "when": now, "score": sum(x["score"] for x in sections),
                "max": sum(x["max"] for x in sections),
                "sections": [{"module": str(x.get("module", ""))[:30], "score": x["score"], "max": x["max"]} for x in sections]}
         self.exams.record_result(rec)
-        self._record_history(exam, now, sections, missed)
+        self._record_history(exam, now, sections, missed, abandoned)
         return rec
 
-    def _record_history(self, exam: dict, now: str, sections: list, missed) -> None:
+    def _record_history(self, exam: dict, now: str, sections: list, missed, abandoned: bool = False) -> None:
         """Best effort: the long-term history must never break finishing an exam."""
         if not self.history:
             return
@@ -332,7 +337,7 @@ class ExamService:
                 "exam_id": exam["id"], "finished_at": now, "title": exam.get("title"), "seniority": cfg.get("seniority"),
                 "language": cfg.get("language"), "version": cfg.get("version"), "total_minutes": exam.get("total_minutes"),
                 "overall_pct": round(sum(s["pct"] for s in secs) / len(secs), 2) if secs else 0.0,
-                "used_minutes": round(sum(s["used_min"] or 0 for s in secs), 2), "sections": secs,
+                "used_minutes": round(sum(s["used_min"] or 0 for s in secs), 2), "sections": secs, "abandoned": abandoned,
                 "missed": [_clean_missed(m) for m in (missed if isinstance(missed, list) else [])[:200] if isinstance(m, dict)]})
         except Exception:                                    # noqa: BLE001 - deliberate: log and move on
             log.exception("could not record exam history")
@@ -406,9 +411,10 @@ class BankService:
 class PracticeService:
     """Use cases of the free-practice screen: list/get problems, grade code on the JVM, grade the output quiz."""
 
-    def __init__(self, problems, grader, results, attempts_dir: Path, max_code: int, history=None, sql=None):
+    def __init__(self, problems, grader, results, attempts_dir: Path, max_code: int, history=None, sql=None, guides=None):
         self.problems, self.grader, self.results, self.history = problems, grader, results, history
         self.sql = sql                                      # the SQL grader: runs queries for the Run button and describes the tables
+        self.guides = guides                                # GuideService: what the page may offer to learn from (hints, theory, solution)
         self.attempts_dir, self.max_code, self._lock = Path(attempts_dir), max_code, threading.Lock()   # one grading at a time
 
     def list(self) -> list:
@@ -420,7 +426,43 @@ class PracticeService:
             raise NotFound("not found")
         if p.get("language") == "sql" and self.sql:
             p["tables"] = self.sql.describe(pid)
+        meta = self.problems.meta(pid) or {}
+        if p.get("kind", "code") == "code":
+            p["can_run"] = aids.can_run(meta)                # Java problems with a sample test get a Run button; SQL has its own
+            if self.guides:
+                p["aids"] = self.guides.aids(pid, meta, lang)
         return p
+
+    def run_code(self, pid, code, lang: str, cases=None) -> dict:
+        """The Run button for code. Nothing is stored and nothing counts.
+
+        Problems that declare `io` run typed inputs: the examples of the statement, or `cases` the student wrote (one JSON literal per parameter,
+        optionally with the output they expect). The others run their sample tests."""
+        meta = self.problems.meta(pid) if isinstance(pid, str) else None
+        if not meta or not aids.can_run(meta):
+            raise InvalidRequest("this problem cannot be run")
+        if not isinstance(code, str) or len(code) > self.max_code:
+            raise InvalidRequest("invalid code")
+        play = aids.can_play(meta)
+        if cases is not None and not play:
+            raise InvalidRequest("this problem does not take typed inputs")
+        if play:
+            try:
+                typed = aids.clean_cases(cases if cases is not None else aids.default_cases(meta), meta)
+            except ValueError as e:
+                raise InvalidRequest(str(e))
+        with self._lock, tempfile.TemporaryDirectory(prefix="ilab-run-") as tmp:      # same one-at-a-time rule as grading; the file is not kept
+            path = Path(tmp) / ("run.json" if meta.get("files") else "run.java")
+            path.write_text(code)
+            if play:
+                report = self.grader.play(pid, path, typed, lang)
+            else:
+                report = self.grader.grade(pid, path, lang, only=set(aids.sample_test_ids(meta)), capture=True)
+                report = {"problem": pid, "lang": lang, "mode": "tests", "compile": report["compile"], "timestamp": report.get("timestamp", ""),
+                          "results": [{"id": t["id"], "title": t["title"], "status": t.get("status", "passed" if t["passed"] else "failed"), "ms": t.get("ms", 0), "detail": t.get("detail", ""),
+                                       "stdout": t.get("stdout", ""), "stdout_cut": t.get("stdout_cut", False), **({"mem_kb": t["mem_kb"]} if "mem_kb" in t else {})} for t in report["tests"]]}
+        report["compile"] = report["compile"] | {"errors": diagnostics.parse_javac(report["compile"].get("message", ""))}
+        return report | {"run": True}
 
     def run_sql(self, pid, query) -> dict:
         """The Run button: the query on the visible data, nothing graded or stored."""
@@ -478,7 +520,61 @@ class PracticeService:
             path.write_text(code)
             report = self.grader.grade(pid, path, lang)
         self._log(report)
+        if isinstance(report.get("compile"), dict):
+            report["compile"] = report["compile"] | {"errors": diagnostics.parse_javac(report["compile"].get("message", ""))}
         return report
+
+
+# ------------------------------------------------------------------ learning aids
+class GuideService:
+    """Use cases of the learning aids: a problem's hints and solution, and the theory cards. Pure reading: nothing is stored here."""
+
+    def __init__(self, problems, theory):
+        self.problems, self.theory = problems, theory
+
+    def _card_title(self, cid: str, lang: str) -> str:
+        card = self.theory.get(cid)
+        return aids.localized(card["title"], lang) if card else cid
+
+    def aids(self, pid: str, meta: dict, lang: str) -> dict:
+        """What a page may know before the student asks: how many hints exist, which cards apply, whether there is an explained solution (`editorial`). No text is revealed."""
+        g = self.problems.guide(pid)
+        cards = aids.concepts_for(meta, g, set(self.theory.ids()))
+        return {"hints": len(g["hints"]) if g else 0, "editorial": bool(g and g["approach"]), "review": g["review"] if g else None,
+                "concepts": [{"id": c, "title": self._card_title(c, lang)} for c in cards]}
+
+    def hint(self, pid: str, n: int, lang: str) -> dict:
+        g = self.problems.guide(pid) if isinstance(pid, str) else None
+        if not g or not isinstance(n, int) or not 1 <= n <= len(g["hints"]):
+            raise NotFound("not found")
+        return {"n": n, "total": len(g["hints"]), "text": aids.localized(g["hints"][n - 1], lang)}
+
+    def solution(self, pid: str, lang: str) -> dict:
+        g = self.problems.guide(pid) if isinstance(pid, str) else None
+        if not g or not g["approach"]:
+            raise NotFound("not found")
+        return {"approach": aids.localized(g["approach"], lang), "complexity": aids.localized(g["complexity"], lang), "files": self.problems.reference_files(pid), "review": g["review"]}
+
+    def cards(self, lang: str) -> list:
+        out = []
+        for cid in self.theory.ids():
+            card = self.theory.get(cid)
+            if card:
+                out.append({"id": cid, "title": aids.localized(card["title"], lang), "tldr": aids.localized(card["tldr"], lang), "review": card["review"]})
+        return out
+
+    def card(self, cid, lang: str) -> dict:
+        if not isinstance(cid, str) or not aids.ID_RE.match(cid):
+            raise InvalidRequest("invalid card id")
+        card = self.theory.get(cid)
+        if not card:
+            raise NotFound("not found")
+        known = set(self.theory.ids())
+        using = []
+        for s in self.problems.list_summaries():
+            if s.get("kind", "code") == "code" and cid in aids.concepts_for({"tags": s.get("tags")}, self.problems.guide(s["id"]), known):
+                using.append({"id": s["id"], "title": s["title"], "language": s.get("language", "java")})
+        return aids.public_card(card, lang, using)
 
 
 # ------------------------------------------------------------------ history and analytics

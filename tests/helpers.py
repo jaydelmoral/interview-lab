@@ -19,9 +19,18 @@ class FakeGrader:
     def __init__(self):
         self.calls = []
 
-    def grade(self, pid, path, lang="es"):
+    def grade(self, pid, path, lang="es", only=None, capture=False):
         self.calls.append((pid, Path(path).read_text(), lang))
-        return {"problem": pid, "title": pid, "lang": lang, "timestamp": "t", "compile": {"ok": True, "message": ""}, "tests": [], "score": 5, "max": 10}
+        self.last_only, self.last_capture = only, capture
+        tests = [] if only is None else [{"id": t, "title": t, "category": "c", "points": 1, "passed": True, "ms": 1, "detail": "", "fail_why": "", "fail_how": "", "stdout": "hello", "stdout_cut": False} for t in sorted(only)]
+        return {"problem": pid, "title": pid, "lang": lang, "timestamp": "t", "compile": {"ok": True, "message": ""}, "tests": tests, "score": 5, "max": 10}
+
+    def play(self, pid, path, cases, lang="es"):
+        self.calls.append((pid, Path(path).read_text(), lang))
+        self.last_cases = cases
+        return {"problem": pid, "lang": lang, "mode": "cases", "compile": {"ok": True, "message": ""}, "timestamp": "t",
+                "results": [{"id": f"case-{i}", "title": f"Case {i}", "input": c["input"], "expected": c.get("expected"), "output": "1", "status": "passed" if c.get("expected") else "ran",
+                             "ms": 1, "stdout": "", "stdout_cut": False} for i, c in enumerate(cases, 1)]}
 
 
 class Client:

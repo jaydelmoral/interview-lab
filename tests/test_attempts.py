@@ -50,6 +50,10 @@ class ServerSideAttemptTest(unittest.TestCase):
     def runs(self):
         return self.c.get("/api/history")[1]["kpis"]["runs"]
 
+    def wrong(self):
+        """A real attempt that scores 0: an option that does not exist. (Sending nothing at all makes the run "abandoned", which is not counted.)"""
+        return {i["key"]: 99 for i in self.exam["sections"][self.sql]["items"]}
+
     def test_a_section_is_graded_once_per_attempt(self):
         keys = [i["key"] for i in self.exam["sections"][self.sql]["items"]]
         _, first = self.section({})                                   # empty answers: everything wrong
@@ -61,7 +65,7 @@ class ServerSideAttemptTest(unittest.TestCase):
         self.assertEqual(sum(1 for i in other["items"] if i["correct"]), other["score"])
 
     def test_finish_ignores_the_scores_the_client_reports(self):
-        self.section({})                                              # real score: 0 %
+        self.section(self.wrong())                                    # real score: 0 %
         before = self.runs()
         st, rec = self.finish([{"section": self.sql, "module": "sql", "score": 100, "max": 100, "pct": 100.0}])
         self.assertEqual(200, st, rec)
@@ -70,7 +74,7 @@ class ServerSideAttemptTest(unittest.TestCase):
         self.assertEqual(0.0, self.c.get("/api/history")[1]["kpis"]["last_overall"])
 
     def test_finishing_twice_stores_the_run_once(self):
-        self.section({})
+        self.section(self.wrong())
         sections = [{"section": self.sql, "module": "sql"}]
         before = self.runs()
         a, b = self.finish(sections)[1], self.finish(sections)[1]
@@ -82,7 +86,7 @@ class ServerSideAttemptTest(unittest.TestCase):
         self.assertEqual((200, 0), (st, rec["sections"][0]["score"]))
 
     def test_missed_questions_come_from_the_server(self):
-        self.section({})
+        self.section(self.wrong())
         self.finish([{"section": self.sql, "module": "sql"}], missed=[{"section": "x", "q": "forged", "expected": "forged"}])
         _, overview = self.c.get("/api/history")
         run = self.c.get(f"/api/history/runs/{max(r['id'] for r in overview['trend'])}")[1]
@@ -306,7 +310,7 @@ class ServerClockTest(unittest.TestCase):
     def test_time_used_is_measured_by_the_server(self):
         self.post("start", {"section": self.sql})
         self.clock.advance(150)                                       # 2.5 minutes
-        self.post("section", {"section": self.sql, "answers": {}})
+        self.post("section", {"section": self.sql, "answers": {i["key"]: 99 for i in self.exam["sections"][self.sql]["items"]}})
         self.assertEqual(200, self.post("finish", {"sections": [{"section": self.sql, "module": "sql", "used": 0.1}]})[0])    # the reported 0.1 is ignored
         run = self.c.get("/api/history")[1]["trend"][-1]
         detail = self.c.get(f"/api/history/runs/{run['id']}")[1]

@@ -63,5 +63,67 @@
   "static_checks": {},
   "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
   "license": "CC-BY-4.0",
-  "origin": "original"
+  "origin": "original",
+  "io": {
+    "method": "longestDistinctWindow",
+    "returns": "int",
+    "params": [
+      {
+        "name": "events",
+        "type": "String",
+        "desc": {
+          "es": "los códigos de evento, uno por carácter",
+          "en": "the event codes, one per character"
+        }
+      }
+    ],
+    "desc": {
+      "es": "la longitud del bloque consecutivo más largo sin códigos repetidos",
+      "en": "the length of the longest consecutive block with no repeated code"
+    }
+  },
+  "constraints": {
+    "es": [
+      "`events` puede ser vacía (el resultado es 0)",
+      "hasta cientos de miles de caracteres: se espera O(n)",
+      "los códigos distinguen mayúsculas de minúsculas"
+    ],
+    "en": [
+      "`events` may be empty (the result is 0)",
+      "up to hundreds of thousands of characters: O(n) is expected",
+      "codes are case sensitive"
+    ]
+  },
+  "examples": [
+    {
+      "input": [
+        "\"ABCADEB\""
+      ],
+      "output": "5",
+      "explanation": {
+        "es": "El bloque más largo sin repetir es `CADEB`.",
+        "en": "The longest block with no repeats is `CADEB`."
+      }
+    },
+    {
+      "input": [
+        "\"zzzz\""
+      ],
+      "output": "1",
+      "explanation": {
+        "es": "Cualquier par de letras iguales rompe el bloque: el máximo es 1.",
+        "en": "Any two equal letters break the block: the maximum is 1."
+      }
+    },
+    {
+      "input": [
+        "\"abba\""
+      ],
+      "output": "2",
+      "explanation": {
+        "es": "Al ver la segunda `a` el borde izquierdo no debe retroceder (la primera `a` ya quedó fuera).",
+        "en": "On the second `a` the left edge must not move backwards (the first `a` is already outside)."
+      }
+    }
+  ]
 }

@@ -73,5 +73,67 @@
   "static_checks": {},
   "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
   "license": "CC-BY-4.0",
-  "origin": "original"
+  "origin": "original",
+  "io": {
+    "method": "mergeWindows",
+    "returns": "int[][]",
+    "params": [
+      {
+        "name": "windows",
+        "type": "int[][]",
+        "desc": {
+          "es": "ventanas [inicio, fin], en cualquier orden",
+          "en": "windows [start, end], in any order"
+        }
+      }
+    ],
+    "desc": {
+      "es": "las ventanas fusionadas, ordenadas por inicio",
+      "en": "the merged windows, sorted by start"
+    }
+  },
+  "constraints": {
+    "es": [
+      "0 ≤ windows.length ≤ 200 000",
+      "cada ventana es [inicio, fin] con inicio ≤ fin",
+      "las ventanas pueden llegar en cualquier orden, incluso vacías"
+    ],
+    "en": [
+      "0 ≤ windows.length ≤ 200,000",
+      "each window is [start, end] with start ≤ end",
+      "windows may arrive in any order, and the array may be empty"
+    ]
+  },
+  "examples": [
+    {
+      "input": [
+        "[[9,12],[11,14],[16,18],[20,22]]"
+      ],
+      "output": "[[9,14],[16,18],[20,22]]",
+      "explanation": {
+        "es": "[9,12] y [11,14] se solapan y forman [9,14]; las otras dos quedan separadas.",
+        "en": "[9,12] and [11,14] overlap and become [9,14]; the other two stay apart."
+      }
+    },
+    {
+      "input": [
+        "[[8,10],[10,12]]"
+      ],
+      "output": "[[8,12]]",
+      "explanation": {
+        "es": "Las ventanas que solo se tocan en un extremo también se fusionan.",
+        "en": "Windows that only touch at an endpoint are merged too."
+      }
+    },
+    {
+      "input": [
+        "[[8,10],[1,3],[2,6]]"
+      ],
+      "output": "[[1,6],[8,10]]",
+      "explanation": {
+        "es": "La entrada no viene ordenada: hay que ordenar antes de fusionar.",
+        "en": "The input is not sorted: sort before merging."
+      }
+    }
+  ]
 }

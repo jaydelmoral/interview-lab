@@ -73,5 +73,78 @@
   },
   "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
   "license": "CC-BY-4.0",
-  "origin": "original"
+  "origin": "original",
+  "io": {
+    "method": "isBooked",
+    "returns": "boolean",
+    "params": [
+      {
+        "name": "seats",
+        "type": "int[]",
+        "desc": {
+          "es": "asientos reservados, de menor a mayor (puede haber repetidos)",
+          "en": "booked seats, sorted ascending (duplicates may appear)"
+        }
+      },
+      {
+        "name": "seat",
+        "type": "int",
+        "desc": {
+          "es": "el asiento que se consulta",
+          "en": "the seat being checked"
+        }
+      }
+    ],
+    "desc": {
+      "es": "`true` si el asiento ya está reservado",
+      "en": "`true` when the seat is already booked"
+    }
+  },
+  "constraints": {
+    "es": [
+      "0 ≤ seats.length ≤ 1 000 000; el arreglo nunca es `null`",
+      "`seats` está ordenado de menor a mayor y puede tener repetidos",
+      "se hacen muchas consultas sobre el mismo arreglo: importa el costo de cada una"
+    ],
+    "en": [
+      "0 ≤ seats.length ≤ 1,000,000; the array is never `null`",
+      "`seats` is sorted ascending and may have duplicates",
+      "many queries run against the same array: the cost of each one matters"
+    ]
+  },
+  "examples": [
+    {
+      "input": [
+        "[12,18,33,47]",
+        "33"
+      ],
+      "output": "true",
+      "explanation": {
+        "es": "33 está entre los asientos reservados.",
+        "en": "33 is among the booked seats."
+      }
+    },
+    {
+      "input": [
+        "[12,18,33,47]",
+        "20"
+      ],
+      "output": "false",
+      "explanation": {
+        "es": "20 no aparece en el arreglo.",
+        "en": "20 does not appear in the array."
+      }
+    },
+    {
+      "input": [
+        "[]",
+        "5"
+      ],
+      "output": "false",
+      "explanation": {
+        "es": "Un arreglo vacío no tiene asientos reservados.",
+        "en": "An empty array has no booked seats."
+      }
+    }
+  ]
 }

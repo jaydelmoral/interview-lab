@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "streams",
+    "edge-cases"
+  ],
+  "hints": [
+    {
+      "es": "Un número es par si dividirlo entre 2 no deja residuo. ¿Qué operador te da el residuo?",
+      "en": "A number is even if dividing it by 2 leaves no remainder. Which operator gives you the remainder?"
+    },
+    {
+      "es": "`r % 2 == 0` sirve también para negativos y cero. Cuidado: `r % 2 == 1` NO detecta impares negativos (`-3 % 2` vale `-1`), así que prueba la paridad contra 0.",
+      "en": "`r % 2 == 0` also works for negatives and zero. Careful: `r % 2 == 1` does NOT detect negative odd numbers (`-3 % 2` is `-1`), so test parity against 0."
+    },
+    {
+      "es": "`readings.stream().filter(r -> r % 2 == 0).collect(Collectors.toList())` crea una lista nueva, conserva el orden y no toca la entrada.",
+      "en": "`readings.stream().filter(r -> r % 2 == 0).collect(Collectors.toList())` creates a new list, keeps the order and does not touch the input."
+    }
+  ],
+  "approach": {
+    "es": "Un `filter` con `r % 2 == 0` y un `collect`. En Java el resto conserva el signo del dividendo (`-3 % 2 == -1`), por eso la prueba de paridad debe compararse con 0 y no con 1.\n\nEs O(n), crea una lista nueva y deja intacta la entrada.",
+    "en": "A `filter` with `r % 2 == 0` and a `collect`. In Java the remainder keeps the sign of the dividend (`-3 % 2 == -1`), so the parity test must compare with 0, not with 1.\n\nIt is O(n), creates a new list and leaves the input untouched."
+  },
+  "complexity": {
+    "es": "Tiempo O(n) · espacio O(n) por la lista nueva",
+    "en": "Time O(n) · space O(n) for the new list"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

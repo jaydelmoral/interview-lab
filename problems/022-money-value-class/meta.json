@@ -26,7 +26,8 @@
       "fail_why": "equals/hashCode no comparan por valor: dos Money iguales se tratan como distintos (por ejemplo, dentro de un HashSet).",
       "fail_how": "Sobrescribe equals y hashCode juntos con los mismos campos (moneda y centavos). Objects.equals y Objects.hash lo simplifican. equals debe aceptar null y otros tipos sin lanzar.",
       "fail_why_en": "equals/hashCode do not compare by value: two equal Money objects are treated as different (for example inside a HashSet).",
-      "fail_how_en": "Override equals and hashCode together with the same fields (currency and cents). Objects.equals and Objects.hash make it short. equals must accept null and other types without throwing."
+      "fail_how_en": "Override equals and hashCode together with the same fields (currency and cents). Objects.equals and Objects.hash make it short. equals must accept null and other types without throwing.",
+      "sample": true
     },
     {
       "id": "add",

@@ -11,7 +11,7 @@ import time
 import unittest
 from pathlib import Path
 
-from interview_lab.adapters.sqlite_history import SqliteHistory
+from interview_lab.adapters.sqlite_history import MIGRATIONS, SqliteHistory
 from interview_lab.adapters.web_fetcher import fetch
 from interview_lab.application.services import PracticeService
 from tests.helpers import ROOT, FakeGrader, RunningServer
@@ -59,8 +59,9 @@ class RequestHandlingTest(unittest.TestCase):
         self.assertEqual(0, self.c.get("/api/history")[1]["kpis"]["runs"])
         # scores sent by the client are ignored: a forged 100 % for a section nobody answered is stored as 0 %
         self.assertEqual(200, self.c.post(url, {"sections": [{"section": 0, "score": 500, "max": 100, "pct": 100}], "attempt": att})[0])
-        kpis = self.c.get("/api/history")[1]["kpis"]
-        self.assertEqual((1, 0.0), (kpis["runs"], kpis["best_overall"]))
+        data = self.c.get("/api/history")[1]
+        self.assertEqual((0, 1), (data["kpis"]["runs"], data["kpis"]["abandoned"]))              # nothing was answered: the run is abandoned and does not count...
+        self.assertEqual((0.0, True), (data["recent"][0]["overall"], data["recent"][0]["abandoned"]))   # ...and it is listed with 0 %, never with the forged 100 %
 
 
 class AttemptFilesTest(unittest.TestCase):
@@ -148,8 +149,8 @@ class HistoryStorageTest(unittest.TestCase):
     def test_migration_is_atomic_and_reopening_is_harmless(self):
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "ilab.db"
-            self.assertEqual(1, SqliteHistory(db).schema_version())
-            self.assertEqual(1, SqliteHistory(db).schema_version())                 # second start: nothing to do, no "table exists"
+            self.assertEqual(len(MIGRATIONS), SqliteHistory(db).schema_version())
+            self.assertEqual(len(MIGRATIONS), SqliteHistory(db).schema_version())   # second start: nothing to do, no "table exists"
             with sqlite3.connect(db) as c:
                 self.assertEqual(1, c.execute("SELECT count(*) FROM profiles").fetchone()[0])
 

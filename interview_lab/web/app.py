@@ -13,6 +13,7 @@ from ..adapters.config_grader import ConfigGrader
 from ..adapters.fs_catalog import FsCatalog
 from ..adapters.fs_problems import FsProblems
 from ..adapters.fs_repositories import FsAttemptRepository, FsBankRepository, FsExamRepository, JsonlLog
+from ..adapters.fs_theory import FsTheory
 from ..adapters.java_grader import JavaCodeGrader
 from ..adapters.offline_generator import OfflineQuestionGenerator
 from ..adapters.ollama_generator import OllamaQuestionGenerator
@@ -24,7 +25,7 @@ from ..adapters.sqlite_history import SqliteHistory
 from ..adapters.web_fetcher import SafeUrlFetcher
 from ..application.errors import AppError, Forbidden, InvalidRequest, NotFound, Unprocessable
 from ..application.ports import GenerationError
-from ..application.services import AnalysisService, BankService, ExamService, HistoryService, PracticeService
+from ..application.services import AnalysisService, BankService, ExamService, GuideService, HistoryService, PracticeService
 from ..config import Settings
 from .handlers import Handlers, Request, Response, build_routes, lang_of
 from .security import SECURITY_HEADERS, RequestGuard
@@ -59,11 +60,12 @@ def compose(settings: Settings, grader=None) -> Handlers:
             log.warning("AI generator disabled: %s", e)
     history = SqliteHistory(settings.home / "ilab.db")
     history.import_legacy(settings.home / "runs", settings.home / "exams")      # one-time, idempotent
+    guides = GuideService(problems, FsTheory(settings.root, settings.home))
     practice = PracticeService(problems, GraderRouter(problems, grader or JavaCodeGrader(settings.root, settings.home), sql_grader, ConfigGrader(problems)),
-                               JsonlLog(settings.home / "runs" / "results.jsonl"), settings.home / "runs" / "attempts", settings.max_code_bytes, history, sql_grader)
+                               JsonlLog(settings.home / "runs" / "results.jsonl"), settings.home / "runs" / "attempts", settings.max_code_bytes, history, sql_grader, guides)
     return Handlers(settings, AnalysisService(PdftotextExtractor()), ExamService(catalog, FsExamRepository(settings.home), FsAttemptRepository(settings.home), history, problems),
                     BankService(FsBankRepository(settings.home), SafeUrlFetcher(), generator, offline, settings.allow_fetch),
-                    practice, ai_enabled, generator.name, HistoryService(history), RuntimeCatalog(settings.root))
+                    practice, ai_enabled, generator.name, HistoryService(history), RuntimeCatalog(settings.root), guides)
 
 
 def make_server(settings: Settings, handlers: Handlers = None) -> ThreadingHTTPServer:

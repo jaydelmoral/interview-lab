@@ -1,0 +1,66 @@
+{
+  "id": "stack",
+  "title": {
+    "es": "Pila (último en entrar, primero en salir)",
+    "en": "Stack (last in, first out)"
+  },
+  "tldr": {
+    "es": "Una pila devuelve primero lo último que guardaste. Sirve cuando lo más reciente es lo primero que hay que resolver.",
+    "en": "A stack gives back first what you stored last. It fits when the most recent thing is the first one to resolve."
+  },
+  "when": {
+    "es": [
+      "Paréntesis y estructuras anidadas",
+      "Deshacer, retroceder o evaluar expresiones",
+      "Recorridos que necesitan «volver» al punto anterior"
+    ],
+    "en": [
+      "Brackets and nested structures",
+      "Undo, backtracking or expression evaluation",
+      "Traversals that must \"come back\" to the previous point"
+    ]
+  },
+  "body": {
+    "es": "En Java usa `ArrayDeque` a través de la interfaz `Deque`: `push`, `pop` y `peek` operan sobre el mismo extremo. La clase `Stack` es antigua y está sincronizada (más lenta), por eso se desaconseja.\n\n`pop` y `peek` sobre una pila vacía lanzan o devuelven `null` según el método (`pop` lanza `NoSuchElementException`, `peek` devuelve `null`): comprueba `isEmpty()` antes si el caso puede ocurrir.\n\nSi lo único que importa de la pila es su altura (un solo tipo de paréntesis), un contador la reemplaza y ahorra memoria.",
+    "en": "In Java use `ArrayDeque` through the `Deque` interface: `push`, `pop` and `peek` work on the same end. The `Stack` class is old and synchronized (slower), which is why it is discouraged.\n\n`pop` and `peek` on an empty stack throw or return `null` depending on the method (`pop` throws `NoSuchElementException`, `peek` returns `null`): check `isEmpty()` first if the case can happen.\n\nIf all that matters about the stack is its height (a single kind of bracket), a counter replaces it and saves memory."
+  },
+  "example": {
+    "code": "import java.util.*;\n\npublic class Demo {\n    public static void main(String[] args) {\n        Deque<String> undo = new ArrayDeque<>();\n        undo.push(\"type A\");\n        undo.push(\"type B\");\n        undo.push(\"delete\");\n        System.out.println(undo.pop());\n        System.out.println(undo.peek());\n        System.out.println(undo.size());\n    }\n}",
+    "output": "delete\ntype B\n2",
+    "note": {
+      "es": "Lo último que se hizo («delete») es lo primero que se deshace.",
+      "en": "The last thing done (\"delete\") is the first one undone."
+    }
+  },
+  "complexity": {
+    "es": "`push`, `pop`, `peek`: O(1)",
+    "en": "`push`, `pop`, `peek`: O(1)"
+  },
+  "traps": {
+    "es": [
+      "Usar la clase `Stack` en lugar de `ArrayDeque`",
+      "Hacer `pop` sin comprobar que la pila no esté vacía",
+      "Olvidar vaciar la pila al final: lo que queda suele ser un error (aperturas sin cerrar)"
+    ],
+    "en": [
+      "Using the `Stack` class instead of `ArrayDeque`",
+      "Calling `pop` without checking that the stack is not empty",
+      "Forgetting to check the stack at the end: what is left is usually an error (unclosed openings)"
+    ]
+  },
+  "sources": [
+    {
+      "title": "Deque (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Deque.html"
+    },
+    {
+      "title": "ArrayDeque (Java 21)",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayDeque.html"
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}

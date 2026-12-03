@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "hash-map",
+    "big-o"
+  ],
+  "hints": [
+    {
+      "es": "Para cada precio, ¿cuál es el otro precio que necesitas exactamente?",
+      "en": "For each price, which exact other price do you need?"
+    },
+    {
+      "es": "Si ya viste ese otro precio antes, tienes la pareja. Guarda en un mapa los precios vistos con su índice: preguntar «¿ya lo vi?» cuesta O(1) en lugar de recorrer todo el arreglo.",
+      "en": "If you have already seen that other price, you have the pair. Store the prices you have seen, with their index, in a map: asking \"have I seen it?\" costs O(1) instead of scanning the array."
+    },
+    {
+      "es": "Recorre una sola vez: para cada `i`, busca `balance - prices[i]` en el mapa; si está, devuelve su índice y `i`; si no, guarda `prices[i] → i`. Consulta antes de guardar, así no reutilizas el mismo artículo. Si terminas sin pareja, lanza `IllegalArgumentException`.",
+      "en": "Walk once: for each `i`, look up `balance - prices[i]` in the map; if it is there, return its index and `i`; if not, store `prices[i] → i`. Look up before storing so you never reuse the same item. If you finish without a pair, throw `IllegalArgumentException`."
+    }
+  ],
+  "approach": {
+    "es": "La fuerza bruta compara todas las parejas: O(n²), inviable con 200 000 artículos. En cambio, con un `HashMap<Integer, Integer>` de «precio → índice» se hace una sola pasada: para cada artículo se busca su complemento `balance - precio` entre los ya vistos.\n\nSe consulta antes de insertar para no emparejar un artículo consigo mismo, y los precios repetidos funcionan porque la pareja se encuentra cuando llega el segundo.",
+    "en": "Brute force compares every pair: O(n²), unworkable with 200,000 items. A `HashMap<Integer, Integer>` of \"price → index\" does it in one pass: for each item, its complement `balance - price` is looked up among the items already seen.\n\nIt looks up before inserting so an item is never paired with itself, and repeated prices work because the pair is found when the second one arrives."
+  },
+  "complexity": {
+    "es": "Tiempo O(n) · espacio O(n)",
+    "en": "Time O(n) · space O(n)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-02"
+  }
+}
