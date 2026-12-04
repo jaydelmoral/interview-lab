@@ -59,6 +59,7 @@ def top_keys(src, lang):
 JS = (ROOT / "web" / "assessment.js").read_text(encoding="utf-8")
 COMMON_JS = (ROOT / "web" / "common.js").read_text(encoding="utf-8")
 HISTORY_JS = (ROOT / "web" / "history.js").read_text(encoding="utf-8")
+EXAM_JS = (ROOT / "web" / "exam.js").read_text(encoding="utf-8")
 LANDING_JS = (ROOT / "web" / "landing.js").read_text(encoding="utf-8")
 
 
@@ -91,7 +92,7 @@ class AssessmentPagesTest(unittest.TestCase):
         self.assertIn("if (Assessment.is(EXAM)) return Assessment.start(", exam_js)
 
     def test_both_languages_have_the_same_texts(self):
-        for name, src in (("assessment.js", JS), ("history.js", HISTORY_JS)):
+        for name, src in (("assessment.js", JS), ("history.js", HISTORY_JS), ("exam.js", EXAM_JS)):
             with self.subTest(name):
                 es, en = top_keys(src, "es"), top_keys(src, "en")
                 self.assertEqual(sorted(es), sorted(en))
@@ -106,6 +107,10 @@ class AssessmentPagesTest(unittest.TestCase):
             with self.subTest(lang):
                 known = set(top_keys(JS, lang)) | _strings(COMMON_JS, lang)
                 self.assertEqual(set(), asked - known)
+        asked_exam = set(re.findall(r"T\('([A-Za-z0-9_]+)'\)", EXAM_JS)) | {"stTime", "stClosed"}     # the last two are chosen with a condition
+        for lang in ("es", "en"):                                   # the section menu and the rest of the exam page
+            known = set(top_keys(EXAM_JS, lang)) | _strings(COMMON_JS, lang)
+            self.assertEqual(set(), asked_exam - known, lang)
         for lang in ("es", "en"):                                   # the landing builder
             known = _strings(LANDING_JS, lang) | _strings(COMMON_JS, lang)
             asked_landing = set(re.findall(r"T\('(a[A-Z][A-Za-z0-9]*)'\)", LANDING_JS)) | {"c5t", "c5p"}

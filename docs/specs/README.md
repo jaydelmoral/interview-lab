@@ -26,5 +26,6 @@ Small fixes (a typo, a one-line bug) do not need a spec.
 | [0004](0004-microservices-and-containers.md) | Microservices project exercises and a Docker / Kubernetes module | Done* |
 | [0005](0005-guided-practice.md) | Practice workspace (phase 1): Run vs Submit, typed inputs, hints, theory, modes, abandoned runs | Done, checked in a browser (merge pending) |
 | [0006](0006-assessment-mode.md) | Assessment mode (phase 2): four tasks, one clock, scaled score, optional integrity information | Done, checked in a browser (merge pending) |
+| [0007](0007-free-section-order.md) | Free section order: a section menu, completed sections, review and edit while there is time | Done, checked in a browser (merge pending) |
 
-Order of work: 0001 → 0002 → 0003 → 0004 → 0005 → 0006. Each batch ends merged to `main` only after its acceptance criteria pass and the owner has seen it in a real browser.
+Order of work: 0001 → 0002 → 0003 → 0004 → 0005 → 0006 → 0007. Each batch ends merged to `main` only after its acceptance criteria pass and the owner has seen it in a real browser.

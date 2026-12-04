@@ -17,7 +17,7 @@ Technical interviews fail for predictable reasons: no IDE, time pressure, forgot
 ## Features
 - **Tailored simulations:** local analysis (no AI, no internet) of a CV or job description → detects seniority, language/version and modules; you adjust.
 - **Modules:** coding and Big O, "predict the output" (Java 8–21), SQL, QA (TDD and BDD), microservices, DevOps, architecture, security, Unix. *(AI/LLMs: coming soon.)*
-- **Timer per section** (standard, tight −20%, relaxed +25%), resumable.
+- **Timer per section** (standard, tight −20%, relaxed +25%), resumable. A **section menu** lets you start with the section you prefer, mark sections completed and **review and edit** them while their time lasts.
 - **Real grader:** compiles and runs hidden tests on a JVM, with timings, and explains *what failed, why, and how to improve*.
 - **Guided practice:** **Run** tries your code on the examples or on your own inputs (without spending a submission), a console with expected vs obtained, errors with their line, and hints, theory and an explained solution in Learn mode (locked in Interview mode).
 - **General coding assessment:** a few tasks of rising difficulty under **one clock**, free navigation, autosave, partial credit and a score from 0 to 600 with **its own documented formula**; optional, informational integrity counters (no proctoring: no text is stored and nothing leaves your machine).

@@ -110,6 +110,12 @@ class Handlers:
     def exam_events(self, req: Request):
         return self.exams.record_integrity(req.params["id"], req.body.get("attempt"), req.body.get("counters"))
 
+    def exam_complete(self, req: Request):
+        return self.exams.complete_section(req.params["id"], req.body.get("section"), req.body.get("attempt"))
+
+    def exam_progress(self, req: Request):
+        return self.exams.progress(req.params["id"], req.query.get("attempt"))
+
     def assessment_plan(self, req: Request):
         def num(name, default):
             v = req.query.get(name)
@@ -211,6 +217,7 @@ def build_routes(h: Handlers) -> list:
         r("GET", "/api/exams", h.exams_list),
         r("GET", "/api/assessment/plan", h.assessment_plan),
         r("GET", r"/api/exams/(?P<id>[^/]+)", h.exam_get),
+        r("GET", r"/api/exams/(?P<id>[^/]+)/progress", h.exam_progress),
         r("GET", "/api/banks", h.banks_list),
     r("GET", "/api/runtimes", h.runtimes_list),
     r("GET", "/api/history", h.history_overview),
@@ -219,6 +226,7 @@ def build_routes(h: Handlers) -> list:
         r("POST", "/api/exams", h.exam_create),
         r("POST", r"/api/exams/(?P<id>[^/]+)/section", h.exam_section),
         r("POST", r"/api/exams/(?P<id>[^/]+)/start", h.exam_start),
+        r("POST", r"/api/exams/(?P<id>[^/]+)/complete", h.exam_complete),
         r("POST", r"/api/exams/(?P<id>[^/]+)/answers", h.exam_answers),
         r("POST", r"/api/exams/(?P<id>[^/]+)/code", h.exam_code, 100_000),
         r("POST", r"/api/exams/(?P<id>[^/]+)/events", h.exam_events),

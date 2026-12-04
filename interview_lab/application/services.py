@@ -179,7 +179,7 @@ class ExamService:
     def _state(self, exam_id: str, attempt: str) -> dict:
         state = self.attempts.load(exam_id, attempt) or {}
         for k, empty in (("sections", {}), ("code", {}), ("finished", None), ("started", {}), ("closed", {}), ("draft", {}),
-                          ("code_draft", {}), ("code_last", {}), ("options", {}), ("integrity", None), ("submitted", None)):
+                          ("code_draft", {}), ("code_last", {}), ("options", {}), ("integrity", None), ("submitted", None), ("done", {})):
             state.setdefault(k, empty)                       # section number -> value; older files may lack the timing parts
         return state
 
@@ -199,6 +199,58 @@ class ExamService:
         if self.clock() > deadline + GRACE_SECONDS:
             raise InvalidRequest("the time for this section is over")
         return deadline
+
+    @staticmethod
+    def _closing_time(state: dict, key: str, deadline: float, now: float) -> float:
+        """When a section stops counting as work: when the person last completed it, else now; never after its deadline."""
+        return min(state["done"].get(key, now), now, deadline)
+
+    def complete_section(self, exam_id: str, idx, attempt) -> dict:
+        """The person says they are done with a section (spec 0007). It is not closed: it stays editable until its time is over, the person
+        closes it, or the simulation ends. Asking again just moves the moment of the last completion."""
+        exam = self._load(exam_id)
+        attempt = self._attempt(attempt)
+        if not isinstance(idx, int) or isinstance(idx, bool) or not 0 <= idx < len(exam["sections"]):
+            raise InvalidRequest("invalid request")
+        if assessment.is_assessment(exam):
+            raise InvalidRequest("an assessment is finished as a whole")
+        with self._lock:
+            state = self._state(exam["id"], attempt)
+            if state["finished"]:
+                raise InvalidRequest("this attempt is already finished")
+            self._open_section(exam, state, idx)               # started, not closed and not out of time
+            state["done"][str(idx)] = self.clock()
+            self.attempts.save(exam["id"], attempt, state)
+            return self._section_view(exam, state, idx)
+
+    def progress(self, exam_id: str, attempt) -> dict:
+        """The state of every section of an attempt, from the server's clock and what it holds (the menu of a simulation is built from this)."""
+        exam = self._load(exam_id)
+        attempt = self._attempt(attempt)
+        with self._lock:
+            state = self._state(exam["id"], attempt)
+            return {"finished": bool(state["finished"]), "sections": [self._section_view(exam, state, i) for i in range(len(exam["sections"]))]}
+
+    def _section_view(self, exam: dict, state: dict, idx: int) -> dict:
+        """`new` (never opened), `open` (being worked on), `done` (completed, still editable) or `closed` (final: `reason` says whether the time ran out)."""
+        section, key, now = exam["sections"][idx], str(idx), self.clock()
+        out = {"section": idx, "minutes": section["minutes"], "state": "new", "remaining_ms": None, "used_min": self._used_minutes(exam, state, idx)}
+        start = state["started"].get(key)
+        if start is None:
+            return out
+        deadline = start + section["minutes"] * 60
+        closed_at = state["closed"].get(key)
+        if closed_at is not None or now >= deadline:
+            out |= {"state": "closed", "remaining_ms": 0, "reason": "closed" if closed_at is not None and closed_at < deadline - 1 else "time"}
+            if rules.is_code_section(section):                  # code is graded as it is submitted: the best of each exercise is already known
+                res = rules.code_result(section, state["code"], self._points(section))
+                out["pct"] = round(100 * res["score"] / res["max"]) if res["max"] else 0
+            elif key in state["sections"]:
+                rep = state["sections"][key]
+                out["pct"] = round(100 * rep["score"] / rep["max"]) if rep.get("max") else 0
+            return out                                          # a question section nobody graded yet has no `pct`: the page closes it
+        out |= {"state": "done" if key in state["done"] else "open", "remaining_ms": max(0, int((deadline - now) * 1000))}
+        return out
 
     def start_section(self, exam_id: str, idx, attempt, integrity=None) -> dict:
         """Starts the clock of a section (once: asking again after a reload returns the same deadline) and says how much time is left.
@@ -298,7 +350,7 @@ class ExamService:
             if now > deadline + GRACE_SECONDS:               # too late to trust what the browser says now: close the section as it was left
                 answers = state["draft"].get(key, {})
             report = state["sections"][key] = self._grade(exam, idx, answers, lang) | {"answers": answers}   # the page shows exactly what was graded
-            state["closed"][key] = min(now, deadline)
+            state["closed"][key] = self._closing_time(state, key, deadline, now)
             self.attempts.save(exam["id"], attempt, state)
             return report
 
@@ -442,7 +494,7 @@ class ExamService:
                 section = exam["sections"][x["section"]]
                 key, deadline = str(x["section"]), self._deadline(exam, state, x["section"])
                 if deadline is not None and key not in state["closed"]:
-                    state["closed"][key] = min(self.clock(), deadline)       # finishing closes any section still open (e.g. a code section)
+                    state["closed"][key] = self._closing_time(state, key, deadline, self.clock())   # finishing closes any section still open (e.g. a code section)
                 title = _txt(x.get("title"), 80) or rules.pick(section["title"], lang)
                 if rules.is_code_section(section):
                     res = rules.code_result(section, state["code"], self._points(section))
@@ -456,7 +508,8 @@ class ExamService:
                     res = {"score": report["score"], "max": report["max"], "correct": report["score"], "total": report["max"]}
                     given = report.get("answers") if isinstance(report.get("answers"), dict) else state["draft"].get(str(x["section"]), {})
                     engaged = engaged or any(v not in (None, "", [], {}) for v in given.values())
-                    missed += rules.missed_items(exam, x["section"], report, self.catalog.resolve, title, lang)
+                    if deadline is not None:                      # a section never opened was never seen: its questions are not "missed" topics
+                        missed += rules.missed_items(exam, x["section"], report, self.catalog.resolve, title, lang)
                 pct = 100.0 * res["score"] / res["max"] if res["max"] else 0.0
                 secs.append({"module": section["module"], "title": title, "score": round(pct), "max": 100, "pct": round(pct, 1),
                              "correct": res["correct"], "total": res["total"], "allotted": section["minutes"],
@@ -470,7 +523,7 @@ class ExamService:
         start = state["started"].get(str(idx))
         if start is None:
             return 0.0
-        end = state["closed"].get(str(idx)) or min(self.clock(), start + exam["sections"][idx]["minutes"] * 60)
+        end = state["closed"].get(str(idx)) or self._closing_time(state, str(idx), start + exam["sections"][idx]["minutes"] * 60, self.clock())
         return round(max(0.0, end - start) / 60, 1)
 
     def _store_run(self, exam: dict, sections: list, missed, abandoned: bool = False, assessed=None) -> dict:

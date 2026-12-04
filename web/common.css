@@ -613,3 +613,12 @@ mark.df{background:color-mix(in srgb,var(--bad) 45%,transparent);color:inherit;b
 .hrow.a-cat .n{white-space:normal}
 #asHow summary{cursor:pointer;font-size:15px}
 @media print{.a-toasts{display:none!important}}
+
+/* ---------- section menu of a simulation (spec 0007) ---------- */
+.chip.st-new{color:var(--muted)}
+.chip.st-open{border-color:var(--accent);color:var(--accent-text)}
+.chip.st-done{border-color:var(--ok);color:var(--ok);background:var(--okbg)}
+.chip.st-closed{border-color:var(--line-strong);color:var(--fg)}
+.chip.st-time{border-color:var(--bad);color:var(--bad);background:var(--badbg)}
+.list .item .row button{padding:6px 16px;font-size:14px}
+.note.ok{border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:var(--okbg)}

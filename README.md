@@ -17,7 +17,7 @@ Las entrevistas técnicas fallan por razones previsibles: no tener IDE, la presi
 ## Características
 - **Simulacros a la medida:** análisis local (sin IA ni internet) de CV o vacante → detecta seniority, lenguaje/versión y módulos; tú ajustas.
 - **Módulos:** código y Big O, "predice la salida" (Java 8–21), SQL, QA (TDD y BDD), microservicios, DevOps, arquitectura, seguridad, Unix. *(IA/LLMs: próximamente.)*
-- **Temporizador por sección** (estándar, exigente −20 %, relajado +25 %), reanudable.
+- **Temporizador por sección** (estándar, exigente −20 %, relajado +25 %), reanudable. Un **menú de secciones** te deja empezar por la que prefieras, marcar secciones como completadas y **revisarlas y editarlas** mientras dure su tiempo.
 - **Calificador real:** compila y ejecuta pruebas ocultas en una JVM, con tiempos, y explica *qué falló, por qué y cómo mejorar*.
 - **Práctica guiada:** **Ejecutar** prueba tu código con los ejemplos o con tus propias entradas (sin gastar un envío), consola con lo esperado y lo obtenido, errores con su línea, y pistas, teoría y una solución explicada en modo Aprender (bloqueadas en modo Entrevista).
 - **Evaluación general de código:** varias tareas de dificultad creciente con **un solo reloj**, navegación libre, autoguardado, crédito parcial y un puntaje de 0 a 600 con una **fórmula propia y documentada**; contadores de integridad opcionales e informativos (sin vigilancia: no se guarda ningún texto ni sale nada de tu equipo).
