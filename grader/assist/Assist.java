@@ -14,10 +14,14 @@ import java.util.*;
 
    It only ANALYSES. The sources live in memory and are parsed and type-checked by the JDK's own compiler API with annotation
    processing off; nothing is written to disk, nothing the person wrote is loaded or run. The compiler is told to carry on after
-   errors because the code is half-written while someone types. Needs a JDK 17 or newer (the one the grader already requires). */
+   errors because the code is half-written while someone types. Needs a JDK 17 or newer (the one the grader already requires).
+
+   Operations: complete, signature, hover (spec 0008) and diagnostics (spec 0009, ADR-0031: the compiler's errors for the open file, with the
+   imports that would fix an unresolved class). Suggestions also carry the import of a standard class that is not imported yet. */
 public class Assist {
     static final String MARK = "__ilab__";
     static final int MAX_ITEMS = 500;
+    static final int MAX_DIAGS = 50;
 
     // ------------------------------------------------------------------------------------------------ protocol
     public static void main(String[] args) throws Exception {
@@ -75,11 +79,13 @@ public class Assist {
             if (s.name.equals(file)) cur = s;
         }
         if (cur == null) throw new IllegalArgumentException("file");
-        int offset = Math.max(0, Math.min(((Number) req.get("offset")).intValue(), cur.text.length()));
+        Number given = (Number) req.get("offset");                                       // diagnostics has no cursor
+        int offset = given == null ? 0 : Math.max(0, Math.min(given.intValue(), cur.text.length()));
         switch (str(req.get("op"))) {
             case "complete": return complete(srcs, cur, offset);
             case "signature": return signature(srcs, cur, offset);
             case "hover": return hover(srcs, cur, offset);
+            case "diagnostics": return diagnostics(srcs, cur);
             default: throw new IllegalArgumentException("op");
         }
     }
@@ -88,6 +94,9 @@ public class Assist {
         String code = "import java.util.*;\nclass Warm { int f(List<String> xs) { xs.\n return 0; } }\n";
         Src s = new Src("Warm.java", code);
         complete(List.of(s), s, code.indexOf("xs.") + 3);
+        String bad = "class Warm2 { List<String> xs = new ArrayList<>(); int g() { return y; } }\n";    // an unresolved class: this builds the import index too
+        Src b = new Src("Warm2.java", bad);
+        diagnostics(List.of(b), b);
     }
 
     // ------------------------------------------------------------------------------------------------ the compiler
@@ -126,23 +135,43 @@ public class Assist {
         }
     }
 
-    static Analysis analyze(List<Src> srcs) throws IOException {
+    /* Parses the sources; the compiler's messages go to `sink`. Type-checking is a separate step (attribute): the diagnostics skip it when
+       the open file has syntax errors. */
+    static Analysis open(List<Src> srcs, DiagnosticListener<JavaFileObject> sink) throws IOException {
         JavaCompiler jc = ToolProvider.getSystemJavaCompiler();
         if (jc == null) throw new IllegalStateException("no compiler");
         Analysis a = new Analysis();
-        DiagnosticListener<JavaFileObject> sink = d -> { };
-        a.fm = jc.getStandardFileManager(sink, null, StandardCharsets.UTF_8);
-        a.task = (JavacTask) jc.getTask(null, a.fm, sink, List.of("-proc:none", "-XDshould-stop.ifError=FLOW"), null, srcs);
-        for (CompilationUnitTree cu : a.task.parse()) {
-            for (Src s : srcs) {
-                if (cu.getSourceFile().toUri().equals(s.toUri())) a.units.put(s, cu);       // the compiler hands back a wrapper, not our object
+        try {
+            a.fm = jc.getStandardFileManager(d -> { }, null, StandardCharsets.UTF_8);
+            a.task = (JavacTask) jc.getTask(null, a.fm, sink, List.of("-proc:none", "-XDshould-stop.ifError=FLOW"), null, srcs);
+            for (CompilationUnitTree cu : a.task.parse()) {
+                for (Src s : srcs) {
+                    if (cu.getSourceFile().toUri().equals(s.toUri())) a.units.put(s, cu);   // the compiler hands back a wrapper, not our object
+                }
             }
+        } catch (Throwable e) {
+            a.close();
+            throw e;
         }
+        return a;
+    }
+
+    static void attribute(Analysis a) throws IOException {
         a.task.analyze();
         a.trees = Trees.instance(a.task);
         a.els = a.task.getElements();
         a.types = a.task.getTypes();
         a.sp = a.trees.getSourcePositions();
+    }
+
+    static Analysis analyze(List<Src> srcs) throws IOException {
+        Analysis a = open(srcs, d -> { });
+        try {
+            attribute(a);
+        } catch (Throwable e) {
+            a.close();
+            throw e;
+        }
         return a;
     }
 
@@ -418,7 +447,7 @@ public class Assist {
         try (Analysis a = analyze(srcs)) {
             CompilationUnitTree cu = a.units.get(cur);
             if (dot) members(a, cu, items);
-            else scope(a, cu, items, typesOnly);
+            else scope(a, cu, items, typesOnly, prefix, t, ps);
         } finally {
             cur.text = t;
         }
@@ -522,7 +551,7 @@ public class Assist {
     }
 
     /* ---- while typing a name */
-    static void scope(Analysis a, CompilationUnitTree cu, List<Map<String, Object>> items, boolean typesOnly) {
+    static void scope(Analysis a, CompilationUnitTree cu, List<Map<String, Object>> items, boolean typesOnly, String prefix, String text, int wordStart) {
         new TreePathScanner<Void, Void>() {
             boolean done;
 
@@ -530,7 +559,7 @@ public class Assist {
             public Void visitIdentifier(IdentifierTree t, Void v) {
                 if (!done && t.getName().contentEquals(MARK)) {
                     done = true;
-                    scopeItems(a, cu, getCurrentPath(), items, typesOnly);
+                    scopeItems(a, cu, getCurrentPath(), items, typesOnly, prefix, text, wordStart);
                 }
                 return null;
             }
@@ -548,7 +577,7 @@ public class Assist {
             || k == ElementKind.RESOURCE_VARIABLE || k == ElementKind.BINDING_VARIABLE;
     }
 
-    static void scopeItems(Analysis a, CompilationUnitTree cu, TreePath at, List<Map<String, Object>> items, boolean typesOnly) {
+    static void scopeItems(Analysis a, CompilationUnitTree cu, TreePath at, List<Map<String, Object>> items, boolean typesOnly, String prefix, String text, int wordStart) {
         Scope s0;
         try {
             s0 = a.trees.getScope(at);
@@ -570,6 +599,7 @@ public class Assist {
             }
         }
         addVisibleTypes(a, cu, items, seen);
+        addImportable(a, cu, items, seen, prefix, typesOnly, text, wordStart);
         if (typesOnly) return;
         // fields, methods and member types of the enclosing classes
         ExecutableElement method = s0.getEnclosingMethod();
@@ -835,7 +865,7 @@ public class Assist {
 
     static Map<String, Object> describe(Analysis a, TreePath path) {
         Element el = a.trees.getElement(path);
-        if (el == null) return null;
+        if (el == null || el.asType().getKind() == TypeKind.ERROR) return null;           // an unknown name: the underline says so, hover has nothing to add
         TypeMirror tm = a.trees.getTypeMirror(path);
         String text, from = "";
         ElementKind k = el.getKind();
@@ -859,6 +889,184 @@ public class Assist {
         h.put("text", text);
         if (!from.isEmpty()) h.put("from", from);
         return h;
+    }
+
+    // ------------------------------------------------------------------------------------------------ errors and imports (spec 0009)
+    /* The public types of the standard packages that a person practising for an interview imports, most common first: the order is the
+       rank, so java.util.Date comes before java.sql.Date. java.lang needs no import; AWT and Swing are left out on purpose. */
+    static final String[] IMPORT_PACKAGES = {
+        "java.util", "java.util.function", "java.util.stream", "java.util.concurrent", "java.util.concurrent.atomic", "java.util.concurrent.locks",
+        "java.util.regex", "java.io", "java.nio.file", "java.nio.charset", "java.nio", "java.time", "java.time.format", "java.time.temporal",
+        "java.math", "java.text", "java.net", "java.net.http", "java.util.logging", "java.sql", "java.security"};
+    /* Dropped on purpose: the single-file exercises are always Solution.java whatever the class is called, and the grader names the file itself. */
+    static final Set<String> SKIPPED_ERRORS = Set.of("compiler.err.class.public.should.be.in.file");
+
+    record Imp(String simple, String fqn, String pkg, String kind) { }
+
+    static List<Imp> importIndex;                                                        // names only: nothing of the compiler is kept alive
+
+    static List<Imp> importable(Analysis a) {
+        if (importIndex == null) {
+            List<Imp> all = new ArrayList<>();
+            for (String p : IMPORT_PACKAGES) {
+                PackageElement pe = a.els.getPackageElement(p);
+                if (pe == null) continue;                                                // a package this JDK does not have
+                for (Element e : pe.getEnclosedElements()) {
+                    if ((e.getKind().isClass() || e.getKind().isInterface()) && e.getModifiers().contains(Modifier.PUBLIC)) {
+                        all.add(new Imp(e.getSimpleName().toString(), ((TypeElement) e).getQualifiedName().toString(), p, kindName(e.getKind())));
+                    }
+                }
+            }
+            importIndex = all;
+        }
+        return importIndex;
+    }
+
+    static Map<String, Object> edit(String t, int offset, String text) {
+        if (offset < 0 || offset > t.length()) return null;
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("offset", offset);
+        m.put("text", text);
+        return m;
+    }
+
+    static int lineStart(String t, int pos) {
+        int s = Math.min(pos, t.length());
+        while (s > 0 && t.charAt(s - 1) != '\n') s--;
+        return s;
+    }
+
+    /* Where the line after `pos` begins; the import goes there, on a line of its own (even when the text has no newline at the end). */
+    static Map<String, Object> importAfter(String t, int pos, String text) {
+        int i = t.indexOf('\n', Math.max(0, Math.min(pos, t.length())));
+        return i < 0 ? edit(t, t.length(), "\n" + text) : edit(t, i + 1, text);
+    }
+
+    /* The edit that adds `import fqn;` to the text that was sent: {offset, text}. In alphabetical place among the non-static imports; else
+       ahead of the first one; else after `package`; else at the top. null when it is not needed (already imported, or covered by an
+       import on demand) or not possible (another class with that name is imported). */
+    static Map<String, Object> importEdit(CompilationUnitTree cu, SourcePositions sp, String t, String fqn) {
+        String pkg = fqn.substring(0, fqn.lastIndexOf('.')), simple = fqn.substring(fqn.lastIndexOf('.') + 1), line = "import " + fqn + ";\n";
+        ImportTree before = null, after = null, firstStatic = null;
+        for (ImportTree imp : cu.getImports()) {
+            String name = imp.getQualifiedIdentifier().toString();
+            if (imp.isStatic()) {
+                if (firstStatic == null) firstStatic = imp;
+                continue;
+            }
+            if (name.equals(fqn) || name.equals(pkg + ".*") || name.endsWith("." + simple)) return null;
+            if (name.compareTo(fqn) < 0) before = imp;
+            else if (after == null) after = imp;
+        }
+        if (after != null) return edit(t, lineStart(t, (int) sp.getStartPosition(cu, after)), line);
+        if (before != null) return importAfter(t, (int) sp.getEndPosition(cu, before), line);
+        if (firstStatic != null) return edit(t, lineStart(t, (int) sp.getStartPosition(cu, firstStatic)), line + "\n");     // ahead of the static ones
+        PackageTree pt = cu.getPackage();
+        if (pt != null) return importAfter(t, (int) sp.getEndPosition(cu, pt), "\n" + line);
+        return edit(t, 0, line + (t.isEmpty() || t.startsWith("\n") ? "" : "\n"));
+    }
+
+    /* Types that are not imported yet, offered after the visible ones once a letter was typed (a capital letter, or any letter after `new`);
+       the item carries the import. Not when the insertion point would touch the word being typed. */
+    static void addImportable(Analysis a, CompilationUnitTree cu, List<Map<String, Object>> items, Set<String> seen, String prefix, boolean typesOnly, String text, int wordStart) {
+        if (prefix.isEmpty() || !(typesOnly || Character.isUpperCase(prefix.charAt(0)))) return;
+        for (Imp imp : importable(a)) {
+            if (seen.contains("T" + imp.simple()) || !humpMatch(imp.simple(), prefix)) continue;
+            Map<String, Object> edit = importEdit(cu, a.sp, text, imp.fqn());
+            if (edit == null || (Integer) edit.get("offset") >= wordStart) continue;
+            Map<String, Object> m = item(imp.simple(), imp.kind(), null, imp.pkg(), 4);
+            m.put("imp", imp.fqn());
+            m.put("edit", edit);
+            items.add(m);
+        }
+    }
+
+    /* The compiler's errors for one source, in the order it reported them. */
+    static List<Diagnostic<? extends JavaFileObject>> errorsOf(DiagnosticCollector<JavaFileObject> dc, Src cur) {
+        List<Diagnostic<? extends JavaFileObject>> out = new ArrayList<>();
+        for (Diagnostic<? extends JavaFileObject> d : dc.getDiagnostics()) {
+            if (d.getKind() == Diagnostic.Kind.ERROR && d.getSource() != null && d.getSource().toUri().equals(cur.toUri())) out.add(d);
+        }
+        return out;
+    }
+
+    /* The text a diagnostic points at. The compiler often reports an empty range. When it sits on a character (`missing return statement`
+       points at the closing brace) that token is underlined; when it sits on a blank or at the end of the text (`';' expected` is just
+       after the last token) the token before it is, or the next character at the very start of the text. */
+    static int[] widen(String t, long start, long end) {
+        int len = t.length();
+        int s = (int) Math.max(0, Math.min(start, len)), e = (int) Math.max(s, Math.min(end, len));
+        if (e > s) return new int[]{s, e};
+        if (s < len && !Character.isWhitespace(t.charAt(s))) {
+            int q = s + 1;
+            if (idPart(t.charAt(s))) while (q < len && idPart(t.charAt(q))) q++;
+            return new int[]{s, q};
+        }
+        int p = s;
+        while (p > 0 && Character.isWhitespace(t.charAt(p - 1))) p--;
+        if (p == 0) return new int[]{s, Math.min(len, s + 1)};
+        int q = p - 1;
+        if (idPart(t.charAt(q))) while (q > 0 && idPart(t.charAt(q - 1))) q--;
+        return new int[]{q, p};
+    }
+
+    /* `cannot find symbol` on a capitalised name that is a standard class: the imports that would fix it (several when the name is in
+       several packages, the most common first). */
+    static List<Map<String, Object>> fixesFor(Analysis a, CompilationUnitTree cu, String t, String code, String word) {
+        List<Map<String, Object>> fixes = new ArrayList<>();
+        if (!code.startsWith("cant.resolve") || code.contains(".args") || !word.matches("[A-Z][A-Za-z0-9_$]*")) return fixes;
+        for (Imp imp : importable(a)) {
+            if (!imp.simple().equals(word)) continue;
+            Map<String, Object> edit = importEdit(cu, a.sp, t, imp.fqn());
+            if (edit == null) continue;
+            Map<String, Object> f = new LinkedHashMap<>();
+            f.put("fqn", imp.fqn());
+            f.put("offset", edit.get("offset"));
+            f.put("text", edit.get("text"));
+            fixes.add(f);
+        }
+        return fixes;
+    }
+
+    /* The errors of the open file. Syntax first: when it has syntax errors only those are reported, because the other errors would be
+       echoes of the parser's recovery. Offsets are UTF-16 units, like the editor's. */
+    static Map<String, Object> diagnostics(List<Src> srcs, Src cur) throws Exception {
+        Map<String, Object> res = new LinkedHashMap<>();
+        List<Map<String, Object>> out = new ArrayList<>();
+        res.put("diagnostics", out);
+        String t = cur.text;
+        DiagnosticCollector<JavaFileObject> dc = new DiagnosticCollector<>();
+        try (Analysis a = open(srcs, dc)) {
+            if (errorsOf(dc, cur).isEmpty()) attribute(a);
+            CompilationUnitTree cu = a.units.get(cur);
+            Set<String> seen = new HashSet<>();
+            for (Diagnostic<? extends JavaFileObject> d : errorsOf(dc, cur)) {
+                if (SKIPPED_ERRORS.contains(d.getCode())) continue;
+                long from = d.getStartPosition() >= 0 ? d.getStartPosition() : d.getPosition();
+                if (from < 0) continue;
+                int[] r = widen(t, from, d.getEndPosition());
+                int nl = t.indexOf('\n', r[0]);
+                if (d.getPosition() >= 0 && (r[1] - r[0] > 80 || (nl >= 0 && nl < r[1]))) r = widen(t, d.getPosition(), d.getPosition());   // a whole method body or class: only the point it names
+                String msg = d.getMessage(Locale.ENGLISH).strip();
+                if (!seen.add(r[0] + ":" + r[1] + ":" + msg)) continue;
+                if (out.size() == MAX_DIAGS) {
+                    res.put("truncated", true);
+                    break;
+                }
+                String code = d.getCode() == null ? "" : d.getCode().replaceFirst("^compiler\\.err\\.", "");
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("start", r[0]);
+                m.put("end", r[1]);
+                m.put("line", 1 + (int) t.substring(0, r[0]).chars().filter(c -> c == '\n').count());
+                m.put("msg", msg);
+                m.put("code", code);
+                List<Map<String, Object>> fixes = a.els == null ? List.of() : fixesFor(a, cu, t, code, t.substring(r[0], r[1]));
+                if (!fixes.isEmpty()) m.put("fixes", fixes);
+                out.add(m);
+            }
+        }
+        out.sort(Comparator.comparingInt(m -> (Integer) m.get("start")));
+        return res;
     }
 
     // ------------------------------------------------------------------------------------------------ JSON (the little we need)

@@ -24,6 +24,9 @@
       "editable": true
     }
   ],
+  "assist_common": [
+    "Check.java"
+  ],
   "tests": [
     {
       "id": "correct",

@@ -1,4 +1,4 @@
-"""APPLICATION: code assist for the editor (spec 0008). Checks what the page sends and hands it to the CodeAssist port.
+"""APPLICATION: code assist for the editor (specs 0008 and 0009). Checks what the page sends and hands it to the CodeAssist port.
 
 The text only travels to a local analyser; nothing is stored or logged here, and nothing is ever run."""
 from __future__ import annotations
@@ -7,7 +7,7 @@ import re
 
 from .errors import InvalidRequest
 
-OPS = ("complete", "signature", "hover")
+OPS = ("complete", "signature", "hover", "diagnostics")      # diagnostics = the compiler's errors for the whole file: it has no cursor
 FILE_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,60}\.java$")
 MAX_FILES = 8
 
@@ -54,6 +54,8 @@ class AssistService:
         name, offset = body.get("file"), body.get("offset")
         if name not in texts:
             raise InvalidRequest("file must be one of the files sent")
+        if body["op"] == "diagnostics" and offset is None:
+            offset = 0
         if type(offset) is not int or not 0 <= offset <= utf16_len(texts[name]):
             raise InvalidRequest("offset is outside the text")
         return {"op": body["op"], "files": clean, "file": name, "offset": offset}

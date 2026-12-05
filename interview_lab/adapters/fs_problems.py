@@ -14,6 +14,7 @@ ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,63}$")
 class FsProblems:
     def __init__(self, root: Path, home: Path):
         self.sources = ((Path(root) / "problems", "builtin"), (Path(home) / "problems", "user"))
+        self.common = Path(root) / "grader" / "common"          # the helpers the grader copies next to every submission
 
     def folders(self):
         for base, source in self.sources:
@@ -102,4 +103,17 @@ class FsProblems:
         if language == "sql":                                  # a short lesson card (concept + example) and the dataset's name
             read = lambda f: (d / f).read_text() if (d / f).exists() else None   # noqa: E731
             out |= {"lesson": read("lesson.md"), "lesson_es": read("lesson.es.md"), "dataset": m.get("dataset", ""), "engine": m.get("engine", "sqlite")}
+        if language == "java":
+            out["assist_files"] = self._given(d, m)
+        return out
+
+    def _given(self, d: Path, m: dict) -> list:
+        """The classes the grader puts next to the person's code (the statement says they are "already defined for you"), as read-only
+        sources for the editor's assist (spec 0009): the problem's `support` files except the hidden harness, and the grader's own helpers
+        named in `assist_common`. Plain file names only: a name with a folder in it is ignored."""
+        sources = [(d, n) for n in m.get("support", []) if n != "Harness.java"] + [(self.common, n) for n in m.get("assist_common", [])]
+        out = []
+        for base, name in sources:
+            if isinstance(name, str) and name == Path(name).name and name.endswith(".java") and (base / name).is_file():
+                out.append({"name": name, "text": (base / name).read_text()})
         return out
