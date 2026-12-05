@@ -1,6 +1,6 @@
 # Spec 0010: The editor's behaviour checked by a machine, in a real browser, in CI
 
-- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4", on the list of ideas that followed the publication of spec 0008; his "yes to everything" on 2026-12-04 also authorised installing Playwright and Chromium for it). The written spec was not reviewed by him before building. Built, and checked locally and in CI (the `e2e` job passed on its first run: https://github.com/jaydelmoral/interview-lab/actions/runs/47482797958); the merge is pending.
+- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4", on the list of ideas that followed the publication of spec 0008; his "yes to everything" on 2026-12-04 also authorised installing Playwright and Chromium for it). The written spec was not reviewed by him before building. Built, and checked locally and in CI (the `e2e` job passed on its first run: https://github.com/jaydelmoral/interview-lab/actions/runs/47482797958); merged to `main` on 2026-12-04 at the owner's request.
 - **Date:** 2026-12-04
 - **Owner:** Javier Morales Barrera
 
