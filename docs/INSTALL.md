@@ -97,9 +97,18 @@ The landing page shows which generator is active. If the AI call fails, the offl
 ## Verify the installation / Verificar
 
 ```bash
-python3 -m unittest discover -s tests -t .     # 45 tests; JVM tests are skipped without a JDK
+python3 -m unittest discover -s tests -t .     # the whole suite; JVM tests are skipped without a JDK, browser tests without Playwright
 python3 tools/validate.py                      # validates every exercise (reference must score 100%)
 ```
+
+**Browser tests (optional, spec 0010).** The editor is also checked in a real browser: Chromium driven by Playwright, a test-only dependency that the product never installs. Best in a virtual environment:
+```bash
+python3 tools/fetch_monaco.py                              # the editor has to be installed
+python3 -m pip install -r tests/e2e/requirements.txt       # Playwright, pinned
+python3 -m playwright install chromium                     # about 300 MB, from Playwright's own download site
+python3 -m unittest discover -s tests/e2e -t . -v          # about 25 s; a failed test leaves a screenshot in e2e-failures/
+```
+Without any of those pieces the tests are skipped and say which command is missing; CI runs them in their own job with `ILAB_E2E_REQUIRED=1`, which turns a missing piece into a failure. On Linux, if Chromium does not start for lack of system libraries, `python3 -m playwright install-deps chromium` installs them (it needs `sudo`).
 
 ## Upgrade, backup, uninstall / Actualizar, respaldar, desinstalar
 
