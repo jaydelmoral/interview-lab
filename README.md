@@ -35,7 +35,20 @@ Las entrevistas técnicas fallan por razones previsibles: no tener IDE, la presi
 
 ![Examen con traducción al pasar el cursor](docs/img/exam-hover-translation.jpg)
 
+El editor con asistencia de código (el editor Monaco opcional): los errores del compilador subrayados mientras escribes, los métodos del tipo real con sus tipos y el `import` que arregla una clase desconocida.
+
+![Un error subrayado, con el mensaje del compilador](docs/img/editor-errors.png)
+![Los métodos de una List después del punto](docs/img/editor-suggestions.png)
+![El arreglo rápido que agrega el import](docs/img/editor-import.png)
+
 ## Inicio rápido
+La imagen publicada (linux/amd64 y linux/arm64, con el editor incluido), sin clonar nada:
+```bash
+mkdir -p workspace && docker run --rm -p 127.0.0.1:8765:8765 -v "$PWD/workspace:/data" --user "$(id -u):$(id -g)" \
+  --read-only --tmpfs /tmp:size=256m,exec --cap-drop ALL --security-opt no-new-privileges:true \
+  ghcr.io/jaydelmoral/interview-lab:latest      # abre http://localhost:8765
+```
+O desde el código fuente:
 ```bash
 git clone https://github.com/jaydelmoral/interview-lab.git
 cd interview-lab

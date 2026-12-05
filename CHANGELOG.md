@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to Interview Lab. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow [Semantic Versioning](https://semver.org/). The notes of a version are the text of its GitHub Release (`tools/release_notes.py` reads them from here), and how a release is made is in [docs/RELEASING.md](docs/RELEASING.md).
+
+## [1.1.0] - 2026-12-05
+
+### Added
+- **A practice workspace** (spec 0005): the statement, a code editor and a console on one screen. **Run** tries your code on the statement's examples or on your own input and shows your program's output and its errors with their line, apart from **Submit**, which runs the hidden tests. *Learn* mode adds hints, theory cards and an explained solution; *Interview* mode locks them.
+- **A general coding assessment** (spec 0006): four coding tasks under one clock that adjusts to their difficulty, autosave, a score from 0 to 600, and optional integrity information (tab switches and pastes) that you can see and turn off.
+- **Free section order in simulations** (spec 0007): a menu of sections, in any order, with completed sections you can come back to review and edit while there is time.
+- **Code assist for Java in the editor** (specs 0008 and 0009; needs the optional Monaco editor): the methods of the real type after a dot with their generics (also through `var`, lambdas and the exercise's other files), names in scope, parameter hints, hover, templates such as `sout` and `fori`, **compiler errors underlined while you type**, and **imports added for you**, either with the suggestion or with a quick fix. The JDK's own compiler does it in a helper process that only analyses your code and never runs it. It is on by default, with a checkbox in ⚙ to turn it off, and `ILAB_ASSIST=0` turns the service off.
+- **Business-case SQL practice** (spec 0003): 24 exercises with hidden data, on SQLite, with MariaDB as an option in a container; and a Java certification-style module.
+- **Microservices project exercises and a Docker / Kubernetes module** (spec 0004): small multi-file projects, a "write the tests" exercise graded with mutants, and Dockerfile, Compose and Kubernetes files checked by rules.
+- **A usability batch and more variety** (specs 0001 and 0002): the report of any past simulation from *My simulations*, a larger editor, a timer that stays in view, questions that do not repeat across recent simulations, and ten more coding exercises.
+- **A container image** on GitHub Container Registry, for `linux/amd64` and `linux/arm64`, with the editor included: `ghcr.io/jaydelmoral/interview-lab`.
+- **Browser tests** of the editor (spec 0010): Chromium driven by Playwright against the real app, in their own CI job (a test-only dependency).
+
+### Changed
+- **Licence:** the code is AGPL-3.0 with additional attribution terms, and a commercial licence is available on request (ADR-0024). The free exercises and questions stay under CC BY 4.0.
+- The free question bank was rewritten so that the right answer cannot be guessed from its length, and the validator measures it.
+
+### Fixed
+- A code submission made in time but graded after its section had closed counted as zero.
+- A malformed question of your own, or an id or link of the wrong type, made a simulation fail with a server error.
+- Saved answers are cleaned before they are stored.
+
+## [1.0.0] - 2026-11-10
+
+### Added
+- The first version: a tailored exam builder with a timer per section, nine modules (coding, output quiz, SQL, QA, microservices, DevOps, architecture, security and Unix), a bilingual interface with Spanish help, a personal bank of links and notes, an optional AI question generator, and a hexagonal architecture with its ADRs and diagrams.

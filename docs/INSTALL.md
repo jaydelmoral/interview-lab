@@ -13,13 +13,25 @@
 
 ## Option A — Docker (recommended)
 
+**The published image** (linux/amd64 and linux/arm64, with the editor included; nothing to clone):
+
+```bash
+mkdir -p workspace && docker run --rm -p 127.0.0.1:8765:8765 -v "$PWD/workspace:/data" --user "$(id -u):$(id -g)" \
+  --read-only --tmpfs /tmp:size=256m,exec --cap-drop ALL --security-opt no-new-privileges:true \
+  ghcr.io/jaydelmoral/interview-lab:latest
+```
+
+Use a version tag (`ghcr.io/jaydelmoral/interview-lab:1.1`) instead of `latest` to stay on it. The flags are the ones of the compose file below: non-root, read-only filesystem, no capabilities, published on this computer only. To build the image without the editor, `docker build --build-arg INSTALL_EDITOR=0 .`; the published one is built with it.
+
+**Or build it from the source:**
+
 ```bash
 git clone https://github.com/jaydelmoral/interview-lab.git
 cd interview-lab
 docker compose up --build
 ```
 
-Open <http://localhost:8765>.
+Open <http://localhost:8765>. (A build from the source has no editor unless you add `--build-arg INSTALL_EDITOR=1`; see [Monaco](#optional-monaco-code-editor-hackerrank-style).)
 
 - **Linux file permissions:** if `workspace/` shows permission errors, run  
   `ILAB_UID=$(id -u) ILAB_GID=$(id -g) docker compose up --build`.

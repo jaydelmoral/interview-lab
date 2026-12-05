@@ -1,5 +1,7 @@
 # docker compose up --build      ->  open http://localhost:8765
 # Your problems go in ./workspace/problems and your results in ./workspace/runs (created on first run).
+# Without cloning anything you can run the published image (see the README): ghcr.io/jaydelmoral/interview-lab. A build from this
+# file has no editor unless you add the build argument INSTALL_EDITOR=1 (see docs/INSTALL.md).
 services:
   interview-lab:
     build: .

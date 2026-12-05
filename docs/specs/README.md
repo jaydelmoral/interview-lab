@@ -30,5 +30,6 @@ Small fixes (a typo, a one-line bug) do not need a spec.
 | [0008](0008-code-assist.md) | Code assist: Java suggestions after a dot, parameter hints and hover from the JDK's own compiler, on by default with a checkbox | Done, checked in a browser (merged 2026-12-04) |
 | [0009](0009-live-errors-and-imports.md) | Live compiler errors underlined while typing, and automatic imports (with the suggestion and as a quick fix), in the Java editor | Done, checked in a browser (merged 2026-12-04) |
 | [0010](0010-browser-tests.md) | The editor's behaviour checked by a machine: Playwright and Chromium against the real app, in its own CI job | Done, checked in CI (merged 2026-12-04) |
+| [0011](0011-release-1-1.md) | Release 1.1: a changelog, a container image published by CI, the screenshots of the editor; the tag itself waits for the owner | Built, checking in CI (merge pending) |
 
-Order of work: 0001 → 0002 → 0003 → 0004 → 0005 → 0006 → 0007 → 0008 → 0009 → 0010. Each batch ends merged to `main` only after its acceptance criteria pass and the owner has seen it in a real browser.
+Order of work: 0001 → 0002 → 0003 → 0004 → 0005 → 0006 → 0007 → 0008 → 0009 → 0010 → 0011. Each batch ends merged to `main` only after its acceptance criteria pass and the owner has seen it in a real browser.
