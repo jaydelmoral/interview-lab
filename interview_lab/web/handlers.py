@@ -48,9 +48,10 @@ def lang_of(value) -> str:
 class Handlers:
     """Holds the services (injected by the composition root) and exposes one method per endpoint."""
 
-    def __init__(self, settings, analysis, exams, banks, practice, ai_enabled: bool, generator_name: str, history=None, runtimes=None, guides=None, assist=None):
+    def __init__(self, settings, analysis, exams, banks, practice, ai_enabled: bool, generator_name: str, history=None, runtimes=None, guides=None, assist=None,
+                 submissions=None):
         self.s, self.analysis, self.exams, self.banks, self.practice, self.history, self.runtimes = settings, analysis, exams, banks, practice, history, runtimes
-        self.guides, self.assist = guides, assist
+        self.guides, self.assist, self.submissions = guides, assist, submissions
         self.ai_enabled, self.generator_name = ai_enabled, generator_name
         self.web = settings.root / "web"
 
@@ -184,6 +185,15 @@ class Handlers:
     def solution(self, req: Request):
         return self.guides.solution(req.params["id"], req.lang)
 
+    def progress(self, req: Request):
+        return self.submissions.progress()
+
+    def submissions_list(self, req: Request):
+        return self.submissions.list(req.params["id"])
+
+    def submission_get(self, req: Request):
+        return self.submissions.get(req.params["id"], req.params["stamp"])
+
     def theory_list(self, req: Request):
         return self.guides.cards(req.lang)
 
@@ -215,6 +225,9 @@ def build_routes(h: Handlers) -> list:
         r("GET", r"/api/problems/(?P<id>[^/]+)", h.problem_get),
         r("GET", r"/api/problems/(?P<id>[^/]+)/hints/(?P<n>\d{1,2})", h.hint),
         r("GET", r"/api/problems/(?P<id>[^/]+)/solution", h.solution),
+        r("GET", r"/api/problems/(?P<id>[^/]+)/submissions", h.submissions_list),
+        r("GET", r"/api/problems/(?P<id>[^/]+)/submissions/(?P<stamp>\d{8}-\d{6}(?:-\d{1,3})?)", h.submission_get),
+        r("GET", "/api/progress", h.progress),
         r("GET", "/api/theory", h.theory_list),
         r("GET", r"/api/theory/(?P<id>[^/]+)", h.theory_get),
         r("GET", "/api/exams", h.exams_list),

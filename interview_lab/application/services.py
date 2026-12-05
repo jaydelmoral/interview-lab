@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
 import logging
 import tempfile
 import threading
@@ -745,9 +746,24 @@ class PracticeService:
             path.write_text(code)
             report = self.grader.grade(pid, path, lang)
         self._log(report)
+        self._keep_summary(path, report)
         if isinstance(report.get("compile"), dict):
             report["compile"] = report["compile"] | {"errors": diagnostics.parse_javac(report["compile"].get("message", ""))}
         return report
+
+    @staticmethod
+    def _keep_summary(path: Path, report: dict) -> None:
+        """What the grading said, beside the code (spec 0012): the exact result and time for the list of submissions. Older submissions have none."""
+        try:
+            tests = report.get("tests")
+            summary = {"at": report.get("timestamp"), "score": report["score"], "max": report["max"],
+                       "passed": sum(1 for t in tests if t.get("passed")) if tests is not None else report["score"],
+                       "total": len(tests) if tests is not None else report["max"],
+                       "compiled": bool((report.get("compile") or {}).get("ok", True)),
+                       "ms": sum(int(t.get("ms") or 0) for t in tests) if tests else None}
+            path.with_name(path.stem + ".report.json").write_text(json.dumps(summary))
+        except Exception:                                    # noqa: BLE001: a summary is a convenience, never a reason to fail a grading
+            log.exception("could not keep the summary of a submission")
 
 
 # ------------------------------------------------------------------ learning aids

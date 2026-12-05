@@ -28,7 +28,8 @@ from ..adapters.web_fetcher import SafeUrlFetcher
 from ..application.assist import AssistService
 from ..application.errors import AppError, Forbidden, InvalidRequest, NotFound, Unprocessable
 from ..application.ports import GenerationError
-from ..application.services import AnalysisService, BankService, ExamService, GuideService, HistoryService, PracticeService
+from ..application.services import PROFILE, AnalysisService, BankService, ExamService, GuideService, HistoryService, PracticeService
+from ..application.submissions import SubmissionService
 from ..config import Settings
 from .handlers import Handlers, Request, Response, build_routes, lang_of
 from .security import SECURITY_HEADERS, RequestGuard
@@ -73,7 +74,8 @@ def compose(settings: Settings, grader=None, assist=None) -> Handlers:
     return Handlers(settings, AnalysisService(PdftotextExtractor()), ExamService(catalog, FsExamRepository(settings.home), FsAttemptRepository(settings.home), history, problems,
                                                                 grade_code=practice.grade_code, max_code=settings.max_code_bytes),
                     BankService(FsBankRepository(settings.home), SafeUrlFetcher(), generator, offline, settings.allow_fetch),
-                    practice, ai_enabled, generator.name, HistoryService(history), RuntimeCatalog(settings.root), guides, AssistService(assist, settings.max_code_bytes))
+                    practice, ai_enabled, generator.name, HistoryService(history), RuntimeCatalog(settings.root), guides, AssistService(assist, settings.max_code_bytes),
+                    SubmissionService(settings.home / "runs" / "attempts", history, PROFILE, settings.max_code_bytes))
 
 
 def make_server(settings: Settings, handlers: Handlers = None) -> ThreadingHTTPServer:
