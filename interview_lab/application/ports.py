@@ -71,6 +71,12 @@ class CodeGrader(Protocol):
     def play(self, problem_id: str, source: Path, cases: list, lang: str) -> dict: ...                         # the Run button on typed inputs (examples or custom)
 
 
+class CodeAssist(Protocol):
+    """Suggestions, parameter hints and hover for the code editor (spec 0008). It analyses text; it never runs it."""
+    def available(self) -> bool: ...
+    def analyze(self, request: dict) -> dict: ...      # {op, files, file, offset} -> the answer, or {"skipped": reason} when it could not answer
+
+
 class ResultsLog(Protocol):
     def append(self, record: dict) -> None: ...
 

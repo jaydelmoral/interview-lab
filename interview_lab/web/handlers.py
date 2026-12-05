@@ -48,9 +48,9 @@ def lang_of(value) -> str:
 class Handlers:
     """Holds the services (injected by the composition root) and exposes one method per endpoint."""
 
-    def __init__(self, settings, analysis, exams, banks, practice, ai_enabled: bool, generator_name: str, history=None, runtimes=None, guides=None):
+    def __init__(self, settings, analysis, exams, banks, practice, ai_enabled: bool, generator_name: str, history=None, runtimes=None, guides=None, assist=None):
         self.s, self.analysis, self.exams, self.banks, self.practice, self.history, self.runtimes = settings, analysis, exams, banks, practice, history, runtimes
-        self.guides = guides
+        self.guides, self.assist = guides, assist
         self.ai_enabled, self.generator_name = ai_enabled, generator_name
         self.web = settings.root / "web"
 
@@ -193,6 +193,9 @@ class Handlers:
     def sql_run(self, req: Request):
         return self.practice.run_sql(req.body.get("problem"), req.body.get("query"))
 
+    def assist_op(self, req: Request):
+        return self.assist.analyze(req.body) if self.assist else {"available": False}
+
     def grade_quiz(self, req: Request):
         return self.practice.grade_quiz(req.body.get("problem"), req.body.get("answers"), req.lang)
 
@@ -229,6 +232,7 @@ def build_routes(h: Handlers) -> list:
         r("POST", r"/api/exams/(?P<id>[^/]+)/complete", h.exam_complete),
         r("POST", r"/api/exams/(?P<id>[^/]+)/answers", h.exam_answers),
         r("POST", r"/api/exams/(?P<id>[^/]+)/code", h.exam_code, 100_000),
+        r("POST", "/api/assist", h.assist_op),
         r("POST", r"/api/exams/(?P<id>[^/]+)/events", h.exam_events),
         r("POST", r"/api/exams/(?P<id>[^/]+)/finish", h.exam_finish),
         r("POST", "/api/banks", h.bank_create),

@@ -1,6 +1,7 @@
 """WEB: composition root + HTTP server. Wires adapters into services and services into handlers."""
 from __future__ import annotations
 
+import atexit
 import json
 import logging
 import os
@@ -14,6 +15,7 @@ from ..adapters.fs_catalog import FsCatalog
 from ..adapters.fs_problems import FsProblems
 from ..adapters.fs_repositories import FsAttemptRepository, FsBankRepository, FsExamRepository, JsonlLog
 from ..adapters.fs_theory import FsTheory
+from ..adapters.java_assist import JavacAssist
 from ..adapters.java_grader import JavaCodeGrader
 from ..adapters.offline_generator import OfflineQuestionGenerator
 from ..adapters.ollama_generator import OllamaQuestionGenerator
@@ -23,6 +25,7 @@ from ..adapters.sql_engines import MariaDbEngine, SqliteEngine
 from ..adapters.sql_grader import GraderRouter, SqlGrader, SqlSets
 from ..adapters.sqlite_history import SqliteHistory
 from ..adapters.web_fetcher import SafeUrlFetcher
+from ..application.assist import AssistService
 from ..application.errors import AppError, Forbidden, InvalidRequest, NotFound, Unprocessable
 from ..application.ports import GenerationError
 from ..application.services import AnalysisService, BankService, ExamService, GuideService, HistoryService, PracticeService
@@ -34,7 +37,7 @@ log = logging.getLogger("interview_lab")
 STATUS = {NotFound: 404, InvalidRequest: 400, Forbidden: 403, Unprocessable: 422}
 
 
-def compose(settings: Settings, grader=None) -> Handlers:
+def compose(settings: Settings, grader=None, assist=None) -> Handlers:
     """Composition root: the only place that knows which concrete adapter implements each port."""
     problems = FsProblems(settings.root, settings.home)
     sql_engines = {"sqlite": SqliteEngine()}
@@ -64,10 +67,13 @@ def compose(settings: Settings, grader=None) -> Handlers:
     guides = GuideService(problems, FsTheory(settings.root, settings.home))
     practice = PracticeService(problems, GraderRouter(problems, grader or JavaCodeGrader(settings.root, settings.home), sql_grader, ConfigGrader(problems)),
                                JsonlLog(settings.home / "runs" / "results.jsonl"), settings.home / "runs" / "attempts", settings.max_code_bytes, history, sql_grader, guides)
+    if assist is None:                                                  # the helper JVM only starts at the first request, and ends with the server
+        assist = JavacAssist(settings.root, enabled=settings.assist, idle_s=settings.assist_idle_s)
+        atexit.register(assist.close)
     return Handlers(settings, AnalysisService(PdftotextExtractor()), ExamService(catalog, FsExamRepository(settings.home), FsAttemptRepository(settings.home), history, problems,
                                                                 grade_code=practice.grade_code, max_code=settings.max_code_bytes),
                     BankService(FsBankRepository(settings.home), SafeUrlFetcher(), generator, offline, settings.allow_fetch),
-                    practice, ai_enabled, generator.name, HistoryService(history), RuntimeCatalog(settings.root), guides)
+                    practice, ai_enabled, generator.name, HistoryService(history), RuntimeCatalog(settings.root), guides, AssistService(assist, settings.max_code_bytes))
 
 
 def make_server(settings: Settings, handlers: Handlers = None) -> ThreadingHTTPServer:

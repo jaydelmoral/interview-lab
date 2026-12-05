@@ -27,5 +27,6 @@ Small fixes (a typo, a one-line bug) do not need a spec.
 | [0005](0005-guided-practice.md) | Practice workspace (phase 1): Run vs Submit, typed inputs, hints, theory, modes, abandoned runs | Done, checked in a browser (merge pending) |
 | [0006](0006-assessment-mode.md) | Assessment mode (phase 2): four tasks, one clock, scaled score, optional integrity information | Done, checked in a browser (merge pending) |
 | [0007](0007-free-section-order.md) | Free section order: a section menu, completed sections, review and edit while there is time | Done, checked in a browser (merge pending) |
+| [0008](0008-code-assist.md) | Code assist: Java suggestions after a dot, parameter hints and hover from the JDK's own compiler, on by default with a checkbox | Draft (waiting for the owner) |
 
-Order of work: 0001 → 0002 → 0003 → 0004 → 0005 → 0006 → 0007. Each batch ends merged to `main` only after its acceptance criteria pass and the owner has seen it in a real browser.
+Order of work: 0001 → 0002 → 0003 → 0004 → 0005 → 0006 → 0007 → 0008. Each batch ends merged to `main` only after its acceptance criteria pass and the owner has seen it in a real browser.

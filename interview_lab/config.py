@@ -17,6 +17,8 @@ class Settings:
     ai_provider: str = ""      # "" (off, default), "anthropic" (cloud, your own key) or "ollama" (local daemon)
     ai_model: str = "claude-haiku-5-5"
     max_code_bytes: int = 50_000
+    assist: bool = True        # code assist in the editor (a helper JVM, spec 0008); ILAB_ASSIST=0 turns it off
+    assist_idle_s: float = 300.0   # the helper ends after this many idle seconds
     ollama_url: str = "http://127.0.0.1:11434"
     ollama_allow_remote: bool = False   # only set if you accept sending your text to a non-loopback Ollama host
     packs_dir: Path = None     # optional content packs (separate repos, e.g. a private question bank); default <root>/packs
@@ -33,6 +35,8 @@ class Settings:
             allow_fetch=env.get("ILAB_ALLOW_FETCH", "1") != "0",
             ai_provider=env.get("ILAB_AI_PROVIDER", "").strip().lower(),
             ai_model=env.get("ILAB_AI_MODEL", "" if env.get("ILAB_AI_PROVIDER", "").strip().lower() == "ollama" else "claude-haiku-5-5"),
+            assist=env.get("ILAB_ASSIST", "1") != "0",
+            assist_idle_s=float(env.get("ILAB_ASSIST_IDLE", "300")),
             ollama_url=env.get("ILAB_OLLAMA_URL", "http://127.0.0.1:11434"),
             ollama_allow_remote=env.get("ILAB_OLLAMA_ALLOW_REMOTE", "0") == "1",
             packs_dir=Path(env.get("ILAB_PACKS_DIR", Path(root) / "packs")).resolve(),
