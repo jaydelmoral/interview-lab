@@ -1,0 +1,31 @@
+# ADR-0034: "My submissions" is read back from what the app already keeps, with a summary beside each new one
+
+- **Status:** Accepted
+- **Date:** 2026-12-05
+- **Deciders:** Javier Morales Barrera, Claude
+
+## Context
+Phase 3 of the owner's prompt asks for a catalog with each exercise's state and best score, a **My submissions** tab with the code of each submission, preparation kits and a daily challenge with a streak. They all need to know *what happened* in each graded submission and *how far along* the person is. The data was mostly there and nothing read it back: every graded submission of the practice page is kept as a file (`workspace/runs/attempts/<exercise>/<YYYYMMDD-HHMMSS>.<ext>`), and a summary of each (points, tests passed) is in the SQLite history (`code_attempts`) and in `results.jsonl`. The files hold the code, the history holds the result, and the two are linked only by time: the file is named after the moment grading *started* and the history stamps the moment it *ended*.
+
+## Decision
+- **No new store.** The code files stay the source of truth for what was submitted, and the history stays the source of truth for results and progress. Nothing already stored is rewritten and there is no migration, so the owner's existing data is read as it is.
+- **A small summary file beside each new submission** (`<stamp>.report.json`: points and maximum, tests passed and total, whether it compiled, the total time of the tests), written when the code is graded. It makes the result, the *did not compile* state and the time exact for every submission from now on, with no guessing. Its name cannot be taken for a submission (a multi-file submission is itself `<stamp>.json`).
+- **Older submissions take their result from the history by time:** the first record of the same exercise, not used before, within two minutes after the file's stamp; the oldest submission picks first, so two a minute apart each get their own record. When nothing matches, the submission is still listed with its code and no result. The rule is pure and tested as a table (`domain/submissions.py`).
+- **Reading only, with fixed patterns.** `GET /api/problems/{id}/submissions` (the list), `GET /api/problems/{id}/submissions/{stamp}` (one, with its code) and `GET /api/progress` (the state of every submitted exercise, from the history). Ids and stamps are checked against fixed patterns, nothing but those two validated values ever builds a path, only files inside the exercise's folder are read, and the code goes out as text that the page shows as text.
+- **A state, not a score, is the vocabulary.** `accepted` (every point), `partial`, `failed`, `error` (it did not compile); an exercise is `solved` when any submission is accepted, `attempted` otherwise, and has no state at all (new) when it has none. The catalog, the kits and the daily challenge will read the same states.
+- **The solution unlocks after the first graded submission** (the owner's rule), a matter of the learning flow like the Interview-mode lock rather than a security boundary: the app is local and single-user. A failed request for the list never locks it.
+- **The page.** A fifth tab on the left, not shown in simulations and the assessment and not locked by Interview mode (it is the person's own history, not an aid); a row opens to show the code, with *Load in the editor* (it asks first, and only for one text: a multi-file submission is JSON and is copied) and *Copy*; the list refreshes after each submission. Submissions made inside simulations use the same grading path and are listed as well.
+
+## Consequences
+**Positive:** the person sees what they did and how it went, with nothing lost from the past; the three coming steps of phase 3 have their data and their vocabulary; the change is small (one service, three endpoints, one tab) and reads what the app already wrote.
+**Negative / trade-offs:** older submissions get their result by matching on time, which is right when attempts are not interleaved within two minutes and shows no result otherwise; they carry no time of execution; the history stamps seconds, so two submissions of one exercise within the same second are told apart only by their summary files (new ones) or by order; every list reads the folder and the history (a few hundred small records at most, and nothing is cached); a summary file is one more file per submission.
+**Security:** reading only; a fixed pattern for ids and stamps, no path built from anything else, nothing outside the exercise's folder read, no HTML from stored text, nothing leaves the machine. Writing is one small file next to the code that was already being written, in the same folder.
+
+## Alternatives considered
+- **A new table with the code and the result of every submission** (a migration and a copy of what the folder holds): one place to query, but a migration of the owner's data, a second copy of the code and a decision about the past anyway.
+- **Matching by time for everything, with no summary file:** no new file, but the exact result, the compile state and the time would be guesses forever; the file costs a few lines and removes the guessing for every new submission.
+- **Putting the result in the code file's name or header:** it would change the file that the grader reads.
+- **Listing only what the history knows:** no code, which is the point of the tab.
+
+## Resumen (ES)
+«Mis envíos» no inventa un almacén nuevo: **lee lo que la app ya guarda**. El código de cada envío ya estaba en `workspace/runs/attempts/<ejercicio>/<fecha>.java` y su resumen en el historial de SQLite; solo faltaba enlazarlos. Desde ahora cada envío calificado deja un **archivo de resumen** al lado de su código (puntos, pruebas pasadas, si compiló, tiempo), así que su resultado es exacto; los envíos **anteriores** toman su resultado del historial por la hora (el primer registro sin usar en los dos minutos siguientes) y, si no coincide ninguno, se listan igual con su código. No hay migración ni se reescribe nada de tus datos. Tres endpoints de solo lectura (la lista, un envío con su código y el progreso de cada ejercicio) con identificadores validados por patrones fijos. La **solución de referencia se desbloquea tras el primer envío**, como pediste. Sobre esto se construirán el catálogo, los kits y el reto diario.

@@ -2,6 +2,11 @@
 
 All notable changes to Interview Lab. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow [Semantic Versioning](https://semver.org/). The notes of a version are the text of its GitHub Release (`tools/release_notes.py` reads them from here), and how a release is made is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [Unreleased]
+
+### Added
+- **My submissions** (spec 0012, step 1 of phase 3): a tab on the practice page that lists every graded submission of the exercise, newest first, with its time, its result (*Accepted*, *X of Y tests*, *Did not compile*) and its points. Open one to read its code, load it back into the editor (it asks first) or copy it. Submissions made before the tab existed are listed too, with their result taken from your history. The **reference solution now unlocks after your first submission**. A progress summary of every exercise (new, attempted, solved, best score) is available to the catalog and the daily challenge that follow.
+
 ## [1.1.0] - 2026-12-05
 
 ### Added

@@ -12,7 +12,15 @@
 const Workspace = (() => {
   addStrings({
     es: {
-      wsStatement: 'Enunciado', wsTheory: 'Teoría', wsHints: 'Pistas', wsSolution: 'Solución', wsCases: 'Casos de prueba', wsResult: 'Resultado', wsConsole: 'Consola',
+      wsStatement: 'Enunciado', wsTheory: 'Teoría', wsHints: 'Pistas', wsSolution: 'Solución', wsMine: 'Mis envíos',
+      wsMineNone: 'Todavía no has enviado este ejercicio. Cada envío que califiques aparecerá aquí con su resultado y su código.',
+      wsMineIntro: n => (n === 1 ? '1 envío calificado en este equipo.' : n + ' envíos calificados en este equipo.'),
+      wsMineMore: (shown, total) => 'Se muestran los ' + shown + ' más recientes de ' + total + '.',
+      wsStAccepted: 'Aceptado', wsStPartial: (a, b) => a + ' de ' + b + ' pruebas', wsStFailed: 'Falló', wsStError: 'No compiló', wsStNone: 'Sin resultado guardado',
+      wsMineLoad: 'Cargar en el editor', wsMineLoadSure: '¿Reemplazar el código actual del editor por este envío?', wsMineLoaded: 'Código cargado en el editor.',
+      wsMineNoLoad: 'Un envío de varios archivos no se carga de una vez: cópialo.', wsMineCopy: 'Copiar', wsMineCopied: 'Copiado.',
+      wsSolNeedsSubmit: 'La solución se desbloquea después de tu primer envío: prueba tu idea, envíala y luego compárala con la de referencia.',
+      wsCases: 'Casos de prueba', wsResult: 'Resultado', wsConsole: 'Consola',
       wsRun: 'Ejecutar', wsSubmit: 'Enviar', wsReset: 'Restaurar plantilla', wsResetSure: '¿Borrar tu código y restaurar la plantilla?', wsYes: 'Sí', wsNo: 'No',
       wsRunning: 'Ejecutando…', wsSubmitting: 'Compilando y ejecutando pruebas…', wsSaved: 'Guardado', wsRunHint: 'Ejecutar los ejemplos (Ctrl/Cmd + \')', wsSubmitHint: 'Enviar y calificar (Ctrl/Cmd + Enter)',
       wsSettings: 'Ajustes del editor', wsFontLbl: 'Tamaño de letra', wsTabLbl: 'Tabulación', wsAutoLbl: 'Autocompletado', wsAutoNote: 'Encendido por defecto: sugerencias de métodos e imports, errores subrayados mientras escribes, ayuda de parámetros y tipos al pasar el cursor. Apágalo para practicar a pizarra limpia.', wsAutoNoEditor: 'Necesita el editor opcional (python3 tools/fetch_monaco.py).',
@@ -45,7 +53,15 @@ const Workspace = (() => {
       wsQueryOut: 'Resultado de tu consulta', wsCutRows: 'Se muestran solo las primeras filas.', wsNoRunQ: 'La consulta no se pudo ejecutar.', wsNoRead: 'El archivo no se pudo leer.', wsErr: 'Error', wsLoadErr: 'No se pudo cargar'
     },
     en: {
-      wsStatement: 'Statement', wsTheory: 'Theory', wsHints: 'Hints', wsSolution: 'Solution', wsCases: 'Test cases', wsResult: 'Result', wsConsole: 'Console',
+      wsStatement: 'Statement', wsTheory: 'Theory', wsHints: 'Hints', wsSolution: 'Solution', wsMine: 'My submissions',
+      wsMineNone: 'You have not submitted this exercise yet. Every submission you grade will appear here with its result and its code.',
+      wsMineIntro: n => (n === 1 ? '1 graded submission on this computer.' : n + ' graded submissions on this computer.'),
+      wsMineMore: (shown, total) => 'Showing the ' + shown + ' most recent of ' + total + '.',
+      wsStAccepted: 'Accepted', wsStPartial: (a, b) => a + ' of ' + b + ' tests', wsStFailed: 'Failed', wsStError: 'Did not compile', wsStNone: 'No result kept',
+      wsMineLoad: 'Load in the editor', wsMineLoadSure: 'Replace the code now in the editor with this submission?', wsMineLoaded: 'Code loaded in the editor.',
+      wsMineNoLoad: 'A multi-file submission cannot be loaded at once: copy it.', wsMineCopy: 'Copy', wsMineCopied: 'Copied.',
+      wsSolNeedsSubmit: 'The solution unlocks after your first submission: try your idea, submit it and then compare it with the reference.',
+      wsCases: 'Test cases', wsResult: 'Result', wsConsole: 'Console',
       wsRun: 'Run', wsSubmit: 'Submit', wsReset: 'Restore template', wsResetSure: 'Delete your code and restore the template?', wsYes: 'Yes', wsNo: 'No',
       wsRunning: 'Running…', wsSubmitting: 'Compiling and running tests…', wsSaved: 'Saved', wsRunHint: 'Run the examples (Ctrl/Cmd + \')', wsSubmitHint: 'Submit and grade (Ctrl/Cmd + Enter)',
       wsSettings: 'Editor settings', wsFontLbl: 'Font size', wsTabLbl: 'Tab size', wsAutoLbl: 'Autocomplete', wsAutoNote: 'On by default: method and import suggestions, errors underlined as you type, parameter hints and types on hover. Turn it off to practise on a plain whiteboard.', wsAutoNoEditor: 'Needs the optional editor (python3 tools/fetch_monaco.py).',
@@ -136,6 +152,8 @@ const Workspace = (() => {
     let lastRun = null, lastSubmit = null, lastAction = null, active = 0, customOn = false, busy = false, solShown = false, solAsk = false, resetAsk = false;
     let MF = null, gone = false, savedTimer = null;
     const hintCache = {}, cardCache = {};
+    let subs = null, subOpen = null, subLoadAsk = false;      // the graded submissions of this exercise (spec 0012), the one that is open, the confirmation to load it
+    const subCache = {};
     const sig = JSON.stringify(p.examples || []);
     const cases = (() => {
       if (!hasIo) return [];
@@ -252,13 +270,15 @@ const Workspace = (() => {
     document.addEventListener('keydown', onKey, true);
 
     /* ------------------------------------------------------------ left pane: statement, theory, hints, solution */
-    const aidTabs = mode === 'exam' ? [] : [['theory', 'wsTheory'], ['hints', 'wsHints'], ['solution', 'wsSolution']];
+    const tabsFor = m => (m === 'exam' ? [] : [['theory', 'wsTheory'], ['hints', 'wsHints'], ['solution', 'wsSolution'], ['mine', 'wsMine']]);    // no submissions tab in a simulation
+    const aidTabs = tabsFor(mode);
     const drawLeftTabs = () => {
       const tabs = [['statement', 'wsStatement'], ...aidTabs];
       if (!tabs.some(t => t[0] === leftTab)) leftTab = 'statement';
       q('wsLeftTabs').innerHTML = tabs.map(([id, key]) => {
-        const lock = mode === 'interview' && id !== 'statement' ? ' 🔒' : '';
-        const badge = id === 'hints' && aids.hints && mode === 'learn' ? ` <span class="ws-badge">${aids.hints}</span>` : '';
+        const lock = (mode === 'interview' && id !== 'statement' && id !== 'mine') || (id === 'solution' && mode === 'learn' && subs && subs.total === 0 && !subs.error) ? ' 🔒' : '';
+        const badge = id === 'hints' && aids.hints && mode === 'learn' ? ` <span class="ws-badge">${aids.hints}</span>`
+          : id === 'mine' && subs && subs.total ? ` <span class="ws-badge">${subs.total}</span>` : '';
         return `<button type="button" role="tab" id="wsT-${id}" data-t="${id}" aria-selected="${leftTab === id}" class="${leftTab === id ? 'on' : ''}">${esc(T(key))}${lock}${badge}</button>`;
       }).join('');
     };
@@ -345,6 +365,8 @@ const Workspace = (() => {
     const drawSolution = async () => {
       if (mode === 'interview') { q('wsPane').innerHTML = lockedHtml(); return; }
       if (!aids.editorial) { q('wsPane').innerHTML = `<div class="ws-empty"><p class="muted">${esc(T('wsNoSolution'))}</p></div>`; return; }
+      if (subs === null) { q('wsPane').innerHTML = `<div class="skel" style="height:60px"></div>`; loadSubs(); return; }
+      if (subs.total === 0 && !subs.error) { q('wsPane').innerHTML = `<div class="ws-empty"><p>🔒 ${esc(T('wsSolNeedsSubmit'))}</p></div>`; return; }      // after the first submission
       if (!solShown) {
         q('wsPane').innerHTML = `<div class="ws-empty"><p>${esc(T('wsSolIntro'))}</p>${solAsk ? `<p><b>${esc(T('wsSolSure'))}</b></p><button type="button" id="wsSolGo" class="primary">${esc(T('wsSolShow'))}</button> <button type="button" id="wsSolNo">${esc(T('wsNo'))}</button>`
                                                                                            : `<button type="button" id="wsSolAsk">${esc(T('wsSolution'))}…</button>`}</div>`;
@@ -361,10 +383,56 @@ const Workspace = (() => {
       } catch (err) { q('wsPane').innerHTML = `<p class="errtxt">${esc(T('wsLoadErr'))}: ${esc(err.message)}</p>`; }
     };
 
+    /* ------------------------------------------------------------ my submissions (spec 0012): what the app kept of this exercise's graded submissions */
+    async function loadSubs(){
+      try { subs = await api(`/api/problems/${encodeURIComponent(p.id)}/submissions`); }
+      catch (e) { subs = {items: [], total: 0, error: true}; }            // unknown, not "none": a failed request must not lock the solution
+      if (!gone) drawLeft();
+    }
+    const subChip = e => {
+      if (e.state === 'accepted') return `<span class="ws-sub-st ok">${esc(T('wsStAccepted'))}</span>`;
+      if (e.state === 'partial') return `<span class="ws-sub-st warn">${esc(T('wsStPartial')(e.passed, e.total))}</span>`;
+      if (e.state === 'error') return `<span class="ws-sub-st bad">${esc(T('wsStError'))}</span>`;
+      if (e.state === 'failed') return `<span class="ws-sub-st bad">${esc(T('wsStFailed'))}</span>`;
+      return `<span class="ws-sub-st muted">${esc(T('wsStNone'))}</span>`;
+    };
+    const drawMine = () => {
+      if (subs === null) { q('wsPane').innerHTML = `<div class="skel" style="height:80px"></div>`; loadSubs(); return; }
+      if (!subs.total) { q('wsPane').innerHTML = `<div class="ws-empty"><p class="muted">${esc(T('wsMineNone'))}</p></div>`; return; }
+      q('wsPane').innerHTML = `<p class="muted">${esc(T('wsMineIntro')(subs.total))}${subs.total > subs.items.length ? ' ' + esc(T('wsMineMore')(subs.items.length, subs.total)) : ''}</p><div class="ws-subs">`
+        + subs.items.map(e => `<div class="ws-sub${subOpen === e.id ? ' open' : ''}"><button type="button" class="ws-sub-head" data-s="${esc(e.id)}" aria-expanded="${subOpen === e.id}"><span>${esc(e.at)}</span>${subChip(e)}`
+          + `<span class="muted">${e.score != null ? esc(e.score + '/' + e.max) : ''}${e.ms ? esc(' · ' + e.ms + ' ms') : ''}</span></button><div class="ws-sub-body" data-b="${esc(e.id)}"></div></div>`).join('') + '</div>';
+      q('wsPane').querySelectorAll('.ws-sub-head').forEach(b => { b.onclick = () => { subOpen = subOpen === b.dataset.s ? null : b.dataset.s; subLoadAsk = false; drawMine(); }; });
+      if (subOpen) drawSubBody(subOpen);
+    };
+    async function drawSubBody(id){
+      const box = q('wsPane').querySelector(`.ws-sub-body[data-b="${id}"]`);        // ids are a date and a time: digits and dashes
+      if (!box) return;
+      let s = subCache[id];
+      if (!s) {
+        box.innerHTML = `<div class="skel" style="height:60px"></div>`;
+        try { s = subCache[id] = await api(`/api/problems/${encodeURIComponent(p.id)}/submissions/${encodeURIComponent(id)}`); }
+        catch (err) { box.innerHTML = `<p class="errtxt">${esc(T('wsLoadErr'))}: ${esc(err.message)}</p>`; return; }
+      }
+      if (gone || subOpen !== id) return;
+      const load = !s.loadable ? `<span class="muted">${esc(T('wsMineNoLoad'))}</span>`
+        : subLoadAsk ? `<b>${esc(T('wsMineLoadSure'))}</b> <button type="button" data-a="go" class="primary">${esc(T('wsYes'))}</button> <button type="button" data-a="no">${esc(T('wsNo'))}</button>`
+        : `<button type="button" data-a="load">${esc(T('wsMineLoad'))}</button>`;
+      box.innerHTML = `<pre class="ws-src"><code>${esc(s.code)}</code></pre><div class="row">${load} <button type="button" data-a="copy">${esc(T('wsMineCopy'))}</button></div>`;
+      box.querySelectorAll('[data-a]').forEach(b => { b.onclick = () => subAction(b.dataset.a, s); });
+    }
+    const flash = text => { if (q('wsStatus')) { q('wsStatus').textContent = text; setTimeout(() => { if (!gone && q('wsStatus') && q('wsStatus').textContent === text) q('wsStatus').textContent = ''; }, 2500); } };
+    function subAction(a, s){
+      if (a === 'load') { subLoadAsk = true; drawSubBody(s.id); }
+      else if (a === 'no') { subLoadAsk = false; drawSubBody(s.id); }
+      else if (a === 'go') { subLoadAsk = false; q('code').value = s.code; persist(); markErrors(null); flash(T('wsMineLoaded')); drawSubBody(s.id); }
+      else if (a === 'copy') { Promise.resolve(navigator.clipboard && navigator.clipboard.writeText(s.code)).then(() => flash(T('wsMineCopied'))).catch(() => { /* no clipboard here */ }); }
+    }
+
     function drawLeft(){
       if (gone) return;
       drawLeftTabs(); hideTip();
-      ({statement: drawStatement, theory: drawTheory, hints: drawHints, solution: drawSolution}[leftTab] || drawStatement)();
+      ({statement: drawStatement, theory: drawTheory, hints: drawHints, solution: drawSolution, mine: drawMine}[leftTab] || drawStatement)();
       const lb = q('wsToLearn'); if (lb) lb.onclick = () => { if (o.onModeChange) o.onModeChange('learn'); else setMode('learn'); };
     }
 
@@ -527,6 +595,7 @@ const Workspace = (() => {
         if (gone) return;                                          // the page that sent it recorded the grade; this panel is not on the screen any more
         lastSubmit = r; lastAction = 'submit'; conTab = 'result'; markErrors(r.compile);
         if (o.onSubmitted) o.onSubmitted(r);
+        if (mode !== 'exam') loadSubs();                           // the new submission is in the list, and the solution unlocks
       } catch (e) { if (gone) return; failedWith = e.message; lastRun = {fatal: e.message}; lastAction = 'run'; conTab = 'output'; }
       openConsole(); setBusy(false); drawConsole();
       if (failedWith) q('wsStatus').textContent = T('wsErr') + ': ' + failedWith;
@@ -542,8 +611,9 @@ const Workspace = (() => {
     };
 
     /* ------------------------------------------------------------ start */
-    function setMode(m){ mode = m; aidTabs.length = 0; if (mode !== 'exam') aidTabs.push(['theory', 'wsTheory'], ['hints', 'wsHints'], ['solution', 'wsSolution']); drawLeft(); }
+    function setMode(m){ mode = m; aidTabs.length = 0; aidTabs.push(...tabsFor(mode)); drawLeft(); }
     drawLeft(); drawConsole(); applyPrefs();
+    if (mode !== 'exam') loadSubs();                               // so that the tab shows its count and the solution knows whether it is unlocked
     /* What assist needs to know about this exercise (assist.js): the Java files, the open one as it is typed now, and the switch. */
     const javaFile = n => /^[A-Za-z_]\w*\.java$/.test(n);
     const assist = !p.language || p.language === 'java' ? {

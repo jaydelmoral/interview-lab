@@ -66,7 +66,9 @@ def poll(page, expression, timeout=10.0, what=""):
 
 
 class BrowserCase(unittest.TestCase):
-    """One server and one Chromium for the class; for each test a new browser context (so empty storage) and a page."""
+    """One server and one Chromium for the class; for each test a new browser context (so empty storage) and a page. A class whose tests
+    depend on the data folder (what has been submitted) sets `fresh = True`: then every test gets a server of its own, with an empty home."""
+    fresh = False
 
     @classmethod
     def setUpClass(cls):
@@ -75,9 +77,10 @@ class BrowserCase(unittest.TestCase):
             if REQUIRED:
                 raise RuntimeError(why)
             raise unittest.SkipTest(why)
-        app = App()
-        cls.addClassCleanup(app.close)
-        cls.handlers, cls.base = app.handlers, app.base
+        if not cls.fresh:
+            app = App()
+            cls.addClassCleanup(app.close)
+            cls.handlers, cls.base = app.handlers, app.base
         cls.pw = sync_playwright().start()
         cls.addClassCleanup(cls.pw.stop)
         try:
@@ -90,6 +93,10 @@ class BrowserCase(unittest.TestCase):
         cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):
+        if self.fresh:
+            app = App()
+            self.addCleanup(app.close)
+            self.handlers, self.base = app.handlers, app.base
         self.context = self.browser.new_context(viewport={"width": 1400, "height": 900})
         self.addCleanup(self.context.close)
         self.page = self.context.new_page()

@@ -1,6 +1,6 @@
 # Spec 0012: Progress per exercise and "My submissions" (phase 3, step 1)
 
-- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4"; item 4 is phase 3 of his prompt of 2026-12-02, which defines it). The written spec has not been reviewed by him; the defaults in *Open questions* are mine. Draft: building follows.
+- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4"; item 4 is phase 3 of his prompt of 2026-12-02, which defines it). The written spec has not been reviewed by him; the defaults in *Open questions* are mine. Built, and checked in a real browser (Chromium, spec 0010); the merge is pending.
 - **Date:** 2026-12-04
 - **Owner:** Javier Morales Barrera
 
@@ -14,7 +14,7 @@ Phase 3 of the owner's prompt asks for a catalog with each exercise's state and 
 4. **Nothing of the past is lost**: submissions made before this version appear too, with their result matched from the history.
 
 ## Non-goals
-The catalog page (step 2), the kits (step 3), the daily challenge, the streak and the calendar (step 4); the submissions made inside simulations and the assessment (they live in the attempt files of the exam and may follow); comparing two submissions side by side; deleting submissions; the per-test details and timings of old submissions (they were never recorded); any change to how code is graded.
+The catalog page (step 2), the kits (step 3), the daily challenge, the streak and the calendar (step 4); the tab inside simulations and the assessment (code graded there goes through the same path, so those submissions are listed here too); comparing two submissions side by side; deleting submissions; the per-test details and timings of old submissions (they were never recorded); any change to how code is graded.
 
 ## Decisions
 **No new store: the folder that already exists is the source of truth.** The code files stay where they are. From now on each graded submission also gets a small file next to its code, `<stamp>.json`, with its exact summary (points and maximum, tests passed and total, whether it compiled, the total time of the tests), so the result and the time shown are exact. A submission with no such file (all the past ones) takes its result from the SQLite history by time: the history stamps the moment grading *ended* and the file name the moment it *started*, so the match is the first unused record of the same exercise within the next two minutes. No migration, and nothing already stored is rewritten.
@@ -44,6 +44,12 @@ Server tests with a temporary workspace: attempt files with and without summary 
 
 ## Security and content rules
 Only reading, plus one small file written beside each new submission's code (the folder and the way of naming it already exist). The reading validates ids and stamps against fixed patterns and never builds a path from anything else; the code is text and the page shows it as text (no HTML); nothing leaves the machine. No change to grading, to the hidden tests or to the stored history.
+
+## Result (2026-12-05)
+- **Built:** every goal and the ten criteria. Server: `domain/submissions.py` (the states, the matching of old submissions to the history, the progress), `application/submissions.py` (`SubmissionService`), the summary file written beside each new submission, and the three endpoints. Page: the tab (list, an open row with its code, *Load in the editor* with its confirmation, *Copy*), the note that locks the *Solution* tab until the first submission, texts in both languages and styles. ADR-0034, `docs/API.md`, the user guide, the roadmap and the changelog.
+- **Verified:** 15 server tests (the rules as tables, the service over a temporary folder with and without summary files, the matching, the limit of fifty, every way of asking for something that is not there, the endpoints with a real grading through the fake grader), 8 page checks and 4 browser tests with the real grader and the real JVM (an empty tab and a locked solution; a submission listed as *Accepted* with its code; loading it into the editor asks first and replaces the code; the solution unlocks). In a screenshot taken from the real app: three submissions of one exercise (*Accepted* 300/300, *Did not compile*, *1 of 5 tests*), one open with its code.
+- **Found while building:** the first version of the tab reused the class `ws-st`, which the console already uses for the status of each test case, so it restyled the console; a browser test that counted one accepted chip and found seven caught it, and the new class is `ws-sub-st`, with a test. The browser tests of a class share one server, so a test that expected an empty tab ran after others that had submitted: a class whose tests depend on data now gets a server of its own per test (`fresh`).
+- **Known limits:** a multi-file submission is listed and can be copied but not loaded; at most fifty are listed; the result of an old submission is matched by time (two minutes) and has no execution time; two old submissions of one exercise within two minutes of each other are matched in order.
 
 ## Open questions
 None that block. Defaults of mine: at most 50 submissions listed; the state names; no side-by-side comparison yet; the confirmation before loading a submission into the editor; the two-minute window for matching old submissions to the history.
