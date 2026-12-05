@@ -1,6 +1,6 @@
 # Spec 0005: Practice workspace (phase 1): Run vs Submit, typed inputs, hints, theory, modes
 
-- **Status:** Phase 1 built and checked in a real browser (2026-12-02); the owner's own review is pending. Phases 2 and 3 wait for the owner's approval.
+- **Status:** Phase 1 built and checked in a real browser (2026-12-02); merged to `main` on 2026-12-04 at the owner's request. Phase 2 was built as spec 0006; phase 3 waits for the owner's approval.
 - **Date:** 2026-12-02
 - **Owner:** Javier Morales Barrera
 

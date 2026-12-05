@@ -1,6 +1,6 @@
 # Spec 0007: Free section order, completed sections and review (simulations)
 
-- **Status:** Approved by the owner on 2026-12-04 (his request, and his two decisions answered in chat: "you decide" for the answers, "keeps running" for the clock). Built and checked in a real browser; the owner's own review and the merge are pending.
+- **Status:** Approved by the owner on 2026-12-04 (his request, and his two decisions answered in chat: "you decide" for the answers, "keeps running" for the clock). Built and checked in a real browser; merged to `main` on 2026-12-04 at the owner's request.
 - **Date:** 2026-12-04
 - **Owner:** Javier Morales Barrera
 

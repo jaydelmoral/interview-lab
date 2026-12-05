@@ -1,6 +1,6 @@
 # Spec 0006: Assessment mode (a general coding assessment)
 
-- **Status:** Approved by the owner on 2026-12-03 (the scoring numbers included). Built and checked in a real browser; the owner's own review and the merge are pending.
+- **Status:** Approved by the owner on 2026-12-03 (the scoring numbers included). Built and checked in a real browser; merged to `main` on 2026-12-04 at the owner's request.
 - **Date:** 2026-12-02
 - **Owner:** Javier Morales Barrera
 

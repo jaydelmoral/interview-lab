@@ -1,6 +1,6 @@
 # Spec 0008: Code assist in the editor: suggestions, parameter hints and hover for Java, on by default
 
-- **Status:** Approved by the owner on 2026-12-04 ("go ahead", after reading it). Two decisions were his, answered in chat the same day: the engine (the JDK's own compiler, as recommended) and the default (**always on, with a checkbox to turn it off**). Built and checked in a real browser; the owner's own review and the merge are pending.
+- **Status:** Approved by the owner on 2026-12-04 ("go ahead", after reading it). Two decisions were his, answered in chat the same day: the engine (the JDK's own compiler, as recommended) and the default (**always on, with a checkbox to turn it off**). Built and checked in a real browser, accepted by the owner on 2026-12-04 ("it came out very well") and merged to `main` the same day.
 - **Date:** 2026-12-04
 - **Owner:** Javier Morales Barrera
 
