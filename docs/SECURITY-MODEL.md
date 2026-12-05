@@ -27,6 +27,7 @@ Browser ⇄ local server (loopback) ⇄ JVM child processes ⇄ files. Optional 
 | T10 | Oversized requests | Per-route body limits (100 KB; 4.5 MB for CV upload) | Low |
 | T11 | Malformed files (docx zip bombs) | `.docx` size check; text length cap | Low |
 | T12 | Answers extracted from the browser | Answers stay server-side; public items omit them | Low (flashcards intentionally include theirs) |
+| T13 | Code assist: the text of the editor is parsed by a helper JVM | It only **analyses**: in-memory sources, annotation processing off, nothing written to disk, nothing compiled to classes, loaded or run (a static initializer is never executed); the grader's clean environment (no tokens), temporary folder, own process group, `-Xmx192m`, 2 s per request, a minute's rest after three failures; inputs validated (file names, 50 KB a file, offset, 100 KB body); nothing stored or logged; `ILAB_ASSIST=0` turns it off — ADR-0030 | Low (hostile text can cost a timeout and a restart) |
 
 ## Not defended (by design)
 - Hostile code that wants the network or the user's files **outside Docker**.

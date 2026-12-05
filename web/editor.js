@@ -19,15 +19,30 @@ const EditorKit = (() => {
     return loading;
   }
 
-  const prefs = () => { try { return JSON.parse(localStorage.getItem('editorPrefs')) || {}; } catch (e) { return {}; } };
+  /* The editor preferences: {font, tab, assist, theme}. Only what the person chose is stored, over the defaults: a stored default looks
+     like a choice later (it did: every saved copy said `auto: false` without anyone having chosen it). That is why suggestions are
+     `assist`, on by default, and the old `auto` is ignored. `mem` keeps a choice for this page when the browser refuses to store it. */
+  const DEFAULTS = {tab: 4, assist: true, theme: 'auto'};
+  const mem = {};
+  const readJson = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const chosen = () => { const o = readJson('editorPrefs'); return Object.assign({}, o && typeof o === 'object' && !Array.isArray(o) ? o : {}, mem); };
+  const prefs = () => Object.assign({font: Number(readJson('editorFont')) || 14}, DEFAULTS, chosen());
+  function setPref(k, v){
+    mem[k] = v;
+    const o = Object.assign({}, readJson('editorPrefs') || {}, {[k]: v});
+    try { localStorage.setItem('editorPrefs', JSON.stringify(o)); } catch (e) { /* storage blocked: the choice lasts until the page is reloaded */ }
+  }
+
   /* The editor follows the page theme unless the person chose one for the editor ("auto" = follow). */
   const themeName = () => { const t = prefs().theme; return (t === 'dark' || t === 'light' ? t : (document.documentElement.getAttribute('data-theme') || 'dark')) === 'dark' ? 'vs-dark' : 'vs'; };
-  const behaviour = on => ({quickSuggestions: on, suggestOnTriggerCharacters: on, parameterHints: {enabled: on}, wordBasedSuggestions: on ? 'currentDocument' : 'off', tabCompletion: on ? 'on' : 'off',
-    acceptSuggestionOnEnter: on ? 'on' : 'off', snippetSuggestions: on ? 'inline' : 'none', inlineSuggest: {enabled: false}, hover: {enabled: on}, lightbulb: {enabled: 'off'}});
+  /* On: suggestions while typing (not inside comments or strings), parameter hints and hover. Off: the plain whiteboard of an interview. */
+  const behaviour = on => ({quickSuggestions: on ? {other: 'on', comments: 'off', strings: 'off'} : false, suggestOnTriggerCharacters: on, parameterHints: {enabled: on, cycle: true},
+    wordBasedSuggestions: on ? 'currentDocument' : 'off', tabCompletion: on ? 'onlySnippets' : 'off', acceptSuggestionOnEnter: on ? 'smart' : 'off',
+    snippetSuggestions: on ? 'inline' : 'none', inlineSuggest: {enabled: false}, hover: {enabled: on}, lightbulb: {enabled: 'off'}});
   const langOf = l => ({java: 'java', python: 'python', javascript: 'javascript', sql: 'sql', shell: 'shell', yaml: 'yaml', dockerfile: 'dockerfile'}[l] || 'plaintext');
 
-  /* Replace `textarea` by a Monaco editor. Interview mode: no autocompletion, no hints, like a plain whiteboard. */
-  async function attach(textarea, language){
+  /* Replace `textarea` by a Monaco editor. `opts.assist` ({enabled, file, files}, see assist.js) gives a Java editor its suggestions. */
+  async function attach(textarea, language, opts){
     const monaco = await load();
     if (!monaco || !textarea || !textarea.isConnected) return null;
     if (current) { try { current.dispose(); } catch (e) { /* already gone */ } current = null; }
@@ -40,7 +55,7 @@ const EditorKit = (() => {
     const editor = monaco.editor.create(host, {
       value: initial, language: langOf(language), theme: themeName(), automaticLayout: true, minimap: {enabled: false},
       fontSize: Number(pf.font) || 14, tabSize: Number(pf.tab) === 2 ? 2 : 4, insertSpaces: true, scrollBeyondLastLine: false, renderWhitespace: 'none',
-      ...behaviour(!!pf.auto),                       // interview mode by default: no autocompletion, no hints, like a plain whiteboard
+      ...behaviour(!!pf.assist),
       ariaLabel: textarea.getAttribute('aria-label') || 'code'
     });
     Object.defineProperty(textarea, 'value', {configurable: true, get: () => editor.getValue(), set: v => editor.setValue(String(v == null ? '' : v))});
@@ -50,16 +65,19 @@ const EditorKit = (() => {
       observer.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
     }
     current = editor;
+    if (opts && opts.assist && langOf(language) === 'java' && typeof Assist !== 'undefined') Assist.bind(monaco, editor, opts.assist);
     return editor;
   }
 
-  /* Applies the editor preferences {font, tab, auto, theme} to the open editor (a textarea ignores what it cannot use). */
+  /* Applies the editor preferences {font, tab, assist, theme} to the open editor (a textarea ignores what it cannot use). */
   function configure(pf){
     if (!current || !loading) return;
+    pf = pf || prefs();
     loading.then(monaco => {
       if (!monaco || !current) return;
-      current.updateOptions({fontSize: Number(pf.font) || 14, tabSize: Number(pf.tab) === 2 ? 2 : 4, ...behaviour(!!pf.auto)});
+      current.updateOptions({fontSize: Number(pf.font) || 14, tabSize: Number(pf.tab) === 2 ? 2 : 4, ...behaviour(!!pf.assist)});
       monaco.editor.setTheme(themeName());
+      if (pf.assist && typeof Assist !== 'undefined') Assist.wake();
     });
   }
   /* Underlines compiler errors [{line, message}] in the open editor, and clears them on the next edit. */
@@ -76,5 +94,5 @@ const EditorKit = (() => {
     return true;
   }
 
-  return {attach, configure, mark, goTo, available: () => load().then(Boolean)};
+  return {attach, configure, mark, goTo, prefs, setPref, available: () => load().then(Boolean)};
 })();

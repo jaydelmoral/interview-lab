@@ -34,6 +34,7 @@ Un ADR documenta una decisión significativa: contexto, decisión y consecuencia
 | 0027 | [Practice workspace: Run on typed inputs, learning aids as authored content, abandoned runs](0027-practice-workspace-run-and-learning-aids.md) | Accepted |
 | 0028 | [General coding assessment: one clock, autosaved drafts graded at the end, an original 0 to 600 score, informational integrity counters](0028-general-coding-assessment.md) | Accepted |
 | 0029 | [Free section order: completed is not closed, each section's clock is a window, answers wait for the close](0029-free-section-order-completed-and-closed-sections.md) | Accepted |
+| 0030 | [Code assist on the JDK's own compiler, in a helper process that only analyses; on by default](0030-code-assist-on-the-jdks-own-compiler.md) | Accepted |
 
 ## Template
 

@@ -28,7 +28,7 @@ Next, in rough priority order / Siguiente, en orden aproximado:
 - [x] Analytics dashboard (`/history`): trend, per module, weak topics, time used vs allotted, per-exercise progress — done. / Tablero de analítica — hecho.
 - [x] Question bank: sources + review status mandatory (validator, ADR-0018); 276 senior/staff/principal questions written into a separate private pack (all `draft`, awaiting human review). / Banco con fuentes — hecho; falta la revisión humana.
 - [ ] Human review pass of the draft questions (`tools/mark_reviewed.py`).
-- [x] In-browser editor: **Monaco** (optional, pinned + hash-verified install, autocomplete off) — done, ADR-0020. / Editor Monaco — hecho.
+- [x] In-browser editor: **Monaco** (optional, pinned + hash-verified install; Java code assist from the JDK's own compiler, on by default with a checkbox to turn it off) — done, ADR-0020 and ADR-0030. / Editor Monaco — hecho.
 - [x] *Run* (the statement's examples and your own input, with the program's output) vs *Submit* (hidden tests), see spec 0005 and ADR-0027 — done. A language picker is in place with Java only; Python and JavaScript need their own graders. / *Ejecutar* contra *Enviar* — hecho; el selector de lenguaje existe con Java.
 - [x] Runtime registry + `python3 install.py` (confirmation, no shell, never from the web UI) and read-only detection in the app — done, ADR-0019. Next: a Python code grader that uses it. / Instalador — hecho; falta el calificador de Python.
 - [ ] Document "desktop-first": no mobile work (real interviews use a laptop). / Diseñado para escritorio.

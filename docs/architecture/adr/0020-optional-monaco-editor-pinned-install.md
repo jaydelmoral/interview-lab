@@ -12,7 +12,7 @@ Practising for interviews on HackerRank-style platforms means a real code editor
 - The server exposes it through a read-only route confined to that folder (`/vendor/monaco/vs/...`, no `..`, known extensions only).
 - CSP gains `font-src 'self' data:` (Monaco's icon font is embedded) and `worker-src 'self' blob:` (editor web workers). Everything stays same-origin; no external hosts are allowed.
 - `web/editor.js` attaches Monaco to the existing textarea and redirects the textarea's `value` to the editor, so all other code is unchanged. If Monaco is missing or fails to load, the page silently keeps the textarea.
-- Interview mode: autocompletion, hints and hover are off (a plain whiteboard); the theme follows the light/dark switch.
+- Interview mode: autocompletion, hints and hover are off (a plain whiteboard); the theme follows the light/dark switch. *Update 2026-12-04 (ADR-0030): suggestions are now **on by default** with a checkbox in ⚙; the plain whiteboard is the "off" state.*
 
 ## Consequences
 **Positive**

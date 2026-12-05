@@ -54,6 +54,8 @@ All settings are environment variables (none are required).
 | `ILAB_AI_PROVIDER` | *(off)* | `ollama` (local daemon, nothing leaves your machine) or `anthropic` (cloud, your own key) enables the optional AI question generator (see below). |
 | `ILAB_AI_MODEL` | *(auto for `ollama`: first installed model)* / `claude-haiku-5-5` for `anthropic` | Model used by the AI generator. |
 | `ILAB_OLLAMA_URL` | `http://127.0.0.1:11434` | Local Ollama daemon. Non-loopback hosts are refused unless `ILAB_OLLAMA_ALLOW_REMOTE=1`. |
+| `ILAB_ASSIST` | `1` | `0` turns off code assist in the editor (a helper JVM that analyses the text of the editor with the JDK's compiler; it never runs it). Without a JDK it is off anyway. |
+| `ILAB_ASSIST_IDLE` | `300` | Seconds without a suggestion before the helper JVM ends (it starts again on the next one). |
 | `ILAB_PACKS_DIR` | `./packs` | Folder with optional content packs (separate repositories, for example a private question bank). |
 
 ### Optional: MariaDB for the SQL exercises
@@ -70,7 +72,7 @@ Use it with the **direct** installation (`python3 server.py`): the app talks to 
 ```bash
 python3 tools/fetch_monaco.py        # shows what it will download, asks for 'yes', verifies the pinned SHA-512
 ```
-Downloads Monaco 0.57.0 (MIT, about 18 MB) from the official npm registry into `web/vendor/monaco` (git-ignored) and the editor appears automatically in the exam and free-practice pages (no autocompletion: interview mode). Without it the app keeps its plain text editor. `python3 tools/fetch_monaco.py --check` tells you if it is installed.
+Downloads Monaco 0.57.0 (MIT, about 18 MB) from the official npm registry into `web/vendor/monaco` (git-ignored) and the editor appears automatically in the exam and free-practice pages, with **code assist for Java** (suggestions after a dot, argument hints, hover, templates; on by default, a checkbox in ⚙ turns it off). Without it the app keeps its plain text editor. `python3 tools/fetch_monaco.py --check` tells you if it is installed.
 
 ### Optional: local AI with Ollama (nothing leaves your machine)
 ```bash

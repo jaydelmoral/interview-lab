@@ -5,6 +5,7 @@ import logging
 import os
 import shutil
 import tempfile
+import time
 import unittest
 from collections import deque
 
@@ -237,6 +238,17 @@ class ProcessRulesTest(unittest.TestCase):
         self.assertFalse(os.path.exists(self.spawned[0].cwd))                    # its temporary folder went too
         self.assertIn("items", a.analyze(self.REQ))
         self.assertEqual(2, len(self.spawned))
+        a.close()
+
+    def test_the_reaper_thread_ends_an_idle_helper_by_itself(self):
+        a = self.make(idle_s=300, check_s=0.01)                                  # the thread wakes every 10 ms
+        a.analyze(self.REQ)
+        self.clock.now += 301
+        for _ in range(300):
+            if self.spawned[0].killed:
+                break
+            time.sleep(0.01)
+        self.assertTrue(self.spawned[0].killed)
         a.close()
 
     def test_a_request_that_cannot_get_its_turn_is_skipped(self):

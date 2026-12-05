@@ -15,7 +15,7 @@ const Workspace = (() => {
       wsStatement: 'Enunciado', wsTheory: 'Teoría', wsHints: 'Pistas', wsSolution: 'Solución', wsCases: 'Casos de prueba', wsResult: 'Resultado', wsConsole: 'Consola',
       wsRun: 'Ejecutar', wsSubmit: 'Enviar', wsReset: 'Restaurar plantilla', wsResetSure: '¿Borrar tu código y restaurar la plantilla?', wsYes: 'Sí', wsNo: 'No',
       wsRunning: 'Ejecutando…', wsSubmitting: 'Compilando y ejecutando pruebas…', wsSaved: 'Guardado', wsRunHint: 'Ejecutar los ejemplos (Ctrl/Cmd + \')', wsSubmitHint: 'Enviar y calificar (Ctrl/Cmd + Enter)',
-      wsSettings: 'Ajustes del editor', wsFontLbl: 'Tamaño de letra', wsTabLbl: 'Tabulación', wsAutoLbl: 'Autocompletado', wsAutoNote: 'Apagado por defecto: así se siente una entrevista real.',
+      wsSettings: 'Ajustes del editor', wsFontLbl: 'Tamaño de letra', wsTabLbl: 'Tabulación', wsAutoLbl: 'Autocompletado', wsAutoNote: 'Encendido por defecto: sugerencias de métodos, ayuda de parámetros y tipos al pasar el cursor. Apágalo para practicar a pizarra limpia.', wsAutoNoEditor: 'Necesita el editor opcional (python3 tools/fetch_monaco.py).',
       wsThemeLbl: 'Tema del editor', wsThemeAuto: 'Igual que la página', wsThemeDark: 'Oscuro', wsThemeLight: 'Claro', wsLangLbl: 'Lenguaje', wsSoon: 'próximamente',
       wsExpand: 'Ampliar editor', wsShrink: 'Mostrar enunciado', wsSplit: 'Cambiar el ancho del enunciado', wsConSplit: 'Cambiar la altura de la consola', wsToggleCon: 'Mostrar u ocultar la consola',
       wsFontSmaller: 'Letra más pequeña', wsFontLarger: 'Letra más grande',
@@ -48,7 +48,7 @@ const Workspace = (() => {
       wsStatement: 'Statement', wsTheory: 'Theory', wsHints: 'Hints', wsSolution: 'Solution', wsCases: 'Test cases', wsResult: 'Result', wsConsole: 'Console',
       wsRun: 'Run', wsSubmit: 'Submit', wsReset: 'Restore template', wsResetSure: 'Delete your code and restore the template?', wsYes: 'Yes', wsNo: 'No',
       wsRunning: 'Running…', wsSubmitting: 'Compiling and running tests…', wsSaved: 'Saved', wsRunHint: 'Run the examples (Ctrl/Cmd + \')', wsSubmitHint: 'Submit and grade (Ctrl/Cmd + Enter)',
-      wsSettings: 'Editor settings', wsFontLbl: 'Font size', wsTabLbl: 'Tab size', wsAutoLbl: 'Autocomplete', wsAutoNote: 'Off by default: that is what a real interview feels like.',
+      wsSettings: 'Editor settings', wsFontLbl: 'Font size', wsTabLbl: 'Tab size', wsAutoLbl: 'Autocomplete', wsAutoNote: 'On by default: method suggestions, parameter hints and types on hover. Turn it off to practise on a plain whiteboard.', wsAutoNoEditor: 'Needs the optional editor (python3 tools/fetch_monaco.py).',
       wsThemeLbl: 'Editor theme', wsThemeAuto: 'Same as the page', wsThemeDark: 'Dark', wsThemeLight: 'Light', wsLangLbl: 'Language', wsSoon: 'coming soon',
       wsExpand: 'Expand editor', wsShrink: 'Show statement', wsSplit: 'Resize the statement', wsConSplit: 'Resize the console', wsToggleCon: 'Show or hide the console',
       wsFontSmaller: 'Smaller font', wsFontLarger: 'Larger font',
@@ -81,7 +81,7 @@ const Workspace = (() => {
 
   const STATUS = {passed: ['✓', 'ok', 'stPassed'], failed: ['✗', 'bad', 'stFailed'], timeout: ['⏱', 'bad', 'stTimeout'], error: ['⚠', 'bad', 'stError'], not_run: ['–', 'muted', 'stNotRun'], ran: ['▶', 'muted', 'stRan']};
   const stat = s => STATUS[s] || STATUS.not_run;
-  const prefs = () => Object.assign({font: Number(store('editorFont')) || 14, tab: 4, auto: false, theme: 'auto'}, store('editorPrefs') || {});
+  const prefs = () => EditorKit.prefs();           // one place reads and writes the editor preferences (editor.js)
   const mb = kb => (kb / 1024 >= 10 ? Math.round(kb / 1024) : (kb / 1024).toFixed(1)) + ' MB';
 
   /* Character diff of two short texts: [html of a, html of b] with the differing parts marked. Long texts are shown as they are. */
@@ -158,7 +158,7 @@ const Workspace = (() => {
               <div id="wsPop" class="ws-popup" hidden>
                 <label>${esc(T('wsTabLbl'))}<select id="wsTabSel"><option value="2">2</option><option value="4">4</option></select></label>
                 <label>${esc(T('wsThemeLbl'))}<select id="wsThemeSel"><option value="auto">${esc(T('wsThemeAuto'))}</option><option value="dark">${esc(T('wsThemeDark'))}</option><option value="light">${esc(T('wsThemeLight'))}</option></select></label>
-                <label class="ws-check"><input type="checkbox" id="wsAutoChk"> ${esc(T('wsAutoLbl'))}</label><p class="muted">${esc(T('wsAutoNote'))}</p></div></span>
+                <label class="ws-check"><input type="checkbox" id="wsAutoChk"> ${esc(T('wsAutoLbl'))}</label><p class="muted" id="wsAutoNote">${esc(T('wsAutoNote'))}</p></div></span>
             <button id="wsExpandBtn" type="button"></button></div>
           ${multi ? '<div class="row ftabs" id="wsFiles"></div>' : ''}
           <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="code"></textarea>
@@ -215,13 +215,13 @@ const Workspace = (() => {
       q('code').style.fontSize = pf.font + 'px'; q('code').style.tabSize = pf.tab === 2 ? 2 : 4;
       EditorKit.configure(pf);
     };
-    const setPref = (k, v) => { const pf = prefs(); pf[k] = v; store('editorPrefs', pf); if (k === 'font') store('editorFont', v); applyPrefs(); };
+    const setPref = (k, v) => { EditorKit.setPref(k, v); applyPrefs(); };
     q('wsFontUp').onclick = () => setPref('font', Math.min(24, prefs().font + 1));
     q('wsFontDn').onclick = () => setPref('font', Math.max(11, prefs().font - 1));
-    const pf0 = prefs(); q('wsTabSel').value = String(pf0.tab === 2 ? 2 : 4); q('wsThemeSel').value = pf0.theme; q('wsAutoChk').checked = !!pf0.auto;
+    const pf0 = prefs(); q('wsTabSel').value = String(pf0.tab === 2 ? 2 : 4); q('wsThemeSel').value = pf0.theme; q('wsAutoChk').checked = !!pf0.assist;
     q('wsTabSel').onchange = () => setPref('tab', Number(q('wsTabSel').value));
     q('wsThemeSel').onchange = () => setPref('theme', q('wsThemeSel').value);
-    q('wsAutoChk').onchange = () => setPref('auto', q('wsAutoChk').checked);
+    q('wsAutoChk').onchange = () => setPref('assist', q('wsAutoChk').checked);
     const popClose = () => { q('wsPop').hidden = true; q('wsGear').setAttribute('aria-expanded', 'false'); };
     q('wsGear').onclick = e => { e.stopPropagation(); const open = q('wsPop').hidden; q('wsPop').hidden = !open; q('wsGear').setAttribute('aria-expanded', String(open)); };
     const onDocClick = e => { if (!q('wsPop') || q('wsPop').hidden) return; if (!e.target.closest('.ws-pop')) popClose(); };
@@ -544,10 +544,24 @@ const Workspace = (() => {
     /* ------------------------------------------------------------ start */
     function setMode(m){ mode = m; aidTabs.length = 0; if (mode !== 'exam') aidTabs.push(['theory', 'wsTheory'], ['hints', 'wsHints'], ['solution', 'wsSolution']); drawLeft(); }
     drawLeft(); drawConsole(); applyPrefs();
-    EditorKit.attach(q('code'), p.language || 'java').then(ed => {
+    /* What assist needs to know about this exercise (assist.js): the Java files, the open one as it is typed now, and the switch. */
+    const javaFile = n => /^[A-Za-z_]\w*\.java$/.test(n);
+    const assist = !p.language || p.language === 'java' ? {
+      enabled: () => !!EditorKit.prefs().assist,
+      file: () => (MF ? (javaFile(MF.current) ? MF.current : '') : 'Solution.java'),
+      files: () => {
+        const open = MF ? MF.current : 'Solution.java';
+        let list = MF ? MF.files.filter(f => javaFile(f.name)).map(f => ({name: f.name, text: f.name === MF.current ? q('code').value : MF.buffers[f.name]})) : [{name: open, text: q('code').value}];
+        list = list.filter(f => typeof f.text === 'string' && f.text.length <= 45000);                       // the server takes 50 KB a file
+        if (list.reduce((n, f) => n + f.text.length, 0) > 90000 || list.length > 8) list = list.filter(f => f.name === open);
+        return list;
+      }
+    } : null;
+    EditorKit.attach(q('code'), p.language || 'java', {assist}).then(ed => {
       editor = ed; if (ed && MF) ed.updateOptions({readOnly: !MF.files.find(f => f.name === MF.current).editable}); applyPrefs();
       if (ed && o.onPaste) ed.onDidPaste(ev => { const m = ed.getModel(); o.onPaste(m ? m.getValueInRange(ev.range).length : 0); });   // only its size goes on: the text is measured and dropped
     });
+    EditorKit.available().then(ok => { if (!ok && !gone && q('wsAutoChk')) { q('wsAutoChk').disabled = true; q('wsAutoNote').textContent = T('wsAutoNoEditor'); } });   // the plain box has nothing to switch
     return {
       code: codeText, persist, setMode, hintsUsed: hintsShown, submit, run,
       destroy(){ gone = true; document.removeEventListener('keydown', onKey, true); document.removeEventListener('click', onDocClick); clearTimeout(draftTimer); clearTimeout(savedTimer); persist(); }
