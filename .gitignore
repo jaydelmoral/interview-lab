@@ -13,3 +13,6 @@ packs/*
 
 # Optional vendored editor, installed at setup time by tools/fetch_monaco.py / Editor opcional instalado al configurar
 web/vendor/
+
+# screenshots of the browser tests that failed (tests/e2e; the CI job uploads them)
+e2e-failures/
