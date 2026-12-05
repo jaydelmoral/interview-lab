@@ -1,6 +1,6 @@
 # Spec 0009: Live compiler errors and automatic imports in the Java editor
 
-- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4", on the list of ideas that followed the publication of spec 0008). The written spec was not reviewed by him before building; the defaults in *Open questions* are mine. Built and checked in a real browser; the owner's own review and the merge are pending.
+- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4", on the list of ideas that followed the publication of spec 0008). The written spec was not reviewed by him before building; the defaults in *Open questions* are mine. Built and checked in a real browser; merged to `main` on 2026-12-04 at the owner's request.
 - **Date:** 2026-12-04
 - **Owner:** Javier Morales Barrera
 
