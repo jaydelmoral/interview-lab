@@ -35,10 +35,11 @@ const EditorKit = (() => {
 
   /* The editor follows the page theme unless the person chose one for the editor ("auto" = follow). */
   const themeName = () => { const t = prefs().theme; return (t === 'dark' || t === 'light' ? t : (document.documentElement.getAttribute('data-theme') || 'dark')) === 'dark' ? 'vs-dark' : 'vs'; };
-  /* On: suggestions while typing (not inside comments or strings), parameter hints and hover. Off: the plain whiteboard of an interview. */
+  /* On: suggestions while typing (not inside comments or strings), parameter hints, hover, and the light bulb of the quick fix that adds an
+     import (the underlines themselves come from assist.js). Off: the plain whiteboard of an interview. */
   const behaviour = on => ({quickSuggestions: on ? {other: 'on', comments: 'off', strings: 'off'} : false, suggestOnTriggerCharacters: on, parameterHints: {enabled: on, cycle: true},
     wordBasedSuggestions: on ? 'currentDocument' : 'off', tabCompletion: on ? 'onlySnippets' : 'off', acceptSuggestionOnEnter: on ? 'smart' : 'off',
-    snippetSuggestions: on ? 'inline' : 'none', inlineSuggest: {enabled: false}, hover: {enabled: on}, lightbulb: {enabled: 'off'}});
+    snippetSuggestions: on ? 'inline' : 'none', inlineSuggest: {enabled: false}, hover: {enabled: on}, lightbulb: {enabled: on ? 'onCode' : 'off'}});
   const langOf = l => ({java: 'java', python: 'python', javascript: 'javascript', sql: 'sql', shell: 'shell', yaml: 'yaml', dockerfile: 'dockerfile'}[l] || 'plaintext');
 
   /* Replace `textarea` by a Monaco editor. `opts.assist` ({enabled, file, files}, see assist.js) gives a Java editor its suggestions. */
@@ -77,13 +78,15 @@ const EditorKit = (() => {
       if (!monaco || !current) return;
       current.updateOptions({fontSize: Number(pf.font) || 14, tabSize: Number(pf.tab) === 2 ? 2 : 4, ...behaviour(!!pf.assist)});
       monaco.editor.setTheme(themeName());
-      if (pf.assist && typeof Assist !== 'undefined') Assist.wake();
+      if (typeof Assist !== 'undefined') Assist.sync(!!pf.assist);      // off: the underlines go at once; on: the helper wakes up
     });
   }
-  /* Underlines compiler errors [{line, message}] in the open editor, and clears them on the next edit. */
+  /* Underlines compiler errors [{line, message}] in the open editor, and clears them on the next edit. They are the grader's own (from a
+     Run), so the live ones of assist.js, which would draw the same error twice, go until the next edit. */
   function mark(errors){
     if (!current || !window.monaco) return;
     const model = current.getModel();
+    if (errors && errors.length && typeof Assist !== 'undefined') Assist.clear();
     window.monaco.editor.setModelMarkers(model, 'ilab', (errors || []).map(e => ({severity: window.monaco.MarkerSeverity.Error, message: e.message, startLineNumber: e.line, startColumn: 1, endLineNumber: e.line, endColumn: model.getLineMaxColumn(Math.min(e.line, model.getLineCount())) })));
     if (errors && errors.length) { const d = current.onDidChangeModelContent(() => { window.monaco.editor.setModelMarkers(model, 'ilab', []); d.dispose(); }); }
   }

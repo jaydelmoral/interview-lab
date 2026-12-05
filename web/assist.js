@@ -1,14 +1,17 @@
-/* Code assist for the Monaco editor (spec 0008, ADR-0030): suggestions after a dot and while typing a name, parameter hints, hover and
-   templates, for Java. The knowledge comes from POST /api/assist (the JDK's own compiler, in a helper process on the server); the
-   templates and the keywords are local, so they are there even when the service is not. Everything fails silently: without Monaco,
-   without the service, or with the switch in the editor settings off, the editor is the plain one.
+/* Code assist for the Monaco editor (spec 0008, ADR-0030; errors and imports: spec 0009, ADR-0031): suggestions after a dot and while typing a
+   name, parameter hints, hover and templates, for Java; the compiler's errors underlined while typing, and the imports that fix an unknown
+   class. The knowledge comes from POST /api/assist (the JDK's own compiler, in a helper process on the server); the templates and the
+   keywords are local, so they are there even when the service is not. Everything fails silently: without Monaco, without the service, or
+   with the switch in the editor settings off, the editor is the plain one.
 
    EditorKit.attach() binds the open editor: Assist.bind(monaco, editor, {enabled(), file(), files()}), where files() is the list of
-   Java files of the exercise [{name, text}] (the open one with what is typed now) and file() the name of the open one. The providers
-   are registered once, and answer only for the models that were bound. */
+   Java files of the exercise [{name, text}] (the open one with what is typed now, the others, and the classes the grader adds) and file()
+   the name of the open one. The providers are registered once, and answer only for the models that were bound. */
 const Assist = (() => {
+  const OWNER = 'ilab-assist', PAUSE_MS = 900;       // the underlines come after a pause in the typing
   const ctxOf = new WeakMap();          // editor model -> its context
-  let registered = false, off = false, last = null, lastWake = 0;
+  const live = new WeakMap();           // editor model -> {timer, ac, version, fixes, typed, retried}: the underlines of this model
+  let registered = false, off = false, last = null, lastEditor = null, lastMonaco = null, lastWake = 0;
 
   const TEMPLATES = [
     ['sout', 'System.out.println($0);', 'System.out.println(…)'],
@@ -29,8 +32,9 @@ const Assist = (() => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const esc$ = s => String(s).replace(/[$\\}]/g, '\\$&');            // inside a snippet
 
-  /* One request. null = no answer (service off, busy, slow, cancelled, any error): the caller carries on without it. */
-  async function call(body, token){
+  /* One request. null = no answer (service off, busy, slow, cancelled, any error): the caller carries on without it. With `raw` a skipped
+     answer ({skipped}) is returned as it is, for the caller that wants to try again. */
+  async function call(body, token, raw){
     const ac = new AbortController();
     const sub = token && token.onCancellationRequested ? token.onCancellationRequested(() => ac.abort()) : null;
     const timer = setTimeout(() => ac.abort(), 1500);
@@ -39,7 +43,7 @@ const Assist = (() => {
       if (!r.ok) return null;
       const d = await r.json();
       if (d.available === false) { off = true; return null; }      // the service is off on this server: stop asking until the page is reloaded
-      return d.skipped ? null : d;
+      return d.skipped && !raw ? null : d;
     } catch (e) { return null; }
     finally { clearTimeout(timer); if (sub && sub.dispose) sub.dispose(); }
   }
@@ -61,7 +65,7 @@ const Assist = (() => {
     call({op: 'complete', language: 'java', files, file, offset: 0});
   }
 
-  function toItem(monaco, it, range, hasParen){
+  function toItem(monaco, it, range, hasParen, model){
     const K = monaco.languages.CompletionItemKind, R = monaco.languages.CompletionItemInsertTextRule;
     const kinds = {method: K.Method, field: K.Field, constant: K.Constant, variable: K.Variable, parameter: K.Variable, class: K.Class,
       interface: K.Interface, enum: K.Enum, record: K.Struct, package: K.Module};
@@ -71,6 +75,10 @@ const Assist = (() => {
     if (it.kind === 'method' && !hasParen) {                          // an existing `(` after the word is kept as it is
       if (it.args) { item.insertText = esc$(it.label) + '($0)'; item.insertTextRules = R.InsertAsSnippet; item.command = {id: 'editor.action.triggerParameterHints', title: ''}; }
       else item.insertText = it.label + '()';
+    }
+    if (it.imp && it.edit) {                                          // a standard class that is not imported yet: accepting it adds the import
+      const p = model.getPositionAt(it.edit.offset);
+      item.additionalTextEdits = [{range: new monaco.Range(p.lineNumber, p.column, p.lineNumber, p.column), text: it.edit.text}];
     }
     return item;
   }
@@ -92,6 +100,78 @@ const Assist = (() => {
     return out;
   }
 
+  /* ------------------------------------------------------------ errors while typing (spec 0009) */
+  const stateOf = model => {
+    let s = live.get(model);
+    if (!s) { s = {timer: 0, ac: null, version: -1, fixes: new Map(), typed: false, retried: false}; live.set(model, s); }
+    return s;
+  };
+  const rangeKey = m => [m.startLineNumber, m.startColumn, m.endLineNumber, m.endColumn].join(':');
+
+  /* No underlines, no request in flight, nothing waiting: the switch went off, a file was loaded, or a Run showed its own markers. */
+  function clearErrors(monaco, model){
+    if (!model || model.isDisposed()) return;
+    const s = stateOf(model);
+    clearTimeout(s.timer);
+    if (s.ac) { s.ac.abort(); s.ac = null; }
+    s.fixes = new Map(); s.version = -1;
+    monaco.editor.setModelMarkers(model, OWNER, []);
+  }
+
+  /* The text changed. What was only loaded (a file opened, a tab switched, Reset) is not typing: it shows nothing until the next edit, so
+     that a starter with unfinished parts does not light up on open. */
+  function changed(monaco, editor, e){
+    const model = editor.getModel();
+    if (!model || !ctxOf.has(model)) return;
+    if (e && e.isFlush) { clearErrors(monaco, model); stateOf(model).typed = false; return; }
+    stateOf(model).typed = true;
+    schedule(monaco, editor);
+  }
+
+  function schedule(monaco, editor){
+    const model = editor.getModel(), ctx = model && ctxOf.get(model);
+    if (!ctx) return;
+    const s = stateOf(model);
+    clearTimeout(s.timer);
+    if (s.ac) { s.ac.abort(); s.ac = null; }
+    if (off || !ctx.enabled()) { clearErrors(monaco, model); return; }
+    s.retried = false;
+    s.timer = setTimeout(() => errors(monaco, editor), PAUSE_MS);
+  }
+
+  async function errors(monaco, editor){
+    const model = editor.getModel(), ctx = model && ctxOf.get(model);
+    if (!ctx || model.isDisposed() || off || !ctx.enabled()) return;
+    const files = ctx.files(), file = ctx.file();
+    if (!files || !files.length || !file) return;
+    const s = stateOf(model), version = model.getVersionId(), ac = new AbortController();
+    s.ac = ac;
+    const token = {onCancellationRequested: cb => { ac.signal.addEventListener('abort', cb); return {dispose: () => ac.signal.removeEventListener('abort', cb)}; }};
+    const d = await call({op: 'diagnostics', language: 'java', files, file}, token, true);
+    if (s.ac !== ac) return;                                          // a newer request took over, or everything was cleared
+    s.ac = null;
+    if (model.isDisposed() || model.getVersionId() !== version || !ctx.enabled()) return;      // the text changed meanwhile: its own request is on the way
+    if (!d) return;                                                   // no answer: the underlines stay as they are
+    if (d.skipped) {                                                  // the helper was busy: once more
+      if (!s.retried) { s.retried = true; s.timer = setTimeout(() => errors(monaco, editor), 600); }
+      return;
+    }
+    if (Array.isArray(d.diagnostics)) show(monaco, model, d.diagnostics, version);
+  }
+
+  function show(monaco, model, list, version){
+    const s = stateOf(model), fixes = new Map();
+    const markers = list.map(x => {
+      const a = model.getPositionAt(x.start), b = model.getPositionAt(Math.max(x.end, x.start + 1));
+      const m = {severity: monaco.MarkerSeverity.Error, message: x.msg, source: 'javac',
+        startLineNumber: a.lineNumber, startColumn: a.column, endLineNumber: b.lineNumber, endColumn: b.column};
+      if (x.fixes && x.fixes.length) fixes.set(rangeKey(m), x.fixes);
+      return m;
+    });
+    s.fixes = fixes; s.version = version;                             // the fixes are offered only while the text is the one that was analysed
+    monaco.editor.setModelMarkers(model, OWNER, markers);
+  }
+
   function register(monaco){
     if (registered) return;
     registered = true;
@@ -109,7 +189,7 @@ const Assist = (() => {
         const hasParen = model.getValueInRange(new monaco.Range(ln, w.endColumn, ln, w.endColumn + 1)) === '(';
         const d = await ask(model, position, 'complete', token);
         if (token.isCancellationRequested) return {suggestions: []};
-        let out = d && d.items ? d.items.map(it => toItem(monaco, it, range, hasParen)) : (afterDot ? [] : words(monaco, model, w.word, range));
+        let out = d && d.items ? d.items.map(it => toItem(monaco, it, range, hasParen, model)) : (afterDot ? [] : words(monaco, model, w.word, range));
         if (!afterDot && !(d && d.inCode === false)) out = out.concat(local(monaco, range));
         return {suggestions: out};
       }
@@ -138,14 +218,46 @@ const Assist = (() => {
           contents: [{value: '```java\n' + h.text + '\n```'}].concat(h.from ? [{value: '`' + h.from + '`'}] : [])};
       }
     });
+    monaco.languages.registerCodeActionProvider('java', {
+      provideCodeActions: (model, range, context) => {
+        const s = live.get(model), none = {actions: [], dispose() {}};
+        if (!s || !ctxOf.has(model) || s.version !== model.getVersionId() || !s.fixes.size) return none;
+        const actions = [];
+        for (const mk of context.markers || []) {
+          (s.fixes.get(rangeKey(mk)) || []).forEach((fx, i) => {
+            const p = model.getPositionAt(fx.offset);
+            actions.push({title: 'Import ' + fx.fqn, kind: 'quickfix', diagnostics: [mk], isPreferred: i === 0,
+              edit: {edits: [{resource: model.uri, versionId: model.getVersionId(), textEdit: {range: new monaco.Range(p.lineNumber, p.column, p.lineNumber, p.column), text: fx.text}}]}});
+          });
+        }
+        return {actions, dispose() {}};
+      }
+    }, {providedCodeActionKinds: ['quickfix']});
   }
 
   function bind(monaco, editor, ctx){
     register(monaco);
     ctxOf.set(editor.getModel(), ctx);
-    last = ctx;
+    last = ctx; lastEditor = editor; lastMonaco = monaco;
+    editor.onDidChangeModelContent(e => changed(monaco, editor, e));
     wake();
   }
 
-  return {bind, wake};
+  /* The switch in the settings changed. Off: the underlines go at once. On: the helper is woken, and if the person had already typed the
+     text is checked again after the pause. */
+  function sync(on){
+    if (!lastEditor || !lastMonaco) return;
+    const model = lastEditor.getModel();
+    if (!model || model.isDisposed()) return;
+    if (!on) { clearErrors(lastMonaco, model); return; }
+    wake();
+    if (stateOf(model).typed) schedule(lastMonaco, lastEditor);
+  }
+
+  /* A Run showed the grader's own markers for its compile errors: ours would draw the same error twice. */
+  function clear(){
+    if (lastEditor && lastMonaco) clearErrors(lastMonaco, lastEditor.getModel());
+  }
+
+  return {bind, wake, sync, clear};
 })();

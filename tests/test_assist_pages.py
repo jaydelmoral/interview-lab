@@ -115,6 +115,40 @@ class AssistPageTest(unittest.TestCase):
         for name, body in rows:
             self.assertEqual(1, body.count("$0"), name)                              # one final cursor each
 
+    # ---- spec 0009: errors underlined while typing, and the imports
+    def test_the_underlines_wait_for_a_pause_ignore_what_was_only_loaded_and_never_show_stale_answers(self):
+        code = code_only(ASSIST)
+        self.assertIn("PAUSE_MS = 900", code)
+        self.assertIn("OWNER = 'ilab-assist'", code)                                 # not the owner of the grader's own markers (Run)
+        self.assertIn("if (e && e.isFlush)", code)                                   # a file that was loaded, switched to or reset is not typing
+        self.assertIn("model.getVersionId() !== version", code)                      # an answer for older text is dropped
+        self.assertIn("if (!d) return;", code)                                       # no answer: the underlines stay as they are
+        self.assertIn("if (s.ac !== ac) return;", code)                              # a newer request took over
+        self.assertIn("setModelMarkers(model, OWNER, [])", code)                     # and they go with the switch, a flush or a Run
+        self.assertIn("op: 'diagnostics'", code)
+        self.assertNotIn("console.", code)
+
+    def test_the_quick_fix_is_registered_once_and_offered_only_for_the_text_that_was_analysed(self):
+        code = code_only(ASSIST)
+        self.assertEqual(1, code.count("registerCodeActionProvider('java'"))
+        self.assertIn("s.version !== model.getVersionId()", code)                    # the offsets of the fix belong to that text
+        self.assertIn("kind: 'quickfix'", code)
+        self.assertIn("additionalTextEdits", code)                                   # the import comes with the suggestion
+        self.assertIn("it.imp && it.edit", code)
+
+    def test_the_switch_clears_the_underlines_and_a_run_replaces_them(self):
+        editor = code_only(EDITOR)
+        self.assertIn("Assist.sync(!!pf.assist)", editor)                            # off: gone at once; on: checked again
+        self.assertIn("Assist.clear()", editor)                                      # the grader's markers of a Run win, until the next edit
+        self.assertIn("lightbulb: {enabled: on ? 'onCode' : 'off'}", editor)
+        self.assertIn("return {bind, wake, sync, clear};", code_only(ASSIST))        # what editor.js calls is exported
+
+    def test_the_classes_the_grader_adds_reach_the_assist_and_the_notes_mention_the_errors(self):
+        self.assertIn("(p.assist_files || [])", WORKSPACE)
+        es, en = WORKSPACE.index("\n    es: {"), WORKSPACE.index("\n    en: {")
+        self.assertIn("errores subrayados", WORKSPACE[es:en])
+        self.assertIn("errors underlined", WORKSPACE[en:])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -15,7 +15,7 @@ const Workspace = (() => {
       wsStatement: 'Enunciado', wsTheory: 'Teoría', wsHints: 'Pistas', wsSolution: 'Solución', wsCases: 'Casos de prueba', wsResult: 'Resultado', wsConsole: 'Consola',
       wsRun: 'Ejecutar', wsSubmit: 'Enviar', wsReset: 'Restaurar plantilla', wsResetSure: '¿Borrar tu código y restaurar la plantilla?', wsYes: 'Sí', wsNo: 'No',
       wsRunning: 'Ejecutando…', wsSubmitting: 'Compilando y ejecutando pruebas…', wsSaved: 'Guardado', wsRunHint: 'Ejecutar los ejemplos (Ctrl/Cmd + \')', wsSubmitHint: 'Enviar y calificar (Ctrl/Cmd + Enter)',
-      wsSettings: 'Ajustes del editor', wsFontLbl: 'Tamaño de letra', wsTabLbl: 'Tabulación', wsAutoLbl: 'Autocompletado', wsAutoNote: 'Encendido por defecto: sugerencias de métodos, ayuda de parámetros y tipos al pasar el cursor. Apágalo para practicar a pizarra limpia.', wsAutoNoEditor: 'Necesita el editor opcional (python3 tools/fetch_monaco.py).',
+      wsSettings: 'Ajustes del editor', wsFontLbl: 'Tamaño de letra', wsTabLbl: 'Tabulación', wsAutoLbl: 'Autocompletado', wsAutoNote: 'Encendido por defecto: sugerencias de métodos e imports, errores subrayados mientras escribes, ayuda de parámetros y tipos al pasar el cursor. Apágalo para practicar a pizarra limpia.', wsAutoNoEditor: 'Necesita el editor opcional (python3 tools/fetch_monaco.py).',
       wsThemeLbl: 'Tema del editor', wsThemeAuto: 'Igual que la página', wsThemeDark: 'Oscuro', wsThemeLight: 'Claro', wsLangLbl: 'Lenguaje', wsSoon: 'próximamente',
       wsExpand: 'Ampliar editor', wsShrink: 'Mostrar enunciado', wsSplit: 'Cambiar el ancho del enunciado', wsConSplit: 'Cambiar la altura de la consola', wsToggleCon: 'Mostrar u ocultar la consola',
       wsFontSmaller: 'Letra más pequeña', wsFontLarger: 'Letra más grande',
@@ -48,7 +48,7 @@ const Workspace = (() => {
       wsStatement: 'Statement', wsTheory: 'Theory', wsHints: 'Hints', wsSolution: 'Solution', wsCases: 'Test cases', wsResult: 'Result', wsConsole: 'Console',
       wsRun: 'Run', wsSubmit: 'Submit', wsReset: 'Restore template', wsResetSure: 'Delete your code and restore the template?', wsYes: 'Yes', wsNo: 'No',
       wsRunning: 'Running…', wsSubmitting: 'Compiling and running tests…', wsSaved: 'Saved', wsRunHint: 'Run the examples (Ctrl/Cmd + \')', wsSubmitHint: 'Submit and grade (Ctrl/Cmd + Enter)',
-      wsSettings: 'Editor settings', wsFontLbl: 'Font size', wsTabLbl: 'Tab size', wsAutoLbl: 'Autocomplete', wsAutoNote: 'On by default: method suggestions, parameter hints and types on hover. Turn it off to practise on a plain whiteboard.', wsAutoNoEditor: 'Needs the optional editor (python3 tools/fetch_monaco.py).',
+      wsSettings: 'Editor settings', wsFontLbl: 'Font size', wsTabLbl: 'Tab size', wsAutoLbl: 'Autocomplete', wsAutoNote: 'On by default: method and import suggestions, errors underlined as you type, parameter hints and types on hover. Turn it off to practise on a plain whiteboard.', wsAutoNoEditor: 'Needs the optional editor (python3 tools/fetch_monaco.py).',
       wsThemeLbl: 'Editor theme', wsThemeAuto: 'Same as the page', wsThemeDark: 'Dark', wsThemeLight: 'Light', wsLangLbl: 'Language', wsSoon: 'coming soon',
       wsExpand: 'Expand editor', wsShrink: 'Show statement', wsSplit: 'Resize the statement', wsConSplit: 'Resize the console', wsToggleCon: 'Show or hide the console',
       wsFontSmaller: 'Smaller font', wsFontLarger: 'Larger font',
@@ -552,6 +552,7 @@ const Workspace = (() => {
       files: () => {
         const open = MF ? MF.current : 'Solution.java';
         let list = MF ? MF.files.filter(f => javaFile(f.name)).map(f => ({name: f.name, text: f.name === MF.current ? q('code').value : MF.buffers[f.name]})) : [{name: open, text: q('code').value}];
+        (p.assist_files || []).forEach(f => { if (javaFile(f.name) && !list.some(x => x.name === f.name)) list.push({name: f.name, text: f.text}); });   // what the grader adds (TreeNode, Check): read-only context
         list = list.filter(f => typeof f.text === 'string' && f.text.length <= 45000);                       // the server takes 50 KB a file
         if (list.reduce((n, f) => n + f.text.length, 0) > 90000 || list.length > 8) list = list.filter(f => f.name === open);
         return list;
