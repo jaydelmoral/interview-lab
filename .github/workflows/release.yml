@@ -1,0 +1,81 @@
+name: release
+# A tag `vX.Y.Z` publishes the container image (linux/amd64 and linux/arm64, with the editor) to GitHub Container Registry and creates the
+# GitHub Release with the notes of CHANGELOG.md. Without a tag (a manual run, or a push to the branch listed below) the image is only
+# BUILT, never pushed, and no release is made: that is how the workflow itself is tested. See docs/RELEASING.md and ADR-0033.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+    branches: ["lote-11-release"]     # dry run of the workflow while it is built; removed before the merge
+  workflow_dispatch:
+permissions: {}                        # each job asks for what it needs, and nothing else
+jobs:
+  notes:
+    # Fails before anything is published when the tag does not match the code, or the changelog has no dated notes for it.
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 tools/release_notes.py "${GITHUB_REF_NAME#v}" > notes.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: notes.md
+  image:
+    needs: [notes]
+    # `notes` is skipped when there is no tag: the image is then only built.
+    if: ${{ !cancelled() && (needs.notes.result == 'success' || needs.notes.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write                  # the image on ghcr.io
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') }}
+            type=raw,value=build-only,enable=${{ !startsWith(github.ref, 'refs/tags/v') }}
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          build-args: INSTALL_EDITOR=1
+          push: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+  release:
+    needs: [notes, image]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write                  # the GitHub Release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          prerelease=""
+          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Interview Lab ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag $prerelease

@@ -3,6 +3,9 @@
 # Run:    see docker-compose.yml (recommended) or the README.
 FROM eclipse-temurin:21-jdk-jammy
 
+# Links the image to the repository (GitHub Container Registry shows it next to the code and gives the package the repository's permissions).
+LABEL org.opencontainers.image.source="https://github.com/jaydelmoral/interview-lab" org.opencontainers.image.title="Interview Lab"
+
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 \
  && rm -rf /var/lib/apt/lists/* \
@@ -16,6 +19,12 @@ COPY --chown=root:root web ./web
 COPY --chown=root:root problems ./problems
 COPY --chown=root:root tools ./tools
 COPY --chown=root:root bank ./bank
+
+# The optional editor (Monaco, MIT; pinned and hash-verified by tools/fetch_monaco.py). The published image is built with it
+# (--build-arg INSTALL_EDITOR=1), so the suggestions, the underlines and the imports of the code assist are there. Off by default:
+# a local build then needs no network for it, and the app keeps its plain text box.
+ARG INSTALL_EDITOR=0
+RUN if [ "$INSTALL_EDITOR" = "1" ]; then python3 tools/fetch_monaco.py --yes; fi
 
 # Optional AI question generator (off unless ILAB_AI_PROVIDER=anthropic and the user provides ANTHROPIC_API_KEY):
 #   docker build --build-arg INSTALL_AI=1 -t interview-lab .

@@ -34,6 +34,37 @@ def missing():
     return ""
 
 
+class App:
+    """The real server (the real code assist and grader, a temporary home, a free port) in a thread of this process, with the helper JVM
+    already up: a page that asks while it is still starting would be skipped by design. Also used by the screenshots of the README."""
+
+    def __init__(self):
+        self.home = Path(tempfile.mkdtemp(prefix="ilab-e2e-"))
+        settings = Settings.from_env(ROOT, {"ILAB_HOME": str(self.home), "ILAB_PORT": "0", "ILAB_PACKS_DIR": str(self.home / "no-packs")})
+        self.handlers = compose(settings)             # no fake: the grader runs the JVM and the assist is the real helper
+        self.server = make_server(settings, self.handlers)
+        self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.handlers.assist.analyze(WARM)
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.handlers.assist.port.close()
+        shutil.rmtree(self.home, ignore_errors=True)
+
+
+def poll(page, expression, timeout=10.0, what=""):
+    """Waits until the expression is true in the page. evaluate() is not subject to the page's CSP (page.wait_for_function() is: it evals a
+    string), so it is polled."""
+    end = time.time() + timeout
+    while time.time() < end:
+        if page.evaluate(expression):
+            return
+        time.sleep(0.1)
+    raise AssertionError(f"timed out after {timeout} s waiting for {what or expression}")
+
+
 class BrowserCase(unittest.TestCase):
     """One server and one Chromium for the class; for each test a new browser context (so empty storage) and a page."""
 
@@ -44,17 +75,9 @@ class BrowserCase(unittest.TestCase):
             if REQUIRED:
                 raise RuntimeError(why)
             raise unittest.SkipTest(why)
-        cls.home = Path(tempfile.mkdtemp(prefix="ilab-e2e-"))
-        cls.addClassCleanup(shutil.rmtree, cls.home, ignore_errors=True)
-        settings = Settings.from_env(ROOT, {"ILAB_HOME": str(cls.home), "ILAB_PORT": "0", "ILAB_PACKS_DIR": str(cls.home / "no-packs")})
-        cls.handlers = compose(settings)              # no fake: the grader runs the JVM and the assist is the real helper
-        cls.server = make_server(settings, cls.handlers)
-        cls.base = f"http://127.0.0.1:{cls.server.server_address[1]}"
-        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
-        cls.addClassCleanup(cls.server.server_close)
-        cls.addClassCleanup(cls.server.shutdown)
-        cls.addClassCleanup(cls.handlers.assist.port.close)
-        cls.handlers.assist.analyze(WARM)             # the helper JVM is up before a page asks (the first dot of a fresh start is skipped by design)
+        app = App()
+        cls.addClassCleanup(app.close)
+        cls.handlers, cls.base = app.handlers, app.base
         cls.pw = sync_playwright().start()
         cls.addClassCleanup(cls.pw.stop)
         try:
@@ -97,17 +120,15 @@ class BrowserCase(unittest.TestCase):
         except Exception:
             pass                                                                  # a screenshot must never hide the real failure
 
-    # ---- the page. evaluate() is not subject to the page's CSP (page.wait_for_function() is: it evals a string), so we poll it.
+    # ---- the page
     def js(self, expression, arg=None):
         return self.page.evaluate(expression, arg) if arg is not None else self.page.evaluate(expression)
 
     def until(self, expression, timeout=10.0, what=""):
-        end = time.time() + timeout
-        while time.time() < end:
-            if self.js(expression):
-                return
-            time.sleep(0.1)
-        raise AssertionError(f"timed out after {timeout} s waiting for {what or expression}; markers: {self.markers()}")
+        try:
+            poll(self.page, expression, timeout, what)
+        except AssertionError as e:
+            raise AssertionError(f"{e}; markers: {self.markers()}") from None
 
     def open(self, problem="002-first-non-repeating-char"):
         self.page.goto(f"{self.base}/practice?p={problem}")
