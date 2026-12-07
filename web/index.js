@@ -2,7 +2,7 @@
    the console are the shared workspace (workspace.js); this page owns the problem list, the mode, the clock and the list of attempts. */
 const I18N = {
   es: {
-    start: 'Iniciar prueba', restart: 'Reiniciar tiempo', timeUp: 'Se acabó el tiempo: envía lo que tengas.', attempts: 'Tus intentos',
+    catalog: '← Catálogo', start: 'Iniciar prueba', restart: 'Reiniciar tiempo', timeUp: 'Se acabó el tiempo: envía lo que tengas.', attempts: 'Tus intentos',
     modeLearn: 'Aprender', modeInterview: 'Entrevista', modeLearnTip: 'Con pistas, teoría y solución; sin reloj', modeInterviewTip: 'Con reloj y sin ayudas, como la prueba real',
     quizIntro: 'Escribe exactamente lo que imprimirá cada fragmento, o el nombre de la excepción si lanza una. Sin ejecutar nada, como en una llamada técnica. Si imprime varias líneas, escribe una por línea.',
     yourAnswer: 'Tu respuesta', verify: 'Verificar respuestas', verifying: 'Verificando…', right: 'Correcto.', expected: 'Esperado:',
@@ -10,7 +10,7 @@ const I18N = {
     mCoding: 'Programación', mSql: 'SQL', mContainers: 'Docker y Kubernetes', mMicro: 'Microservicios', mOther: 'Otros', mine: 'Mis problemas', hintsN: n => (n === 1 ? '1 pista' : n + ' pistas'), locale: 'es-MX'
   },
   en: {
-    start: 'Start test', restart: 'Restart timer', timeUp: 'Time is up: submit what you have.', attempts: 'Your attempts',
+    catalog: '← Catalog', start: 'Start test', restart: 'Restart timer', timeUp: 'Time is up: submit what you have.', attempts: 'Your attempts',
     modeLearn: 'Learn', modeInterview: 'Interview', modeLearnTip: 'With hints, theory and solution; no clock', modeInterviewTip: 'With a clock and no aids, like the real test',
     quizIntro: 'Write exactly what each snippet will print, or the name of the exception if it throws one. Run nothing, as in a technical call. If it prints several lines, write one per line.',
     yourAnswer: 'Your answer', verify: 'Check answers', verifying: 'Checking…', right: 'Correct.', expected: 'Expected:',
@@ -24,6 +24,7 @@ const MODULES = {coding: 'mCoding', 'sql-lab': 'mSql', 'containers-lab': 'mConta
 
 function applyLang(){
   document.documentElement.lang = lang;
+  $('catLink').textContent = T('catalog');
   $('modeLearn').textContent = T('modeLearn'); $('modeInterview').textContent = T('modeInterview');
   $('modeLearn').title = T('modeLearnTip'); $('modeInterview').title = T('modeInterviewTip');
   $('startBtn').textContent = timerId ? T('restart') : T('start');

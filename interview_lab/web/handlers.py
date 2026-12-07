@@ -10,8 +10,8 @@ from typing import Callable, Optional
 from ..application.errors import InvalidRequest, NotFound
 
 STATIC_TYPES = {".png": "image/png", ".json": "application/json; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".ttf": "font/ttf", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".map": "application/json"}
-PAGES = {"/": "landing.html", "/index.html": "landing.html", "/practice": "index.html", "/exam": "exam.html", "/history": "history.html"}
-ASSETS = {"/common.js", "/common.css", "/theme.js", "/assist.js", "/editor.js", "/workspace.js", "/assessment.js", "/exam.js", "/history.js", "/index.js", "/landing.js", "/fonts/Outfit-latin-400-600.woff2"}
+PAGES = {"/": "landing.html", "/index.html": "landing.html", "/practice": "index.html", "/catalog": "catalog.html", "/exam": "exam.html", "/history": "history.html"}
+ASSETS = {"/common.js", "/common.css", "/theme.js", "/assist.js", "/editor.js", "/workspace.js", "/assessment.js", "/exam.js", "/history.js", "/catalog.js", "/index.js", "/landing.js", "/fonts/Outfit-latin-400-600.woff2"}
 EXAM_ID = re.compile(r"^\d{8}-\d{6}-[0-9a-f]{4}$")        # same shape as the ids the exam repository hands out
 BRAND_FILE = re.compile(r"^/brand/([a-z0-9._-]+\.(?:png|json))$")
 

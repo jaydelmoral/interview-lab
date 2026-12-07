@@ -39,6 +39,7 @@ Un ADR documenta una decisión significativa: contexto, decisión y consecuencia
 | 0032 | [Browser tests with Playwright, optional locally and required in CI](0032-browser-tests-with-playwright.md) | Accepted |
 | 0033 | [Releases are tags, published by CI: the image on GitHub Container Registry, the notes from the changelog](0033-releases-are-tags-published-by-ci.md) | Accepted |
 | 0034 | ["My submissions" is read back from what the app already keeps, with a summary beside each new one](0034-my-submissions-from-what-the-app-already-keeps.md) | Accepted |
+| 0035 | [The catalog joins two reads in the browser and keeps its view in the address](0035-the-catalog-joins-two-reads-in-the-browser-and-keeps-its-view-in-the-address.md) | Accepted |
 
 ## Template
 

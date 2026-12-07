@@ -8,7 +8,7 @@ Errors: `{"error": "message", ...details}` with status `400` invalid request, `4
 ## Pages and assets
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/`, `/practice`, `/exam?id=…` | HTML pages |
+| GET | `/`, `/practice`, `/catalog`, `/history`, `/exam?id=…` | HTML pages |
 | GET | `/common.js`, `/common.css`, `/theme.js`, `/editor.js`, `/brand/<file>`, `/vendor/monaco/vs/...` (only if installed) | static assets |
 | GET | `/api/brand` | name, tagline, logo files (replaceable white-label) |
 
@@ -54,7 +54,7 @@ Public item shapes: `code {key,type,id,title,minutes}`, `output {key,type,topic,
 | GET | `/api/problems/{id}/solution` | → `{approach, complexity, files[{name, code}], review}` (`404` without an explained solution) |
 | GET | `/api/problems/{id}/submissions` | → `{items[{id, at, ext, state, score, max, passed, total, ms}], total}`: the graded submissions of the exercise that the app kept, newest first, at most 50 (`total` counts them all). `id` is the moment grading started (`YYYYMMDD-HHMMSS`, with `-n` for a second one in the same second), `at` the same as local `YYYY-MM-DD HH:MM:SS`, `state` is `accepted`, `partial`, `failed`, `error` (it did not compile) or `null` when no result was kept. A submission made since spec 0012 has its exact summary; an older one takes its result from the history by time (the first unused record within two minutes after it) and `ms` is `null` for it. An exercise never submitted gives `{items: [], total: 0}` |
 | GET | `/api/problems/{id}/submissions/{stamp}` | → the same item plus `code` (the submitted text; a multi-file submission is JSON) and `loadable` (it is one text that can go back into the editor). `404` for an id or stamp that is not valid or does not exist; nothing outside the exercise's attempts folder is read |
-| GET | `/api/progress` | → `{exercises{id: {state (`solved` or `attempted`), best, max, attempts, last}}, solved, attempted}`: every exercise the person has submitted, from the history; an exercise that is not listed is new |
+| GET | `/api/progress` | → `{exercises{id: {state (`solved` or `attempted`), best, max, attempts, last}}, solved, attempted}`: every exercise the person has submitted, from the history; an exercise that is not listed is new. The catalog page (`/catalog`, spec 0013) joins it with `GET /api/problems` in the browser; it has no endpoint of its own |
 | GET | `/api/theory` | → `[{id, title, tldr, review}]` |
 | GET | `/api/theory/{id}` | → a theory card with `when`, `body`, `example {code, output, note}`, `complexity`, `traps`, `sources` and `problems[{id, title, language}]` that use it (`404` unknown, `400` malformed id) |
 | POST | `/api/grade` | `{problem, code (≤ 50 KB), exam?, attempt?, dry?}` (`dry: true` is the practice task of an assessment: graded like any submission but kept nowhere, so it takes no exam and no attempt (`400` if it names one) and works for single-file Java problems; free practice sends neither; for an exam both are required and the best score of the exercise is kept for that attempt; `400` if only one is sent, or if the exercise is not in the exam, its section is not running, or its time is over) → report `{score, max, compile {ok, message, errors[{file, line, message}]}, tests[{id,title,category,points,passed,status,ms,mem_kb?,detail,fail_why,fail_how}]}` (`status`: `passed`, `failed`, `timeout`, `error` (the code threw), `not_run`; the program's own output is never returned here) |

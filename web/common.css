@@ -629,3 +629,39 @@ mark.df{background:color-mix(in srgb,var(--bad) 45%,transparent);color:inherit;b
 .chip.st-time{border-color:var(--bad);color:var(--bad);background:var(--badbg)}
 .list .item .row button{padding:6px 16px;font-size:14px}
 .note.ok{border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:var(--okbg)}
+
+/* ---------- the catalog (spec 0013) ---------- */
+.cat-sum{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+.cat-sum-main{flex:1 1 320px;min-width:0}
+.cat-sum-main b{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.cat-bar{display:flex;height:9px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:12px}
+.cat-bar i{display:block;height:100%}
+.cat-bar .s{background:var(--ok)} .cat-bar .a{background:var(--accent)}
+.cat-ctl{display:grid;gap:12px}
+.cat-ctl-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.cat-fields{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:10px}     /* the same columns in both languages: the widest option text must not decide */
+.cat-fields input,.cat-fields select{width:100%;min-width:0;text-overflow:ellipsis}
+@media (max-width:900px){.cat-fields{grid-template-columns:repeat(3,minmax(0,1fr))}.cat-fields input{grid-column:1 / -1}}
+@media (max-width:560px){.cat-fields{grid-template-columns:minmax(0,1fr)}}
+.cat-ctl .chips .chip{cursor:pointer}
+.cat-ctl .chips .chip[aria-pressed=true]{border-color:var(--accent);color:var(--accent-text);background:var(--surface-2)}
+.cat-topics{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:2px 2px 4px}
+.cat-topics .chip{margin:0;cursor:pointer;background:transparent}
+.cat-count{margin:12px 2px 10px}
+.cat-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cat-row{position:relative;display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:6px 16px;align-items:start;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);transition:border-color .15s,background .15s}
+.cat-row:hover{border-color:var(--line-strong);background:var(--surface-2)}
+.cat-st{font-size:13px;font-weight:600;white-space:nowrap;padding-top:3px}
+.cat-st.solved{color:var(--ok)} .cat-st.attempted{color:var(--accent-text)} .cat-st.new{color:var(--muted);font-weight:500}
+.cat-main{min-width:0;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.cat-title{font-weight:600;font-size:16px;color:var(--fg-strong);text-decoration:none}
+.cat-title::after{content:"";position:absolute;inset:0;border-radius:16px}      /* the whole row is the link; the topics sit above it */
+.cat-title:focus-visible{outline:none}
+.cat-title:focus-visible::after{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.cat-meta{color:var(--muted);font-size:13.5px}
+.cat-tags{flex-basis:100%;display:flex;flex-wrap:wrap;margin-top:3px}
+.cat-tags .chip{position:relative;z-index:1;margin:2px 6px 2px 0;padding:1px 10px;font-size:12px;cursor:pointer;background:transparent}
+.cat-tags .chip:hover,.cat-topics .chip:hover{border-color:var(--accent);color:var(--accent-text)}
+.cat-prog{display:grid;gap:2px;justify-items:end;text-align:right;font-size:13.5px;min-width:110px}
+.cat-score{font-weight:600;font-variant-numeric:tabular-nums;font-size:15px}
+@media (max-width:720px){.cat-row{grid-template-columns:minmax(0,1fr) auto}.cat-st{grid-column:1 / -1}.cat-prog{justify-items:end}}

@@ -6,6 +6,7 @@ All notable changes to Interview Lab. The format follows [Keep a Changelog](http
 
 ### Added
 - **My submissions** (spec 0012, step 1 of phase 3): a tab on the practice page that lists every graded submission of the exercise, newest first, with its time, its result (*Accepted*, *X of Y tests*, *Did not compile*) and its points. Open one to read its code, load it back into the editor (it asks first) or copy it. Submissions made before the tab existed are listed too, with their result taken from your history. The **reference solution now unlocks after your first submission**. A progress summary of every exercise (new, attempted, solved, best score) is available to the catalog and the daily challenge that follow.
+- **A catalog of the exercises** (spec 0013, step 2 of phase 3): a *Catalog* page, in the menu and as *← Catalog* on the practice page, with every exercise and how you are doing in it (*New*, *Attempted* or *Solved*, your best score, how many submissions, the date of the last one). **Search** by title, topic, module or difficulty (case and accents do not matter), **filter** by module, difficulty, state or topic (click a topic on a row), and **sort**, including *Never practised first*, the list of what you have not touched. Your choices stay in the address, so a reload, the back button or a bookmark brings the same list back, and **Continue** goes to the last exercise you opened. It only reads: nothing is written and the server has no new endpoint.
 
 ## [1.1.0] - 2026-12-05
 

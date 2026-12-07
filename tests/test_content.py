@@ -86,7 +86,7 @@ class Grading(unittest.TestCase):
 class TestWebPages(unittest.TestCase):
     """The UI must stay self-contained: the CSP and the local-first promise forbid external assets (ADR-0006, ADR-0015)."""
 
-    PAGES = ("landing.html", "exam.html", "index.html", "history.html")
+    PAGES = ("landing.html", "exam.html", "index.html", "history.html", "catalog.html")
 
     def test_pages_load_theme_and_shared_styles_and_nothing_external(self):
         import re
@@ -109,7 +109,7 @@ class TestWebPages(unittest.TestCase):
         """P7: every script is a file served from 'self'; an inline script, an on*= attribute or a javascript: URL would be blocked by the CSP."""
         import re
         sources = {n: (ROOT / "web" / n).read_text() for n in self.PAGES}
-        sources.update({n: (ROOT / "web" / n).read_text() for n in ("common.js", "theme.js", "editor.js", "exam.js", "history.js", "index.js", "landing.js")})
+        sources.update({n: (ROOT / "web" / n).read_text() for n in ("common.js", "theme.js", "editor.js", "exam.js", "history.js", "index.js", "landing.js", "catalog.js")})
         for name, text in sources.items():
             if name.endswith(".html"):
                 for tag in re.findall(r"<script\b[^>]*>(.*?)</script>", text, re.S):
