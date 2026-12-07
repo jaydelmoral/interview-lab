@@ -14,7 +14,11 @@ addStrings({
     sortBy: 'Ordenar por', sortSuggested: 'Orden sugerido', sortTitle: 'Título (A–Z)', sortDifficulty: 'De fácil a difícil', sortTime: 'Más cortos primero',
     sortRecent: 'Recién practicados', sortOldest: 'Sin practicar primero',
     topics: 'Temas frecuentes', clear: 'Limpiar filtros', showing: (n, t) => `Mostrando ${n} de ${t}`,
-    noneT: 'Ningún ejercicio coincide', noneP: 'Prueba con otra búsqueda o quita algún filtro.', min: 'min', attemptsN: n => (n === 1 ? '1 envío' : n + ' envíos')
+    noneT: 'Ningún ejercicio coincide', noneP: 'Prueba con otra búsqueda o quita algún filtro.', min: 'min', attemptsN: n => (n === 1 ? '1 envío' : n + ' envíos'),
+    viewsLabel: 'Vista', viewExercises: 'Ejercicios', viewPaths: 'Rutas',
+    pathsIntro: 'Una ruta es una lista de ejercicios de un tema, ordenados de lo fácil a lo difícil. Sigue el orden o salta entre ellos: nada se bloquea.',
+    pathsSum: (d, n) => `${d} de ${n} rutas completadas`, pathCount: n => (n === 1 ? '1 ejercicio' : n + ' ejercicios'),
+    pathStart: 'Empezar:', pathNext: 'Seguir:', pathDone: '✓ Ruta completada', pathShow: 'Ver ejercicios', pathHide: 'Ocultar ejercicios'
   },
   en: {
     eyebrow: 'Catalog', title: 'Every exercise', sub: 'Search, filter and sort. Each exercise shows how you are doing: new, attempted or solved, with your best score.',
@@ -28,7 +32,11 @@ addStrings({
     sortBy: 'Sort by', sortSuggested: 'Suggested order', sortTitle: 'Title (A–Z)', sortDifficulty: 'Easy to hard', sortTime: 'Shortest first',
     sortRecent: 'Latest practised', sortOldest: 'Never practised first',
     topics: 'Frequent topics', clear: 'Clear filters', showing: (n, t) => `Showing ${n} of ${t}`,
-    noneT: 'No exercise matches', noneP: 'Try another search or remove a filter.', min: 'min', attemptsN: n => (n === 1 ? '1 submission' : n + ' submissions')
+    noneT: 'No exercise matches', noneP: 'Try another search or remove a filter.', min: 'min', attemptsN: n => (n === 1 ? '1 submission' : n + ' submissions'),
+    viewsLabel: 'View', viewExercises: 'Exercises', viewPaths: 'Paths',
+    pathsIntro: 'A path is a list of exercises about one topic, from easier to harder. Follow the order or skip around: nothing is locked.',
+    pathsSum: (d, n) => `${d} of ${n} paths completed`, pathCount: n => (n === 1 ? '1 exercise' : n + ' exercises'),
+    pathStart: 'Start:', pathNext: 'Continue:', pathDone: '✓ Path completed', pathShow: 'Show exercises', pathHide: 'Hide exercises'
   }
 });
 
@@ -44,7 +52,10 @@ const STATE_ROW = {new: 'rNew', attempted: 'rAttempted', solved: 'rSolved'};
 const GLYPH = {new: '○', attempted: '◐', solved: '✓'};
 const SORTS = ['suggested', 'title', 'difficulty', 'time', 'recent', 'oldest'];
 const SORT_KEY = {suggested: 'sortSuggested', title: 'sortTitle', difficulty: 'sortDifficulty', time: 'sortTime', recent: 'sortRecent', oldest: 'sortOldest'};
-const DEFAULT = {q: '', module: '', difficulty: '', state: '', topic: '', sort: 'suggested'};
+const FILTERS = {q: '', module: '', difficulty: '', state: '', topic: '', sort: 'suggested'};     // what *Clear filters* resets
+const VIEWS = ['exercises', 'paths'];
+const DEFAULT = {...FILTERS, view: 'exercises', path: ''};
+const PATH_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const MAX_Q = 80, MAX_TOPIC = 60, TOP_TOPICS = 10;
 
 /* ---- pure rules: the join, the search, the filters and the sorts (the browser tests call them with data of their own) ---- */
@@ -74,6 +85,8 @@ function sane(o){
   if (STATES.includes(o.state)) v.state = o.state;
   if (typeof o.topic === 'string') v.topic = o.topic.slice(0, MAX_TOPIC);
   if (SORTS.includes(o.sort)) v.sort = o.sort;
+  if (VIEWS.includes(o.view)) v.view = o.view;
+  if (typeof o.path === 'string' && PATH_ID.test(o.path)) v.path = o.path;
   return v;
 }
 const words = q => norm(q).split(/\s+/).filter(Boolean);
@@ -93,7 +106,17 @@ function select(rows, v){
   const ws = words(v.q);
   return rows.filter(r => matches(r, v, ws)).sort(CMP[v.sort] || CMP.suggested);
 }
-const isDefault = v => Object.keys(DEFAULT).every(k => v[k] === DEFAULT[k]);
+const isDefault = v => Object.keys(FILTERS).every(k => v[k] === FILTERS[k]);
+
+/* ---- the paths (spec 0014): the page joins them with the same rows. A path's rows are its exercises that exist, in the path's order. ---- */
+const pick = o => (o && typeof o === 'object' ? o[lang] || o.es || o.en || '' : '');                // a text in both languages: the page's, else the other one
+const fmtMin = m => (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '') : m + ' min');
+function pathStats(rows){
+  const solved = rows.filter(r => r.state === 'solved').length, attempted = rows.filter(r => r.state === 'attempted').length;
+  return {total: rows.length, solved, attempted, fresh: rows.length - solved - attempted, minutes: rows.reduce((a, r) => a + (r.p.time_limit_min || 0), 0),
+          next: rows.find(r => r.state !== 'solved') || null,                                   // the first that is not solved: an attempted one comes before the later ones
+          started: solved + attempted > 0};
+}
 
 /* ---- the view lives in the address; the last one is remembered for a visit with no query ---- */
 function readView(){
@@ -109,18 +132,23 @@ function writeView(){
 }
 
 /* ---- the page ---- */
-let ROWS = [], TOP = [], PRESENT = new Set(), view = {...DEFAULT}, READY = false, PROG_OK = true;
+let ROWS = [], TOP = [], PRESENT = new Set(), PATHS = [], BY_ID = new Map(), view = {...DEFAULT}, READY = false, PROG_OK = true;
 
 function shell(){
   $('root').innerHTML = `<div id="catNote"></div><div class="card cat-sum" id="catSum"></div>
-    <div class="card cat-ctl">
+    <div class="cat-views" id="catViews" role="group" hidden></div>
+    <div id="catEx"><div class="card cat-ctl">
       <div class="cat-fields"><input id="catQ" type="search" autocomplete="off" spellcheck="false" maxlength="${MAX_Q}">
         <select id="catMod"></select><select id="catDiff"></select><select id="catSort"></select></div>
       <div class="cat-ctl-top"><div class="chips" id="catStates" role="group"></div><button type="button" id="catClear"></button></div>
     </div>
     <div class="cat-topics" id="catTopics"></div>
     <div class="muted cat-count" id="catCount" role="status" aria-live="polite"></div>
-    <div id="catList"></div>`;
+    <div id="catList"></div></div>
+    <div id="catPaths" hidden></div>`;
+  $('catViews').innerHTML = VIEWS.map(v => `<button type="button" class="chip" data-view="${v}"></button>`).join('');
+  $('catViews').onclick = e => { const b = e.target.closest('[data-view]'); if (b) { view.view = b.dataset.view; if (view.view !== 'paths') view.path = ''; render(); } };
+  $('catPaths').onclick = e => { const b = e.target.closest('[data-path]'); if (b) openPath(b.dataset.path); };
   $('catStates').innerHTML = ['', ...STATES].map(s => `<button type="button" class="chip" data-state="${s}"></button>`).join('');
   $('catQ').value = view.q;
   $('catQ').oninput = () => { view.q = $('catQ').value.slice(0, MAX_Q); render(); };
@@ -137,7 +165,7 @@ function shell(){
   $('catClear').onclick = clearAll;
 }
 function toggleTopic(t){ view.topic = view.topic === t ? '' : t; render(); }
-function clearAll(){ view = {...DEFAULT}; $('catQ').value = ''; syncControls(); render(); $('catQ').focus(); }
+function clearAll(){ view = {...view, ...FILTERS}; $('catQ').value = ''; syncControls(); render(); $('catQ').focus(); }
 function focusTopic(){ const b = $('catTopics').querySelector('[aria-pressed="true"]'); (b || $('catQ')).focus(); }
 
 /* The texts and the options of the controls, in the language of the page (they are drawn again when it changes). */
@@ -149,6 +177,8 @@ function labels(){
   $('catSort').innerHTML = SORTS.map(s => opt(s, T(SORT_KEY[s]))).join('');
   $('catMod').setAttribute('aria-label', T('module')); $('catDiff').setAttribute('aria-label', T('difficulty')); $('catSort').setAttribute('aria-label', T('sortBy'));
   $('catStates').setAttribute('aria-label', T('state')); $('catClear').textContent = T('clear');
+  $('catViews').setAttribute('aria-label', T('viewsLabel'));
+  for (const b of $('catViews').querySelectorAll('[data-view]')) b.textContent = T(b.dataset.view === 'paths' ? 'viewPaths' : 'viewExercises');
   syncControls();
 }
 function syncControls(){ $('catMod').value = view.module; $('catDiff').value = view.difficulty; $('catSort').value = view.sort; }
@@ -163,14 +193,14 @@ function renderSummary(){
   $('catNote').innerHTML = PROG_OK ? '' : `<div class="note">${esc(T('noProgress'))}</div>`;
 }
 
-function rowHtml(r){
+function rowHtml(r, o = {}){
   const p = r.p, pr = r.pr;
   const meta = [T(GROUP_KEY[r.g]), r.diff ? T(DIFF_KEY[r.diff]) : '', p.time_limit_min ? p.time_limit_min + ' ' + T('min') : ''].filter(Boolean).join(' · ');
-  const tags = r.tags.slice(0, 6).map(t => `<button type="button" class="chip tag${t === view.topic ? ' hit' : ''}" data-topic="${esc(t)}">${esc(t)}</button>`).join('');
+  const tags = o.tags === false ? '' : r.tags.slice(0, 6).map(t => `<button type="button" class="chip tag${t === view.topic ? ' hit' : ''}" data-topic="${esc(t)}">${esc(t)}</button>`).join('');
   const prog = pr ? `${pr.max ? `<span class="cat-score">${esc(pr.best + '/' + pr.max)}</span>` : ''}<span class="muted">${esc(T('attemptsN')(pr.attempts))} · ${esc(String(pr.last || '').slice(0, 10))}</span>` : '';
   return `<li class="cat-row st-${r.state}" data-id="${esc(p.id)}"><span class="cat-st ${r.state}">${GLYPH[r.state]} ${esc(T(STATE_ROW[r.state]))}</span>
-    <div class="cat-main"><a class="cat-title" href="/practice?p=${encodeURIComponent(p.id)}">${esc(p.title)}</a><span class="cat-meta">${esc(meta)}</span>
-      <span class="cat-tags">${tags}</span></div><div class="cat-prog">${prog}</div></li>`;
+    <div class="cat-main"><a class="cat-title" href="/practice?p=${encodeURIComponent(p.id)}">${o.n ? `<span class="cat-n">${o.n}.</span> ` : ''}${esc(p.title)}</a><span class="cat-meta">${esc(meta)}</span>
+      ${tags ? `<span class="cat-tags">${tags}</span>` : ''}</div><div class="cat-prog">${prog}</div></li>`;
 }
 
 function renderStates(){
@@ -185,9 +215,36 @@ function renderTopics(){
   $('catTopics').innerHTML = `<span class="muted">${esc(T('topics'))}:</span>` + items.map(t =>
     `<button type="button" class="chip tag${t === view.topic ? ' hit' : ''}" data-topic="${esc(t)}" aria-pressed="${t === view.topic}">${esc(t)}</button>`).join('');
 }
+/* The path cards: each with its facts, the bar of what is done and the next exercise; the open one lists its exercises in order. */
+function pathHtml(x){
+  const p = x.p, st = x.st, open = view.path === p.id, done = st.total > 0 && st.solved === st.total, pct = n => (st.total ? (100 * n / st.total).toFixed(2) : '0');
+  return `<section class="path${open ? ' open' : ''}${done ? ' done' : ''}" data-path-id="${esc(p.id)}">
+    <div class="path-head"><h3>${esc(pick(p.title))}</h3><span class="muted">${esc(T('pathCount')(st.total))} · ${esc(fmtMin(st.minutes))}</span></div>
+    <p class="path-sum">${esc(pick(p.summary))}</p>
+    <div class="cat-bar" role="img" aria-label="${esc(T('barLabel')(st.solved, st.attempted, st.fresh))}"><i class="s" style="width:${pct(st.solved)}%"></i><i class="a" style="width:${pct(st.attempted)}%"></i></div>
+    <div class="path-foot"><span class="muted">${esc(T('sumLine')(st.solved, st.total))}</span><span class="path-act">
+      ${st.next ? `<a class="btn primary path-next" href="/practice?p=${encodeURIComponent(st.next.p.id)}">${esc(T(st.started ? 'pathNext' : 'pathStart'))} ${esc(st.next.p.title)}</a>` : `<span class="path-done">${esc(T('pathDone'))}</span>`}
+      <button type="button" class="path-toggle" data-path="${esc(p.id)}" aria-expanded="${open}"${open ? ` aria-controls="pl-${esc(p.id)}"` : ''}>${esc(T(open ? 'pathHide' : 'pathShow'))}</button></span></div>
+    ${open ? `<ol class="cat-list path-list" id="pl-${esc(p.id)}">${x.rows.map((r, i) => rowHtml(r, {n: i + 1, tags: false})).join('')}</ol>` : ''}</section>`;
+}
+function renderPaths(){
+  const cards = PATHS.map(p => { const rows = p.exercises.map(id => BY_ID.get(id)).filter(Boolean); return {p, rows, st: pathStats(rows)}; }).filter(x => x.rows.length);
+  const done = cards.filter(x => x.st.solved === x.st.total).length;
+  $('catPaths').innerHTML = `<p class="muted cat-intro">${esc(T('pathsIntro'))}</p>
+    <div class="muted cat-count" role="status" aria-live="polite">${esc(T('pathsSum')(done, cards.length))}</div><div class="path-grid">${cards.map(pathHtml).join('')}</div>`;
+}
+function openPath(id){
+  view.path = view.path === id ? '' : id; render();
+  const b = $('catPaths').querySelector(`[data-path="${CSS.escape(id)}"]`); if (b) b.focus();                        // the keyboard stays on the button that was used
+}
+
 function render(){
   const a = document.activeElement, kept = a && a.closest && a.closest('#catTopics') && a.dataset ? a.dataset.topic : null;        // keep the keyboard where it was
   writeView();
+  const inPaths = view.view === 'paths';
+  $('catViews').hidden = !PATHS.length; $('catEx').hidden = inPaths; $('catPaths').hidden = !inPaths;
+  for (const b of $('catViews').querySelectorAll('[data-view]')) { const on = (b.dataset.view === 'paths') === inPaths; b.classList.toggle('hit', on); b.setAttribute('aria-pressed', String(on)); }
+  if (inPaths) { renderPaths(); return; }
   const rows = select(ROWS, view);
   renderStates(); renderTopics();
   $('catClear').disabled = isDefault(view);
@@ -207,15 +264,20 @@ function applyLang(){
 
 /* What exists and what the person did, read again whenever the page comes back from the browser's memory (the person may have solved something). */
 async function load(){
-  const [list, prog] = await Promise.all([api('/api/problems'), api('/api/progress').catch(() => null)]);
+  const [list, prog, found] = await Promise.all([api('/api/problems'), api('/api/progress').catch(() => null), api('/api/paths').catch(() => null)]);
   PROG_OK = !!prog;
   ROWS = join(list, prog);
+  BY_ID = new Map(ROWS.map(r => [r.p.id, r]));
+  PATHS = (found && Array.isArray(found.paths) ? found.paths : []).filter(p => p && typeof p.id === 'string' && Array.isArray(p.exercises) && p.exercises.some(id => BY_ID.has(id)));
   PRESENT = new Set(ROWS.map(r => r.g));
   const count = {};
   for (const r of ROWS) for (const t of new Set(r.tags)) count[t] = (count[t] || 0) + 1;
   TOP = Object.keys(count).sort((x, y) => count[y] - count[x] || x.localeCompare(y)).slice(0, TOP_TOPICS);
   if (view.module && !PRESENT.has(view.module)) view.module = '';
   if (view.topic && !count[view.topic]) view.topic = '';
+  if (view.path && !PATHS.some(p => p.id === view.path)) view.path = '';                                  // an unknown path is ignored
+  if (view.path) view.view = 'paths';                                                                       // a path in the address is the paths view
+  if (view.view === 'paths' && !PATHS.length) view.view = 'exercises';                                      // and with no paths there is only the list
 }
 
 (async function init(){

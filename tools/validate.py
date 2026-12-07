@@ -362,6 +362,32 @@ def validate_rules(pdir: Path, meta: dict, run: bool):
     return issues
 
 
+def validate_paths(root=ROOT, home=None):
+    """The preparation paths (spec 0014): the strict check of each file against the real exercises, and every built-in exercise on at least one path.
+    `root` and `home` are the repository and the person's folder (the tests pass temporary ones)."""
+    from interview_lab.adapters.fs_problems import FsProblems
+    from interview_lab.domain import paths as rules
+    home = G.HOME if home is None else Path(home)
+    known = {p["id"]: p for p in FsProblems(root, home).list_summaries()}
+    out, used = [], set()
+    for base in (root / "bank" / "paths", home / "paths"):
+        if not base.is_dir():
+            continue
+        for f in sorted(base.glob("*.json")):
+            try:
+                raw = json.loads(f.read_text(encoding="utf-8"))
+            except Exception as e:
+                out.append((f.stem, [("ERROR", f"not valid JSON: {e}")]))
+                continue
+            out.append((f.stem, [("ERROR", m) for m in rules.path_errors(raw, f.stem, known)]))
+            if base == root / "bank" / "paths" and isinstance(raw, dict) and isinstance(raw.get("exercises"), list):
+                used.update(x for x in raw["exercises"] if isinstance(x, str))
+    orphans = sorted(i for i, p in known.items() if p["source"] == "builtin" and i not in used)
+    if orphans:
+        out.append(("(every built-in exercise)", [("ERROR", f"{len(orphans)} exercises are on no path, add them to one: " + ", ".join(orphans))]))
+    return out
+
+
 def issues_have_error(issues):
     return any(level == "ERROR" for level, _ in issues)
 
@@ -401,6 +427,14 @@ def main():
             for lv, msg in issues:
                 print(f"     {lv}: {msg}")
         print(f"\n{len(cards)} theory cards")
+        found = validate_paths()
+        for name, issues in found:
+            e = sum(1 for lv, _ in issues if lv == "ERROR")
+            errors += e
+            print(f"{'FAIL' if e else 'ok  '} paths/{name}" + (f"  ({len(issues)} issues)" if issues else ""))
+            for lv, msg in issues:
+                print(f"     {lv}: {msg}")
+        print(f"\n{sum(1 for n, _ in found if not n.startswith('('))} paths")
     print(f"\n{len(dirs)} problems, {errors} errors, {warns} warnings")
     return 1 if errors else 0
 

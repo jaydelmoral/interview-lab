@@ -1,0 +1,24 @@
+{
+  "id": "sql-joins-and-aggregates",
+  "order": 80,
+  "title": {
+    "es": "SQL: joins y agregaciones",
+    "en": "SQL: joins and aggregates"
+  },
+  "summary": {
+    "es": "Une tablas, cuenta lo que falta con LEFT JOIN, relaciona una tabla consigo misma y calcula proporciones con CASE: el SQL de los casos de negocio.",
+    "en": "Join tables, count what is missing with LEFT JOIN, relate a table to itself and compute shares with CASE: the SQL of business cases."
+  },
+  "exercises": [
+    "sql-004-spend-per-customer",
+    "sql-005-customers-without-orders",
+    "sql-014-managers-and-reports",
+    "sql-020-agent-open-workload",
+    "sql-021-team-resolution-time",
+    "sql-022-customers-with-many-open",
+    "sql-006-orders-by-status-priority",
+    "sql-015-hiring-bands",
+    "sql-009-multi-month-customers",
+    "sql-024-sla-breach-share"
+  ]
+}

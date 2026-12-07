@@ -14,6 +14,7 @@ from ..adapters.config_grader import ConfigGrader
 from ..adapters.fs_catalog import FsCatalog
 from ..adapters.fs_problems import FsProblems
 from ..adapters.fs_repositories import FsAttemptRepository, FsBankRepository, FsExamRepository, JsonlLog
+from ..adapters.fs_paths import FsPaths
 from ..adapters.fs_theory import FsTheory
 from ..adapters.java_assist import JavacAssist
 from ..adapters.java_grader import JavaCodeGrader
@@ -27,6 +28,7 @@ from ..adapters.sqlite_history import SqliteHistory
 from ..adapters.web_fetcher import SafeUrlFetcher
 from ..application.assist import AssistService
 from ..application.errors import AppError, Forbidden, InvalidRequest, NotFound, Unprocessable
+from ..application.paths import PathService
 from ..application.ports import GenerationError
 from ..application.services import PROFILE, AnalysisService, BankService, ExamService, GuideService, HistoryService, PracticeService
 from ..application.submissions import SubmissionService
@@ -75,7 +77,8 @@ def compose(settings: Settings, grader=None, assist=None) -> Handlers:
                                                                 grade_code=practice.grade_code, max_code=settings.max_code_bytes),
                     BankService(FsBankRepository(settings.home), SafeUrlFetcher(), generator, offline, settings.allow_fetch),
                     practice, ai_enabled, generator.name, HistoryService(history), RuntimeCatalog(settings.root), guides, AssistService(assist, settings.max_code_bytes),
-                    SubmissionService(settings.home / "runs" / "attempts", history, PROFILE, settings.max_code_bytes))
+                    SubmissionService(settings.home / "runs" / "attempts", history, PROFILE, settings.max_code_bytes),
+                    PathService(FsPaths(settings.root, settings.home), problems))
 
 
 def make_server(settings: Settings, handlers: Handlers = None) -> ThreadingHTTPServer:

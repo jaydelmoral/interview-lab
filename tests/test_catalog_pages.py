@@ -99,9 +99,9 @@ class CatalogPageTest(unittest.TestCase):
         self.assertIn("$('catLink').textContent = T('catalog');", PRACTICE_JS)
         self.assertEqual(2, len(re.findall(r"\bcatalog: '← Cat[aá]l", PRACTICE_JS)))          # both languages
 
-    def test_the_page_only_reads_and_only_what_the_server_already_gives(self):
+    def test_the_page_only_reads_and_only_these_three_endpoints(self):
         code = code_only(JS)
-        self.assertEqual({"/api/problems", "/api/progress"}, set(re.findall(r"api\('(/api/[a-z/]+)'", code)))
+        self.assertEqual({"/api/problems", "/api/progress", "/api/paths"}, set(re.findall(r"api\('(/api/[a-z/]+)'", code)))
         self.assertNotRegex(code, r"\bpost\(|method\s*:\s*['\"](?:POST|PUT|PATCH|DELETE)")
 
     def test_what_comes_from_the_content_is_escaped(self):

@@ -31,6 +31,10 @@ class TheoryRepository(Protocol):
     def get(self, card_id: str) -> Optional[dict]: ...           # a cleaned card (see domain/guide.py) or None
 
 
+class PathRepository(Protocol):
+    def all(self) -> list: ...                                   # cleaned preparation paths (see domain/paths.py), sorted by `order`
+
+
 class Catalog(Protocol):
     def candidates(self) -> list: ...                           # items usable to build exams
     def counts(self) -> dict: ...

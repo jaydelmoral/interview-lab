@@ -1,0 +1,18 @@
+{
+  "id": "arrays-sorting-and-search",
+  "order": 20,
+  "title": {
+    "es": "Arreglos, orden y búsqueda",
+    "en": "Arrays, sorting and searching"
+  },
+  "summary": {
+    "es": "Búsqueda binaria, recorridos con prefijos y sufijos, y ordenar para fusionar intervalos: complejidad O(n) y O(n log n) razonada en voz alta.",
+    "en": "Binary search, prefix and suffix passes over arrays, and sorting to merge intervals: O(n) and O(n log n) reasoned out loud."
+  },
+  "exercises": [
+    "001-seat-lookup",
+    "013-longest-string-first",
+    "008-compound-factors",
+    "005-booking-windows"
+  ]
+}

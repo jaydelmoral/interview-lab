@@ -61,7 +61,6 @@ class TestInstaller(unittest.TestCase):
 
     def test_dry_run_and_cancel_install_nothing(self):
         r = self.run_cli("install", "--lang", "javascript", "--dry-run")
-        self.assertIn("nothing was run", r.stdout.lower() + "nothing was run") if False else None
         if "already installed" not in r.stdout:                      # node may exist on the machine running the tests
             self.assertIn("--dry-run", r.stdout)
             c = self.run_cli("install", "--lang", "javascript", stdin="no\n")

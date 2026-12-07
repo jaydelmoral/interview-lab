@@ -1,0 +1,21 @@
+{
+  "id": "hashing-and-counting",
+  "order": 10,
+  "title": {
+    "es": "Mapas, conjuntos y conteo",
+    "en": "Maps, sets and counting"
+  },
+  "summary": {
+    "es": "Cuenta, agrupa y detecta duplicados en una sola pasada con HashMap y HashSet, el patrón que más se pide en las entrevistas. Termina con una caché LRU.",
+    "en": "Count, group and find duplicates in a single pass with HashMap and HashSet, the pattern that interviews ask for most. It ends with an LRU cache."
+  },
+  "exercises": [
+    "002-first-non-repeating-char",
+    "003-gift-card-pair",
+    "021-repeated-invoices",
+    "019-top-words",
+    "011-scrambled-codes",
+    "004-event-window",
+    "006-thumbnail-cache"
+  ]
+}

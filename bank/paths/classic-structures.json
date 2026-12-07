@@ -1,0 +1,19 @@
+{
+  "id": "classic-structures",
+  "order": 30,
+  "title": {
+    "es": "Estructuras y algoritmos clásicos",
+    "en": "Classic data structures and algorithms"
+  },
+  "summary": {
+    "es": "Pilas, árboles, montículos y programación dinámica: los clásicos que vuelven una y otra vez en las entrevistas, de menor a mayor dificultad.",
+    "en": "Stacks, trees, heaps and dynamic programming: the classics that keep coming back in interviews, from easier to harder."
+  },
+  "exercises": [
+    "007-rule-brackets",
+    "014-balanced-parentheses-o1",
+    "009-common-manager",
+    "012-latency-median",
+    "010-product-code-segments"
+  ]
+}

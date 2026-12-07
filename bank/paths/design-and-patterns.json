@@ -1,0 +1,19 @@
+{
+  "id": "design-and-patterns",
+  "order": 50,
+  "title": {
+    "es": "Diseño orientado a objetos y patrones",
+    "en": "Object-oriented design and patterns"
+  },
+  "summary": {
+    "es": "Objetos de valor, Singleton, Observer y estructuras de diseño propio: cómo modelar clases que se comportan bien, y por qué.",
+    "en": "Value objects, Singleton, Observer and structures of your own design: how to model classes that behave well, and why."
+  },
+  "exercises": [
+    "022-money-value-class",
+    "017-printer-singleton",
+    "023-event-bus",
+    "006-thumbnail-cache",
+    "020-token-bucket-limiter"
+  ]
+}

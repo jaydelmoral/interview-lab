@@ -40,6 +40,7 @@ Un ADR documenta una decisión significativa: contexto, decisión y consecuencia
 | 0033 | [Releases are tags, published by CI: the image on GitHub Container Registry, the notes from the changelog](0033-releases-are-tags-published-by-ci.md) | Accepted |
 | 0034 | ["My submissions" is read back from what the app already keeps, with a summary beside each new one](0034-my-submissions-from-what-the-app-already-keeps.md) | Accepted |
 | 0035 | [The catalog joins two reads in the browser and keeps its view in the address](0035-the-catalog-joins-two-reads-in-the-browser-and-keeps-its-view-in-the-address.md) | Accepted |
+| 0036 | [Preparation paths are content, served as data and joined with the progress in the browser](0036-preparation-paths-are-content-joined-with-the-progress-in-the-browser.md) | Accepted |
 
 ## Template
 

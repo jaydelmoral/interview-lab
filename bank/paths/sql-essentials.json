@@ -1,0 +1,21 @@
+{
+  "id": "sql-essentials",
+  "order": 70,
+  "title": {
+    "es": "SQL esencial: filtrar, ordenar y agrupar",
+    "en": "SQL essentials: filter, sort and group"
+  },
+  "summary": {
+    "es": "SELECT, WHERE, ORDER BY, LIMIT, GROUP BY y HAVING, y tu primer LEFT JOIN: la base de cualquier prueba de SQL.",
+    "en": "SELECT, WHERE, ORDER BY, LIMIT, GROUP BY and HAVING, and your first LEFT JOIN: the base of any SQL test."
+  },
+  "exercises": [
+    "sql-001-vip-customers",
+    "sql-002-top-office-products",
+    "sql-011-top-salaries",
+    "sql-018-urgent-open-tickets",
+    "sql-003-orders-per-status",
+    "sql-019-busy-priorities",
+    "sql-012-headcount-per-department"
+  ]
+}

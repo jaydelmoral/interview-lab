@@ -1,0 +1,20 @@
+{
+  "id": "streams-and-lambdas",
+  "order": 40,
+  "title": {
+    "es": "Streams y lambdas",
+    "en": "Streams and lambdas"
+  },
+  "summary": {
+    "es": "Filtra, transforma y agrupa colecciones con la API de Streams y con comparadores, y comprueba lo aprendido prediciendo la salida de unos fragmentos.",
+    "en": "Filter, transform and group collections with the Streams API and with comparators, then check what you learned by predicting the output of some snippets."
+  },
+  "exercises": [
+    "015-leading-digit-filter",
+    "016-even-readings-filter",
+    "013-longest-string-first",
+    "018-revenue-by-region",
+    "019-top-words",
+    "101-predice-la-salida"
+  ]
+}

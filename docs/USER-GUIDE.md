@@ -78,6 +78,8 @@ The **History** page (top menu) keeps every finished simulation and every code/q
 ## 4. Free practice / Práctica libre
 Start from the **Catalog** (top menu, and *← Catalog* on the practice page). It lists every exercise with how you are doing in it: its state (*New*, *Attempted* or *Solved*), your best score, how many times you submitted and when you last did. **Search** by title, topic, module or difficulty (case and accents do not matter, and every word must match), **filter** by module, difficulty, state or topic (click a topic on any row, or one of the frequent topics above the list), and **sort** by the suggested order, title, difficulty, time, *Latest practised* or *Never practised first*, which is the list for *what have I not touched*. The numbers on the state buttons say how many you would get with the rest of your choices. Your choices stay in the address of the page, so a reload, the back button or a bookmark brings the same list back; *Clear filters* starts over. **Continue** goes to the last exercise you opened, and a click anywhere on a row opens its exercise.
 
+The **Paths** button of the Catalog shows the ten **preparation paths**: the exercises of one topic (maps and counting, arrays, classic structures, streams, design, resilient services, three of SQL, Docker and Kubernetes), from easier to harder. Each card has its summary, how many exercises and minutes, a bar of what you have solved and attempted, and a button to the **next exercise**: the first one in the path's order that you have not solved (*Start*, *Continue*, or *Path completed*). Open a card to see its exercises in order with your state and best score. Nothing is locked: a path is a suggestion, and you can go to any exercise of it.
+
 *Free practice* (top menu) opens any exercise (code, SQL, configuration files or the output quiz) without building an exam. Pick the **mode** at the top:
 - **Learn** (default): no clock. The *Theory*, *Hints* and *Solution* tabs are open. Hints appear one at a time (each reveals a little more); the solution asks for confirmation first.
 - **Interview**: a clock and no aids, like the real test. The three tabs are locked.
@@ -97,7 +99,7 @@ In a simulation the editor is the same and **Run** is available, but there are n
 python3 tools/new_problem.py my-exercise "My Title" --domain retail
 python3 tools/validate.py my-exercise
 ```
-Your exercise appears in the selectors under *My problems*. Read the [content guidelines](CONTENT-GUIDELINES.md) first: write your own wording and use a business **sector** instead of real company names. You are responsible for the rights of what you add.
+Your exercise appears in the selectors under *My problems*. To add your own **preparation path**, put a file `workspace/paths/<id>.json` with a title and a summary in both languages and the ids of the exercises in order (the format is in the content guidelines); it appears in the *Paths* view of the Catalog. Read the [content guidelines](CONTENT-GUIDELINES.md) first: write your own wording and use a business **sector** instead of real company names. You are responsible for the rights of what you add.
 
 ## 6. Your data / Tus datos
 Everything lives in `workspace/` (git-ignored): `problems/`, `banks/`, `exams/`, `exam-attempts/` (what the server grades and times during an exam) and `runs/` (attempts and scores). Delete the folder to delete your history.

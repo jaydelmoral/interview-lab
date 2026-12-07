@@ -1,0 +1,19 @@
+{
+  "id": "resilient-services",
+  "order": 60,
+  "title": {
+    "es": "Servicios resilientes y microservicios",
+    "en": "Resilient services and microservices"
+  },
+  "summary": {
+    "es": "Idempotencia, pruebas que detectan errores de verdad, reintentos con retroceso, circuit breaker y limitación de tasa.",
+    "en": "Idempotency, tests that really catch bugs, retries with backoff, circuit breakers and rate limiting."
+  },
+  "exercises": [
+    "ms-001-orders-service",
+    "ms-003-write-the-tests",
+    "024-retry-with-backoff",
+    "ms-002-circuit-breaker",
+    "020-token-bucket-limiter"
+  ]
+}

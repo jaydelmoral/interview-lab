@@ -158,10 +158,10 @@ class CatalogInTheBrowser(CatalogCase):
           dirty: sane({module: 'nope', difficulty: 'x', state: 'new', sort: 'bogus', q: 'x'.repeat(500), topic: 5}),
           nothing: sane(null), text: sane('text'), good: sane({module: 'sql-lab', difficulty: 'hard', state: 'solved', sort: 'recent', q: 'a', topic: 'b'}),
           norm: norm('ÁÉÍ Ñandú  Ç'), normNull: norm(null)})""")
-        self.assertEqual({"q": "x" * 80, "module": "", "difficulty": "", "state": "new", "topic": "", "sort": "suggested"}, out["dirty"])
-        self.assertEqual({"q": "", "module": "", "difficulty": "", "state": "", "topic": "", "sort": "suggested"}, out["nothing"])
+        self.assertEqual({"q": "x" * 80, "module": "", "difficulty": "", "state": "new", "topic": "", "sort": "suggested", "view": "exercises", "path": ""}, out["dirty"])
+        self.assertEqual({"q": "", "module": "", "difficulty": "", "state": "", "topic": "", "sort": "suggested", "view": "exercises", "path": ""}, out["nothing"])
         self.assertEqual(out["nothing"], out["text"])
-        self.assertEqual({"q": "a", "module": "sql-lab", "difficulty": "hard", "state": "solved", "topic": "b", "sort": "recent"}, out["good"])
+        self.assertEqual({"q": "a", "module": "sql-lab", "difficulty": "hard", "state": "solved", "topic": "b", "sort": "recent", "view": "exercises", "path": ""}, out["good"])
         self.assertEqual("aei nandu  c", out["norm"])
         self.assertEqual("", out["normNull"])
 

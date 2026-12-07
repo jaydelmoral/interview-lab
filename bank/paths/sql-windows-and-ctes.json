@@ -1,0 +1,21 @@
+{
+  "id": "sql-windows-and-ctes",
+  "order": 90,
+  "title": {
+    "es": "SQL avanzado: ventanas, CTE y subconsultas",
+    "en": "Advanced SQL: windows, CTEs and subqueries"
+  },
+  "summary": {
+    "es": "ROW_NUMBER, DENSE_RANK, sumas acumuladas, CTE y subconsultas: lo que separa una respuesta correcta de una elegante.",
+    "en": "ROW_NUMBER, DENSE_RANK, running totals, CTEs and subqueries: what separates a correct answer from an elegant one."
+  },
+  "exercises": [
+    "sql-013-above-department-average",
+    "sql-010-above-average-customers",
+    "sql-007-priciest-per-category",
+    "sql-016-second-highest-salary",
+    "sql-017-gap-to-department-top",
+    "sql-023-first-ticket-per-customer",
+    "sql-008-monthly-running-revenue"
+  ]
+}

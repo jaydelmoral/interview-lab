@@ -1,0 +1,18 @@
+{
+  "id": "containers-in-production",
+  "order": 100,
+  "title": {
+    "es": "Docker y Kubernetes en producción",
+    "en": "Docker and Kubernetes in production"
+  },
+  "summary": {
+    "es": "Endurece un Dockerfile, arregla un Compose, deja un Deployment de Kubernetes listo para producción y construye en varias etapas.",
+    "en": "Harden a Dockerfile, fix a Compose stack, make a Kubernetes Deployment production-ready and build in several stages."
+  },
+  "exercises": [
+    "ctr-001-dockerfile-hardening",
+    "ctr-004-compose-stack",
+    "ctr-003-k8s-deployment",
+    "ctr-002-multistage-build"
+  ]
+}
