@@ -22,7 +22,7 @@ A release is a **tag** `vX.Y.Z`. The tag makes GitHub Actions (`.github/workflow
 - **Make the package public.** The first push creates the package **private**. Open the repository → *Packages* → `interview-lab` → *Package settings* → *Change visibility* → *Public*. A public package cannot be made private again, so check the image first (`docker pull` it while it is still private, logged in to `ghcr.io`). The repository link is set by the image's `org.opencontainers.image.source` label.
 
 ## Testing the workflow without publishing
-Without a tag the workflow **only builds** the image for both platforms: no push, no Release. Run it from Actions → *release* → *Run workflow* (once the file is on the default branch), or push to a branch listed under `on.push.branches` in the workflow. That is how the workflow itself is tested.
+Without a tag the workflow **only builds** the image for both platforms: no push, no Release. Run it from Actions → *release* → *Run workflow*. That is how the workflow itself is tested. (To test a change to the workflow before it is merged, list your branch under `on.push.branches` for the time of the test, and remove it before the merge.)
 
 ## When something goes wrong
 - **It failed in `notes`** (version mismatch, no notes, no date): nothing was published. Fix the commit, delete the tag (`git push origin :refs/tags/v1.2.0`, `git tag -d v1.2.0`) and tag again.

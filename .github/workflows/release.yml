@@ -1,11 +1,10 @@
 name: release
 # A tag `vX.Y.Z` publishes the container image (linux/amd64 and linux/arm64, with the editor) to GitHub Container Registry and creates the
-# GitHub Release with the notes of CHANGELOG.md. Without a tag (a manual run, or a push to the branch listed below) the image is only
-# BUILT, never pushed, and no release is made: that is how the workflow itself is tested. See docs/RELEASING.md and ADR-0033.
+# GitHub Release with the notes of CHANGELOG.md. Without a tag (a manual run from the Actions tab) the image is only BUILT, never pushed,
+# and no release is made: that is how the workflow itself is tested. See docs/RELEASING.md and ADR-0033.
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
-    branches: ["lote-11-release"]     # dry run of the workflow while it is built; removed before the merge
   workflow_dispatch:
 permissions: {}                        # each job asks for what it needs, and nothing else
 jobs:

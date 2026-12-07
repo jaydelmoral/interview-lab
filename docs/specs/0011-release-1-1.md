@@ -1,6 +1,6 @@
 # Spec 0011: Release 1.1: a changelog, a published container image and the screenshots of the editor
 
-- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4", on the list of ideas that followed the publication of spec 0008: "a release v1.1 with notes, a published Docker image and a GIF in the README"). The written spec was not reviewed by him before building. Built; the workflow is checked by a build-only run in CI; **creating the tag, and with it the public image and the Release, waits for his word.**
+- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4", on the list of ideas that followed the publication of spec 0008: "a release v1.1 with notes, a published Docker image and a GIF in the README"). The written spec was not reviewed by him before building. Built, and the workflow checked by a build-only run in CI (both platforms, with the editor, nothing published); merged to `main` on 2026-12-07 with his OK ("yes to both"). **Creating the tag, and with it the public image and the Release, waits for his word.**
 - **Date:** 2026-12-04
 - **Owner:** Javier Morales Barrera
 
@@ -22,7 +22,7 @@ They are the ones of [ADR-0033](../architecture/adr/0033-releases-are-tags-publi
 ## Acceptance criteria
 1. *Given* `CHANGELOG.md`, *then* it has a section for the version of the code (`1.1.0`), and a test fails when the version is raised without one.
 2. *Given* a tag that does not match `interview_lab.__version__`, a section that is missing or empty, or a date that is not a real one, *then* `tools/release_notes.py` exits with an error and prints nothing, and the workflow stops in its first job.
-3. *Given* a push without a tag (or a manual run), *then* the workflow builds the image for both platforms with the editor and publishes nothing and creates no Release.
+3. *Given* a run without a tag (a manual run, or, while the workflow is being tested, a push of a branch it lists temporarily), *then* the workflow builds the image for both platforms with the editor and publishes nothing and creates no Release.
 4. *Given* a tag `vX.Y.Z` that matches, *then* the image is pushed with the tags `X.Y.Z`, `X.Y` and `latest` (a pre-release tag gets only its own) and the Release is created with the notes, in that order.
 5. *Given* the Dockerfile, *then* a normal build (`docker build .`, the compose file, the CI smoke test) is unchanged, and `--build-arg INSTALL_EDITOR=1` adds Monaco.
 6. *Given* the README, *then* both languages show the editor's three pictures and the one-line `docker run` of the published image, with the same security flags as the compose file.
@@ -30,7 +30,7 @@ They are the ones of [ADR-0033](../architecture/adr/0033-releases-are-tags-publi
 8. *Given* `docs/RELEASING.md`, *then* a person who has never done it can cut a release, test the workflow and recover from a failed one.
 
 ## Verification
-`tests/test_release_notes.py` (the parsing, every refusal, the real changelog against the real version, the command line). The workflow: a push of the branch runs it without a tag, so both platforms are built, with the editor, in CI; the first real tag is the final test of the publishing half, which is why it waits for the owner. The pictures are looked at in the generated files. The normal CI (`test`, `docker`, `mariadb`, `e2e`) must stay green.
+`tests/test_release_notes.py` (the parsing, every refusal, the real changelog against the real version, the command line). The workflow: a push of the batch's branch, listed in the workflow only while it was tested and removed before the merge, ran it without a tag, so both platforms were built, with the editor, in CI; the first real tag is the final test of the publishing half, which is why it waits for the owner. The pictures are looked at in the generated files. The normal CI (`test`, `docker`, `mariadb`, `e2e`) must stay green.
 
 ## Security and content rules
 No secret is added: the workflow uses the automatic token, and each job gets only the permissions it needs (the workflow starts with none). The image runs exactly as before (non-root, read-only filesystem, no capabilities); the only new download at build time is Monaco, pinned and hash-verified. The pictures show only the exercise text of the app. The package visibility is changed by the owner by hand, because it cannot be undone.

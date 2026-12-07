@@ -14,7 +14,7 @@ The project had a version (`1.0.0` in `interview_lab/__init__.py`) and no releas
 - **For `linux/amd64` and `linux/arm64`.** The person on a recent Mac would otherwise run an amd64 image under emulation, which is slow and sometimes breaks. QEMU builds the arm64 half in CI; it is the slowest part of the workflow and worth it.
 - **The published image includes the editor.** The app keeps its plain text box without Monaco, but the editor with its code assist is the best part of the practice screen, and "setup-time install, never from the web" (ADR-0019, ADR-0020) is exactly what `docker build` is. The Dockerfile has `ARG INSTALL_EDITOR=0` (a local build needs no extra network) and the release workflow passes `1`; the download is pinned and hash-verified by `tools/fetch_monaco.py`, as everywhere else.
 - **Least privilege, per job:** `notes` can read the repository, `image` can read it and write packages, and only `release` can write contents (the Release). The workflow starts with no permissions at all.
-- **The workflow is tested without publishing.** Without a tag it only builds both platforms (no login, no push, no Release); a manual run or a push to a listed branch does that.
+- **The workflow is tested without publishing.** Without a tag it only builds both platforms (no login, no push, no Release); a manual run does that (and so does a push to a branch that the workflow lists temporarily while the workflow itself is being changed, which is how it was first tested).
 - **Making the package public is a human step, once.** GHCR creates a package private and the change to public cannot be undone; it is documented in `docs/RELEASING.md` and left to the owner.
 
 ## Consequences
