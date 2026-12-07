@@ -32,5 +32,6 @@ Small fixes (a typo, a one-line bug) do not need a spec.
 | [0010](0010-browser-tests.md) | The editor's behaviour checked by a machine: Playwright and Chromium against the real app, in its own CI job | Done, checked in CI (merged 2026-12-04) |
 | [0011](0011-release-1-1.md) | Release 1.1: a changelog, a container image published by CI, the screenshots of the editor; the tag itself waits for the owner | Done, checked in CI (merged 2026-12-07); the tag waits for the owner |
 | [0012](0012-progress-and-my-submissions.md) | Phase 3, step 1: progress per exercise (new / attempted / solved, best score) and a "My submissions" tab with the code of each submission; the solution unlocks after the first one | Done, checked in a browser (merged 2026-12-07) |
+| [0013](0013-catalog.md) | Phase 3, step 2: the catalog page, every exercise with its state and best score, search, filters (module, difficulty, state, topic) and sort, kept in the address | Draft, building |
 
-Order of work: 0001 → 0002 → 0003 → 0004 → 0005 → 0006 → 0007 → 0008 → 0009 → 0010 → 0011 → 0012. Each batch ends merged to `main` only after its acceptance criteria pass and the owner has seen it in a real browser.
+Order of work: 0001 → 0002 → 0003 → 0004 → 0005 → 0006 → 0007 → 0008 → 0009 → 0010 → 0011 → 0012 → 0013. Each batch ends merged to `main` only after its acceptance criteria pass and the owner has seen it in a real browser.
