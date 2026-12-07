@@ -1,6 +1,6 @@
 # Spec 0012: Progress per exercise and "My submissions" (phase 3, step 1)
 
-- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4"; item 4 is phase 3 of his prompt of 2026-12-02, which defines it). The written spec has not been reviewed by him; the defaults in *Open questions* are mine. Built, and checked in a real browser (Chromium, spec 0010); the merge is pending.
+- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4"; item 4 is phase 3 of his prompt of 2026-12-02, which defines it). The written spec has not been reviewed by him; the defaults in *Open questions* are mine. Built, and checked in a real browser (Chromium, spec 0010); merged to `main` on 2026-12-07 with his OK ("yes to both").
 - **Date:** 2026-12-04
 - **Owner:** Javier Morales Barrera
 
