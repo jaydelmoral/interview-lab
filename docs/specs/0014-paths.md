@@ -1,6 +1,6 @@
 # Spec 0014: Preparation paths, the exercises of a topic in order, with their progress (phase 3, step 3)
 
-- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4"; item 4 is phase 3 of his prompt of 2026-12-02: "preparation paths by topic with their progress"). The written spec has not been reviewed by him; the defaults in *Open questions* are mine, and so are the ten paths that ship: they are data, and he can change them. Built, and checked in a real browser (Chromium, spec 0010); the merge is pending.
+- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4"; item 4 is phase 3 of his prompt of 2026-12-02: "preparation paths by topic with their progress"). The written spec has not been reviewed by him; the defaults in *Open questions* are mine, and so are the ten paths that ship: they are data, and he can change them. Built, and checked in a real browser (Chromium, spec 0010); merged to `main` on 2026-12-07 with his OK ("yes, push it, merge it and restart").
 - **Date:** 2026-12-07
 - **Owner:** Javier Morales Barrera
 
