@@ -687,3 +687,40 @@ mark.df{background:color-mix(in srgb,var(--bad) 45%,transparent);color:inherit;b
 .path-toggle{padding:7px 16px;font-size:14px}
 .path-list{margin-top:4px}
 .cat-n{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---------- today's challenge, on the catalog (spec 0015) ---------- */
+.cat-daily{display:grid;gap:10px;margin:0 0 14px}
+.cat-daily[hidden]{display:none}
+.cat-daily.done{border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.cat-daily-head{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.cat-daily-t{margin:0;font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.cat-streak{font-size:13.5px}
+.cat-daily-main{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.cat-daily-what{flex:1 1 320px;min-width:0;display:grid;gap:3px;justify-items:start}
+.cat-daily-title{font-size:20px;font-weight:600;color:var(--fg-strong);text-decoration:none}        /* its own link class: .cat-title stretches over the nearest positioned parent */
+.cat-daily-title:hover{text-decoration:underline}
+.cat-why{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.cat-why b{color:var(--fg);font-weight:600}
+.cat-daily-act{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+
+/* ---------- the activity calendar, on the history (spec 0015) ---------- */
+.cal-panel{--c:18px;--g:4px}                                                        /* the size of a day, shared by the grid and the legend */
+@media (max-width:720px){.cal-panel{--c:14px;--g:3px}}
+.cal-sum{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.cal-scroll{overflow-x:auto;padding:2px 2px 6px}                                    /* a narrow screen scrolls the grid inside its panel, never the page */
+.cal{display:inline-flex;gap:10px}
+.cal-wd{display:grid;grid-template-rows:repeat(7,var(--c));gap:var(--g);margin-top:calc(var(--c) + 8px);font-size:11.5px;line-height:var(--c);color:var(--muted);text-align:right}
+.cal-main{display:grid;gap:8px}
+.cal-months{display:grid;grid-auto-flow:column;grid-auto-columns:var(--c);gap:var(--g);height:var(--c);font-size:11.5px;line-height:var(--c);color:var(--muted)}
+.cal-months span{white-space:nowrap}
+.cal-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,var(--c));grid-auto-columns:var(--c);gap:var(--g)}
+.cal-day{display:block;width:var(--c);height:var(--c);box-sizing:border-box;border-radius:4px;background:var(--surface-2);border:1px solid var(--line)}
+.cal-day.l1{background:color-mix(in srgb,var(--ok) 32%,var(--surface-2));border-color:transparent}
+.cal-day.l2{background:color-mix(in srgb,var(--ok) 55%,var(--surface-2));border-color:transparent}
+.cal-day.l3{background:color-mix(in srgb,var(--ok) 78%,var(--surface-2));border-color:transparent}
+.cal-day.l4{background:var(--ok);border-color:transparent}
+.cal-day.today{outline:2px solid var(--accent);outline-offset:1px}
+.cal-day.future{background:transparent;border-color:transparent}
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.cal-legend .cal-day{display:inline-block;width:14px;height:14px}
+.cal-help{margin:10px 0 0;font-size:13px}

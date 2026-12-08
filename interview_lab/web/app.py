@@ -27,6 +27,7 @@ from ..adapters.sql_grader import GraderRouter, SqlGrader, SqlSets
 from ..adapters.sqlite_history import SqliteHistory
 from ..adapters.web_fetcher import SafeUrlFetcher
 from ..application.assist import AssistService
+from ..application.daily import DailyService
 from ..application.errors import AppError, Forbidden, InvalidRequest, NotFound, Unprocessable
 from ..application.paths import PathService
 from ..application.ports import GenerationError
@@ -78,7 +79,7 @@ def compose(settings: Settings, grader=None, assist=None) -> Handlers:
                     BankService(FsBankRepository(settings.home), SafeUrlFetcher(), generator, offline, settings.allow_fetch),
                     practice, ai_enabled, generator.name, HistoryService(history), RuntimeCatalog(settings.root), guides, AssistService(assist, settings.max_code_bytes),
                     SubmissionService(settings.home / "runs" / "attempts", history, PROFILE, settings.max_code_bytes),
-                    PathService(FsPaths(settings.root, settings.home), problems))
+                    PathService(FsPaths(settings.root, settings.home), problems), DailyService(problems, history, PROFILE))
 
 
 def make_server(settings: Settings, handlers: Handlers = None) -> ThreadingHTTPServer:

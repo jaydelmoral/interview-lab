@@ -49,9 +49,9 @@ class Handlers:
     """Holds the services (injected by the composition root) and exposes one method per endpoint."""
 
     def __init__(self, settings, analysis, exams, banks, practice, ai_enabled: bool, generator_name: str, history=None, runtimes=None, guides=None, assist=None,
-                 submissions=None, paths=None):
+                 submissions=None, paths=None, daily=None):
         self.s, self.analysis, self.exams, self.banks, self.practice, self.history, self.runtimes = settings, analysis, exams, banks, practice, history, runtimes
-        self.guides, self.assist, self.submissions, self.paths = guides, assist, submissions, paths
+        self.guides, self.assist, self.submissions, self.paths, self.daily = guides, assist, submissions, paths, daily
         self.ai_enabled, self.generator_name = ai_enabled, generator_name
         self.web = settings.root / "web"
 
@@ -191,6 +191,9 @@ class Handlers:
     def paths_list(self, req: Request):
         return self.paths.list()
 
+    def daily_get(self, req: Request):
+        return self.daily.today()
+
     def submissions_list(self, req: Request):
         return self.submissions.list(req.params["id"])
 
@@ -232,6 +235,7 @@ def build_routes(h: Handlers) -> list:
         r("GET", r"/api/problems/(?P<id>[^/]+)/submissions/(?P<stamp>\d{8}-\d{6}(?:-\d{1,3})?)", h.submission_get),
         r("GET", "/api/progress", h.progress),
         r("GET", "/api/paths", h.paths_list),
+        r("GET", "/api/daily", h.daily_get),
         r("GET", "/api/theory", h.theory_list),
         r("GET", r"/api/theory/(?P<id>[^/]+)", h.theory_get),
         r("GET", "/api/exams", h.exams_list),

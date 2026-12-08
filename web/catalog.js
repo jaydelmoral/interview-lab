@@ -1,6 +1,7 @@
 /* The catalog (spec 0013, ADR-0035): every exercise with the person's own state, search, filters and sort.
    The page joins two reads that already exist, /api/problems (what there is) and /api/progress (what the person did). It writes nothing to the
-   server, and the view (search, filters, sort) lives in the address, so a reload, the back button or a bookmark brings the same list back. */
+   server, and the view (search, filters, sort) lives in the address, so a reload, the back button or a bookmark brings the same list back.
+   Spec 0015 adds a card with today's challenge, picked by the server (GET /api/daily); the page only writes it down, in its language. */
 addStrings({
   es: {
     eyebrow: 'Catálogo', title: 'Todos los ejercicios', sub: 'Busca, filtra y ordena. Cada ejercicio muestra cómo vas: nuevo, intentado o resuelto, con tu mejor puntaje.',
@@ -18,7 +19,13 @@ addStrings({
     viewsLabel: 'Vista', viewExercises: 'Ejercicios', viewPaths: 'Rutas',
     pathsIntro: 'Una ruta es una lista de ejercicios de un tema, ordenados de lo fácil a lo difícil. Sigue el orden o salta entre ellos: nada se bloquea.',
     pathsSum: (d, n) => `${d} de ${n} rutas completadas`, pathCount: n => (n === 1 ? '1 ejercicio' : n + ' ejercicios'),
-    pathStart: 'Empezar:', pathNext: 'Seguir:', pathDone: '✓ Ruta completada', pathShow: 'Ver ejercicios', pathHide: 'Ocultar ejercicios'
+    pathStart: 'Empezar:', pathNext: 'Seguir:', pathDone: '✓ Ruta completada', pathShow: 'Ver ejercicios', pathHide: 'Ocultar ejercicios',
+    dailyT: 'Reto de hoy', dailyStart: 'Empezar el reto', dailyContinue: 'Seguir el reto', dailySolved: '✓ Resuelto hoy', dailySee: 'Ver el ejercicio', dailyWhy: 'Por qué hoy:',
+    dailyDone: 'Buen trabajo. Mañana habrá otro reto.',
+    rRetake: 'lo intentaste y todavía no lo resuelves.', rEasy: 'de lo que te falta, es de lo más fácil para empezar.',
+    rWeak: (m, a) => `tu módulo más débil en simulacros es ${m}${a === null ? '' : ` (promedio ${a} %)`}.`, rTopics: ts => `Incluye temas que has fallado: ${ts.join(', ')}.`,
+    streakOn: n => `Racha de ${n === 1 ? '1 día' : n + ' días'}: hoy ya cuenta.`, streakKeep: n => `Racha de ${n === 1 ? '1 día' : n + ' días'}: practica hoy para mantenerla.`,
+    streakNone: 'Sin racha todavía: practica hoy para empezarla.'
   },
   en: {
     eyebrow: 'Catalog', title: 'Every exercise', sub: 'Search, filter and sort. Each exercise shows how you are doing: new, attempted or solved, with your best score.',
@@ -36,7 +43,13 @@ addStrings({
     viewsLabel: 'View', viewExercises: 'Exercises', viewPaths: 'Paths',
     pathsIntro: 'A path is a list of exercises about one topic, from easier to harder. Follow the order or skip around: nothing is locked.',
     pathsSum: (d, n) => `${d} of ${n} paths completed`, pathCount: n => (n === 1 ? '1 exercise' : n + ' exercises'),
-    pathStart: 'Start:', pathNext: 'Continue:', pathDone: '✓ Path completed', pathShow: 'Show exercises', pathHide: 'Hide exercises'
+    pathStart: 'Start:', pathNext: 'Continue:', pathDone: '✓ Path completed', pathShow: 'Show exercises', pathHide: 'Hide exercises',
+    dailyT: "Today's challenge", dailyStart: 'Start the challenge', dailyContinue: 'Continue the challenge', dailySolved: '✓ Solved today', dailySee: 'See the exercise', dailyWhy: 'Why today:',
+    dailyDone: 'Nice work. There will be another challenge tomorrow.',
+    rRetake: 'you tried it and have not solved it yet.', rEasy: 'among what you have left, it is one of the easiest to start with.',
+    rWeak: (m, a) => `your weakest module in simulations is ${m}${a === null ? '' : ` (average ${a} %)`}.`, rTopics: ts => `It includes topics you have missed: ${ts.join(', ')}.`,
+    streakOn: n => `${n === 1 ? '1-day' : n + '-day'} streak: today already counts.`, streakKeep: n => `${n === 1 ? '1-day' : n + '-day'} streak: practise today to keep it.`,
+    streakNone: 'No streak yet: practise today to start one.'
   }
 });
 
@@ -118,6 +131,18 @@ function pathStats(rows){
           started: solved + attempted > 0};
 }
 
+/* ---- today's challenge (spec 0015): what the card shows, from the server's answer and the rows of the page. Anything unexpected is dropped, never drawn. ---- */
+const KINDS = ['retake', 'weak_module', 'start_easy'], TODAY_STATES = ['pending', 'tried', 'solved'];
+function dailyView(d, byId){
+  const c = d && d.challenge;
+  if (!c || typeof c.id !== 'string' || !byId.has(c.id)) return null;                          // no challenge, or an exercise this catalog does not list
+  const r = c.reason && typeof c.reason === 'object' ? c.reason : {};
+  return {row: byId.get(c.id), state: TODAY_STATES.includes(c.today) ? c.today : 'pending', kind: KINDS.includes(r.kind) ? r.kind : 'start_easy',
+          module: typeof r.module === 'string' ? r.module : '', title: typeof r.title === 'string' ? r.title : '', avg: Number.isFinite(r.avg) ? Math.round(r.avg) : null,
+          topics: Array.isArray(r.topics) ? r.topics.filter(x => typeof x === 'string').slice(0, 3) : [],
+          streak: Number.isInteger(d.streak) && d.streak > 0 ? d.streak : 0, active: d.active_today === true};
+}
+
 /* ---- the view lives in the address; the last one is remembered for a visit with no query ---- */
 function readView(){
   const q = new URLSearchParams(location.search);
@@ -132,10 +157,11 @@ function writeView(){
 }
 
 /* ---- the page ---- */
-let ROWS = [], TOP = [], PRESENT = new Set(), PATHS = [], BY_ID = new Map(), view = {...DEFAULT}, READY = false, PROG_OK = true;
+let ROWS = [], TOP = [], PRESENT = new Set(), PATHS = [], BY_ID = new Map(), DAILY = null, view = {...DEFAULT}, READY = false, PROG_OK = true;
 
 function shell(){
   $('root').innerHTML = `<div id="catNote"></div><div class="card cat-sum" id="catSum"></div>
+    <section class="card cat-daily" id="catDaily" aria-labelledby="catDailyT" hidden></section>
     <div class="cat-views" id="catViews" role="group" hidden></div>
     <div id="catEx"><div class="card cat-ctl">
       <div class="cat-fields"><input id="catQ" type="search" autocomplete="off" spellcheck="false" maxlength="${MAX_Q}">
@@ -191,6 +217,27 @@ function renderSummary(){
     <div class="cat-bar" role="img" aria-label="${esc(T('barLabel')(s, a, w))}"><i class="s" style="width:${pct(s)}%"></i><i class="a" style="width:${pct(a)}%"></i></div></div>
     ${lr ? `<a class="btn primary" id="catCont" href="/practice?p=${encodeURIComponent(lr.p.id)}">${esc(T('cont'))} ${esc(lr.p.title)}</a>` : ''}`;
   $('catNote').innerHTML = PROG_OK ? '' : `<div class="note">${esc(T('noProgress'))}</div>`;
+}
+
+/* The card of today's challenge: the exercise, why it was chosen, the streak and one button that says what is left to do. */
+function renderDaily(){
+  const box = $('catDaily'), v = dailyView(DAILY, BY_ID);
+  box.hidden = !v;
+  if (!v) { box.innerHTML = ''; return; }
+  const p = v.row.p, href = '/practice?p=' + encodeURIComponent(p.id);
+  const meta = [T(GROUP_KEY[v.row.g]), v.row.diff ? T(DIFF_KEY[v.row.diff]) : '', p.time_limit_min ? p.time_limit_min + ' ' + T('min') : ''].filter(Boolean).join(' · ');
+  const known = Object.prototype.hasOwnProperty.call(GROUP_KEY, v.module);                                       // an id that is a name of Object ("constructor") is not a module
+  const label = known ? T(GROUP_KEY[v.module]) : v.title || T(GROUP_KEY[v.row.g]);                           // the module in the page's language when it is one the page knows
+  const why = v.kind === 'weak_module' ? T('rWeak')(label, v.avg) : T(v.kind === 'retake' ? 'rRetake' : 'rEasy');
+  const streak = v.streak ? T(v.active ? 'streakOn' : 'streakKeep')(v.streak) : T('streakNone');
+  const act = v.state === 'solved' ? `<span class="path-done">${esc(T('dailySolved'))}</span><a class="btn" href="${href}">${esc(T('dailySee'))}</a>`
+    : `<a class="btn primary" id="catDailyGo" href="${href}">${esc(T(v.state === 'tried' ? 'dailyContinue' : 'dailyStart'))}</a>`;
+  const note = v.state === 'solved' ? esc(T('dailyDone'))                                                      // once solved, the reason it was chosen would read as a contradiction
+    : `<b>${esc(T('dailyWhy'))}</b> ${esc(why)}${v.topics.length ? ' ' + esc(T('rTopics')(v.topics)) : ''}`;
+  box.classList.toggle('done', v.state === 'solved');
+  box.innerHTML = `<div class="cat-daily-head"><h2 class="cat-daily-t" id="catDailyT">${esc(T('dailyT'))}</h2><span class="muted cat-streak">${esc(streak)}</span></div>
+    <div class="cat-daily-main"><div class="cat-daily-what"><a class="cat-daily-title" href="${href}">${esc(p.title)}</a><span class="cat-meta">${esc(meta)}</span>
+      <p class="cat-why">${note}</p></div><div class="cat-daily-act">${act}</div></div>`;
 }
 
 function rowHtml(r, o = {}){
@@ -259,13 +306,15 @@ function applyLang(){
   document.title = 'Interview Lab · ' + T('eyebrow');
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T(el.dataset.t); });
   if (!READY) { if ($('catLoading')) $('catLoading').textContent = T('loading'); return; }
-  reindex(ROWS); labels(); renderSummary(); render();
+  reindex(ROWS); labels(); renderSummary(); renderDaily(); render();
 }
 
 /* What exists and what the person did, read again whenever the page comes back from the browser's memory (the person may have solved something). */
 async function load(){
-  const [list, prog, found] = await Promise.all([api('/api/problems'), api('/api/progress').catch(() => null), api('/api/paths').catch(() => null)]);
+  const [list, prog, found, today] = await Promise.all([api('/api/problems'), api('/api/progress').catch(() => null), api('/api/paths').catch(() => null),
+                                                         api('/api/daily').catch(() => null)]);
   PROG_OK = !!prog;
+  DAILY = today;                                                                                              // the card is a convenience: without it the page is as it was
   ROWS = join(list, prog);
   BY_ID = new Map(ROWS.map(r => [r.p.id, r]));
   PATHS = (found && Array.isArray(found.paths) ? found.paths : []).filter(p => p && typeof p.id === 'string' && Array.isArray(p.exercises) && p.exercises.some(id => BY_ID.has(id)));
@@ -288,6 +337,6 @@ async function load(){
   shell(); READY = true; applyLang();
   addEventListener('pageshow', async e => {
     if (!e.persisted) return;
-    try { await load(); reindex(ROWS); renderSummary(); render(); } catch (err) { /* the page keeps what it had */ }
+    try { await load(); reindex(ROWS); renderSummary(); renderDaily(); render(); } catch (err) { /* the page keeps what it had */ }
   });
 })();

@@ -1,0 +1,36 @@
+# ADR-0037: Today's challenge is computed from the history as it was when the day began, and nothing is stored
+
+- **Status:** Accepted
+- **Date:** 2026-12-07
+- **Deciders:** Javier Morales Barrera, Claude
+
+## Context
+Step 4 of phase 3 of the owner's prompt asks for "one problem suggested each day according to my weak topics" and "an activity calendar in History". A daily suggestion raises four questions. Where does it live: stored, or derived? Why should it not change while the person works? What does *weak* mean when the list of weak topics and the exercises hardly share a vocabulary? And how is a calendar drawn without a page that reasons about time zones?
+
+Checked against a real history (the author's own, while building this), the tags of the questions that were missed hardly ever matched a tag of the exercises: they come from different content (certification and Java-version tags, for example, against the domain and technique tags of the exercises). The **modules** of the simulations did match the modules of the exercises for SQL, coding and the quiz. A rule built on tags alone would almost never fire.
+
+## Decision
+- **The challenge is derived, not stored.** It is a pure function of three things: the history *before today*, the list of exercises and the date. No table, no migration, no row written on a `GET`, no state to repair; the same inputs give the same answer. It does not move while the person works because it only looks at attempts and finished simulations from before the day began: solving the challenge moves its `today` (`pending`, `tried`, `solved`) and the streak, and nothing else.
+- **Three rules, the first that applies, each with a reason code.** *Retake* (exercises attempted and never solved, the closest to solved first); *weak module* (the weakest module of the simulations whose average is below the passing line, 60, the same line the History uses, that has exercises left; the easiest first); *start easy* (the easiest exercises left). Inside each rule, an exercise with topics the person missed goes first. A short table maps the three module ids that differ between simulations and exercises (`sql`, `microservices`, `devops`); every other module matches by id.
+- **The day picks among the first five of the ranking**: `ordinal(date) mod n`. It moves every day with no randomness and no state, it stays among what matters most, and a person who skips a day is offered another candidate, not a reproach.
+- **The server sends codes and facts, the page writes the sentence.** `reason.kind` and, for a weak module, the module and its average. The page maps them to its own two languages (the module with the same label the catalog uses), so the API has no locale in it. A module title from the server is only a fallback for a module the page does not know, and it is escaped like every other text.
+- **The streak stays what it was**: consecutive days with any activity, counted back from today or from yesterday. The calendar, the streak and *active days* come from one function (`analytics.active_days`), so they cannot disagree. *Longest streak* is new and comes with the History.
+- **The calendar is data the server already knows how to count.** `GET /api/history` gains `activity` (`today`, `from`, `weeks`, `days`) and `kpis.longest_streak`; nothing that was there changes. `from` is the Monday that starts 26 weeks, so the current week is the last column; only days with activity are listed. **The page only walks forward from `from` in whole days of UTC**, over the ISO dates the server sent: it never parses a date typed by the person, and the browser's time zone and the changes of clock cannot move a square. A response that is not shaped as expected is not drawn.
+- **Where it lives.** The card is on the catalog, where the person chooses what to do; the calendar is on the History, where the prompt put it. Both degrade on their own: with no `/api/daily` there is no card, with no `activity` there is no calendar, and the page is as it was.
+
+## Consequences
+**Positive:** no new storage; the rules are testable with plain data and a fixed date; the answer is stable within the day and explains itself in one sentence; both endpoints only read; the fields added to the History are additive; the card and the calendar share the definitions of the streak and of the weak modules with the History instead of keeping their own.
+**Negative / trade-offs:** the challenge is derived, so wiping the history or renaming a simulation module changes tomorrow's challenge; the module table is three lines of data in code that must follow the content; there is no *skip* nor a list of past challenges, because nothing is stored (it can be added later without a migration of what exists); the rotation uses the date of the machine, so a change of its clock or its time zone changes the challenge; a person with nothing left unsolved gets no card.
+**Security:** read only; no new input from the person; the exercise id comes from the server's own list and is encoded in the link; every text from the server is escaped; the Content-Security-Policy is unchanged.
+
+## Alternatives considered
+- **A table with one row per day** (`daily`): it would allow *skip* and a log of past challenges, but needs a migration, makes a `GET` write, and becomes a second source of truth that can disagree with the history. Derived is the same answer with none of that.
+- **A pick seeded by the date at random:** variety, but unexplainable (*why this one?*) and its intent is untestable.
+- **Weak topics by tag only:** the rule of the prompt taken literally, but with the owner's own data it almost never matches an exercise.
+- **Always the best candidate:** the card would say the same thing every day until it is done.
+- **A streak of the challenge itself:** more game-like, but it punishes a day spent on another exercise, which is also practice.
+- **The calendar built in the browser from the existing endpoints:** impossible, because no endpoint lists the attempts per day (`code` has only the last date of each exercise).
+- **A calendar by month with arrows:** more code and state to see what half a year shows at once.
+
+## Resumen (ES)
+El **reto de hoy** se **calcula**, no se guarda: es una función pura de tu historial *hasta el inicio del día*, la lista de ejercicios y la fecha. Por eso no cambia mientras trabajas (si lo resuelves, la tarjeta dice «Resuelto hoy» y no te ofrece otro), no necesita tabla ni migración y se prueba con datos simples. Tres reglas con su motivo: lo que intentaste y no resolviste; tu módulo más débil en simulacros (promedio menor a 60, la misma línea que Historial) con ejercicios pendientes; o lo más fácil que te falta. Con un historial real, las etiquetas de las preguntas falladas casi no coinciden con las de los ejercicios, pero los **módulos** sí (SQL, programación, quiz), por eso la regla es por módulo y los temas fallados solo desempatan. El día elige entre los cinco primeros (`ordinal mod n`). El servidor manda códigos y datos; la página escribe la frase en tu idioma. El **calendario** usa los mismos días activos que la racha (una sola función), 26 semanas desde un lunes, y la página solo avanza días en UTC desde la fecha que manda el servidor.

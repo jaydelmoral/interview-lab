@@ -2,7 +2,7 @@
 import json
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from interview_lab.adapters.sqlite_history import MIGRATIONS, SqliteHistory
@@ -29,6 +29,39 @@ class TestAnalytics(unittest.TestCase):
         self.assertEqual(analytics.streak_days({"2026-11-09"}, date(2026, 11, 10)), 1)      # nothing yet today, but yesterday counts
         self.assertEqual(analytics.streak_days({"2026-11-01"}, date(2026, 11, 10)), 0)
 
+    def test_the_active_days_are_those_with_a_submission_or_a_simulation_that_sent_something(self):
+        runs = [dict(run("a", "2026-11-09 09:00:00"), id=1), dict(run("b", "2026-11-10 09:00:00"), id=2, abandoned=1)]
+        attempts = [{"problem_id": "p", "kind": "code", "attempted_at": "2026-11-08 10:00:00", "score": 1, "max": 2, "passed": 0, "total": 1}]
+        self.assertEqual({"2026-11-08", "2026-11-09"}, analytics.active_days(runs, attempts))          # a simulation finished with nothing sent is not a day of practice
+
+    def test_the_longest_streak_is_the_longest_run_of_consecutive_days(self):
+        self.assertEqual(0, analytics.longest_streak(set()))
+        self.assertEqual(1, analytics.longest_streak({"2026-11-01"}))
+        self.assertEqual(3, analytics.longest_streak({"2026-11-01", "2026-11-02", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-09"}))
+        self.assertEqual(2, analytics.longest_streak({"2026-10-31", "2026-11-01"}))                     # across a month...
+        self.assertEqual(3, analytics.longest_streak({"2026-12-31", "2027-01-01", "2027-01-02"}))       # ...and across a year
+        self.assertEqual(1, analytics.longest_streak({"not a day", "2026-11-01"}))                      # a value that is not a day is ignored
+
+    def test_the_calendar_is_26_weeks_that_start_on_a_monday_and_end_with_this_one(self):
+        today = date(2026, 12, 9)                                                                       # a Wednesday
+        out = analytics.activity([], [], today)
+        self.assertEqual("2026-12-09", out["today"])
+        self.assertEqual(26, out["weeks"])
+        first = date.fromisoformat(out["from"])
+        self.assertEqual(0, first.weekday())                                                            # a Monday
+        self.assertEqual(date(2026, 12, 7) - timedelta(weeks=25), first)                                # the Monday of this week, 25 weeks back
+        self.assertEqual({}, out["days"])
+
+    def test_the_calendar_counts_what_was_done_each_day_inside_the_window_only(self):
+        today = date(2026, 12, 9)
+        first = analytics.activity([], [], today)["from"]
+        runs = [dict(run("a", "2026-12-07 09:00:00"), id=1), dict(run("b", "2026-12-07 18:00:00"), id=2), dict(run("c", "2026-12-08 08:00:00"), id=3, abandoned=1)]
+        att = lambda when: {"problem_id": "p", "kind": "code", "attempted_at": when, "score": 1, "max": 2, "passed": 0, "total": 1}      # noqa: E731
+        attempts = [att("2026-12-07 10:00:00"), att(first + " 00:00:01"), att("2026-06-14 23:59:59"), att("2026-12-10 09:00:00")]
+        out = analytics.activity(runs, attempts, today)
+        self.assertEqual({first: 1, "2026-12-07": 3}, out["days"])                                       # two simulations and a submission; the first day of the window
+        # left out: the day before the window, tomorrow, and the simulation that sent nothing
+
     def test_summarize_orders_weakest_modules_first_and_counts_tags(self):
         runs = [
             dict(run("a", "2026-11-09 09:00:00", 70, [{"module": "sql", "title": "SQL", "pct": 80, "correct": 4, "total": 5, "used_min": 4, "allotted_min": 6},
@@ -44,6 +77,8 @@ class TestAnalytics(unittest.TestCase):
         self.assertEqual(out["weak_tags"][0], {"tag": "permissions", "count": 2, "last_seen": "2026-11-10"})
         self.assertEqual(out["kpis"]["runs"], 2)
         self.assertEqual(out["kpis"]["streak_days"], 2)
+        self.assertEqual(out["kpis"]["longest_streak"], 2)
+        self.assertEqual(out["activity"]["days"], {"2026-11-09": 1, "2026-11-10": 3})         # one simulation; then one simulation and two submissions
         self.assertEqual(out["code"][0]["improved"], 50.0)
         self.assertEqual(out["recent"][0]["id"], 2)                                          # newest first
 
@@ -51,6 +86,9 @@ class TestAnalytics(unittest.TestCase):
         out = analytics.summarize([], [])
         self.assertEqual(out["kpis"]["runs"], 0)
         self.assertIsNone(out["kpis"]["avg_overall"])
+        self.assertEqual(out["kpis"]["longest_streak"], 0)
+        self.assertEqual(out["activity"]["days"], {})
+        self.assertEqual(out["activity"]["weeks"], 26)
 
 
 class TestSqliteHistory(unittest.TestCase):

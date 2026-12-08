@@ -1,6 +1,6 @@
 # Spec 0015: Today's challenge, the streak and the activity calendar (phase 3, step 4)
 
-- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4"; item 4 is phase 3 of his prompt of 2026-12-02: "Daily challenge and streak: one problem suggested each day according to my weak topics, and an activity calendar in History"). The written spec has not been reviewed by him; the defaults in *Open questions* are mine. "Review what I missed" is the next batch (spec 0016), so that each batch stays one thing. In progress.
+- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4"; item 4 is phase 3 of his prompt of 2026-12-02: "Daily challenge and streak: one problem suggested each day according to my weak topics, and an activity calendar in History"). The written spec has not been reviewed by him; the defaults in *Open questions* are mine. "Review what I missed" is the next batch (spec 0016), so that each batch stays one thing. Built, and checked in a real browser (Chromium, spec 0010); the merge is pending.
 - **Date:** 2026-12-07
 - **Owner:** Javier Morales Barrera
 
@@ -55,7 +55,7 @@ Reminders or notifications (the app never reaches out to the person); badges, po
 8. With every exercise solved, `challenge` is `null` and the page shows no card.
 9. `streak` and `active_today` follow the rules of the History KPI; an unreadable history gives a challenge (as with no history) and a streak of 0, never an error.
 10. `GET /api/history` has `activity` with `from` a Monday, 26 weeks, only days with activity, exercises submitted plus simulations finished (not the abandoned), only days inside the window; and `kpis.longest_streak`. Every earlier field is as it was.
-11. The catalog shows the card: the title as a link to the exercise, module, difficulty and time, the reason in the page's language for each of the three kinds (with the topics when there are), the streak line for the three cases (kept today, to keep it, none), and the button for the three states; the card is hidden with no challenge, when the request fails, or when the exercise is not in the catalog; the catalog does not break.
+11. The catalog shows the card: the title as a link to the exercise, module, difficulty and time, the reason in the page's language for each of the three kinds (with the topics when there are), the streak line for the three cases (kept today, to keep it, none), and the button for the three states; a solved challenge says there will be another tomorrow instead of repeating why it was chosen; the card is hidden with no challenge, when the request fails, or when the exercise is not in the catalog; the catalog does not break.
 12. The History page draws 26 columns by 7 rows with Monday first, the right level and the title (date and count) on every square, today outlined, no square for days after today, a legend, the summary line, month names, and weekday letters, in Spanish and in English; it is not drawn in a single-simulation report or with no history.
 13. The card and the calendar read well in the dark and the light themes, and nothing overflows the page at 1280 px.
 14. All earlier tests keep passing, and every page keeps working under the strict Content-Security-Policy.
@@ -71,8 +71,15 @@ Reminders or notifications (the app never reaches out to the person); badges, po
 ## Security and content rules
 Read only: no table, no file, no setting is written, and nothing leaves the machine. The exercise id of the card comes from the server's own list and is still encoded in the link; every text from data is escaped; the reason is a code that the page maps to its own sentences, so a module title is the only free text and it is escaped. Dates are strings the server made; the page never parses a date from the person.
 
-## Result
-(To fill in when the batch is built.)
+## Result (2026-12-07)
+Built as written.
+- **Server:** `domain/daily.py` (the rules and the day's pick, pure), `application/daily.py` (the use case, with a clock that tests can replace) and `GET /api/daily`. `domain/analytics.py` gains `active_days`, `longest_streak` and `activity`, and the History overview gains `activity` and `kpis.longest_streak`; the streak, the active days and the calendar now come from one function.
+- **Pages:** the card in `web/catalog.js` (the pure `dailyView`, then `renderDaily`), the calendar in `web/history.js` (the pure `calLevel`, `calOk`, `calGrid`, `calMonths`, then `calHtml`) and their styles in `web/common.css`, which use only the colours of the theme.
+- **Tests:** 64 more in the Python suite (581 in all; 9 skipped without a browser) and 23 more in the browser (69 in all).
+- **Checked in a real browser** with a history invented for the purpose: the card for each reason and each state, in Spanish and English, dark and light; the calendar with its levels, months, weekday letters, today, the days after today and the legend; no console error and nothing that breaks the Content-Security-Policy.
+- **Mutation check:** 60 deliberate breakages of the code (each rule and tie-break of the challenge, its stability within the day, the states of today, the streak, the window, the levels and the escaping of the calendar, the failed reads, the styles that hide the future days), all 60 detected. The first run left one alive: the days after today were drawn as empty squares and no test looked at how they looked; a test does now.
+- **Review:** reading my own diff, and then the first screenshots, I fixed four things: the card's region had no accessible name; a module id that is also the name of a property of `Object` (`constructor`) would have been taken for a known module in the lookup of its label (it now has a test); an import was out of order; and a solved challenge went on saying *you have not solved it yet* beside its check mark, so it now says there will be another one tomorrow.
+- **Left as non-goals:** reminders, badges, a streak of the challenge itself, saving the challenge (so no *skip* and no list of past challenges), paging the calendar. *Review what I missed* is spec 0016.
 
 ## Open questions
 Defaults of mine, easy to change:

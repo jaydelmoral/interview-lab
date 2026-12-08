@@ -34,6 +34,6 @@ Small fixes (a typo, a one-line bug) do not need a spec.
 | [0012](0012-progress-and-my-submissions.md) | Phase 3, step 1: progress per exercise (new / attempted / solved, best score) and a "My submissions" tab with the code of each submission; the solution unlocks after the first one | Done, checked in a browser (merged 2026-12-07) |
 | [0013](0013-catalog.md) | Phase 3, step 2: the catalog page, every exercise with its state and best score, search, filters (module, difficulty, state, topic) and sort, kept in the address | Done, checked in a browser (merged 2026-12-07) |
 | [0014](0014-paths.md) | Phase 3, step 3: ten preparation paths (the exercises of a topic in order, easier to harder) with their progress and a button to the next exercise, as a view of the catalog | Done, checked in a browser (merged 2026-12-07) |
-| [0015](0015-daily-challenge.md) | Phase 3, step 4: today's challenge (one exercise a day, from the history), the streak, and a 26-week activity calendar in History | In progress |
+| [0015](0015-daily-challenge.md) | Phase 3, step 4: today's challenge (one exercise a day, from the history), the streak, and a 26-week activity calendar in History | Done, checked in a browser (merge pending) |
 
 Order of work: 0001 → 0002 → 0003 → 0004 → 0005 → 0006 → 0007 → 0008 → 0009 → 0010 → 0011 → 0012 → 0013 → 0014 → 0015. Each batch ends merged to `main` only after its acceptance criteria pass and the owner has seen it in a real browser.

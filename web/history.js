@@ -11,7 +11,10 @@ addStrings({
     missed: 'Preguntas falladas en este simulacro', noMissed: 'No hay preguntas falladas registradas.', expected: 'Respuesta correcta', loading: 'Cargando…',
     onlyExam: 'Reporte de un solo simulacro: se muestran solo sus intentos.', allHistory: 'Ver todo el histórico', noRunsExam: 'Este simulacro aún no tiene intentos terminados.',
     hAsm: (n, p) => `Evaluación · ${n === 1 ? '1 tarea' : n + ' tareas'}, ${p}`, hPr: {rising: 'creciente', easy: 'fácil', medium: 'media', hard: 'difícil'}, hAsmTime: (u, m) => `${u}/${m} min`,
-    hAsmBonus: b => `bono +${b}`, hAsmEarly: 'terminó antes', hAsmInt: (s, p) => `${s === 1 ? '1 cambio de pestaña' : s + ' cambios de pestaña'} · ${p === 1 ? '1 pegado grande' : p + ' pegados grandes'}`, hAsmIntOff: 'integridad apagada'
+    hAsmBonus: b => `bono +${b}`, hAsmEarly: 'terminó antes', hAsmInt: (s, p) => `${s === 1 ? '1 cambio de pestaña' : s + ' cambios de pestaña'} · ${p === 1 ? '1 pegado grande' : p + ' pegados grandes'}`, hAsmIntOff: 'integridad apagada',
+    calTitle: n => `Actividad · últimas ${n} semanas`, calActive: n => (n === 1 ? '1 día activo' : n + ' días activos'), calStreak: s => `racha actual: ${s}`, calBest: s => `mejor racha: ${s}`,
+    calDayN: n => (n === 0 ? 'Sin actividad' : n === 1 ? '1 actividad' : n + ' actividades'), calLess: 'Menos', calMore: 'Más',
+    calHelp: 'Cada cuadro es un día. Un ejercicio enviado o un simulacro terminado cuenta uno; un simulacro terminado sin enviar nada no cuenta.'
   },
   en: {
     eyebrow: 'History', title: 'Your progress over time', sub: 'Everything is stored on your machine (SQLite). Here you see trends, weak modules and every past simulation.',
@@ -25,7 +28,10 @@ addStrings({
     missed: 'Questions missed in this simulation', noMissed: 'No missed questions recorded.', expected: 'Correct answer', loading: 'Loading…',
     onlyExam: 'Report of a single simulation: only its attempts are shown.', allHistory: 'See the whole history', noRunsExam: 'This simulation has no finished attempts yet.',
     hAsm: (n, p) => `Assessment · ${n === 1 ? '1 task' : n + ' tasks'}, ${p}`, hPr: {rising: 'rising', easy: 'easy', medium: 'medium', hard: 'hard'}, hAsmTime: (u, m) => `${u}/${m} min`,
-    hAsmBonus: b => `bonus +${b}`, hAsmEarly: 'finished early', hAsmInt: (s, p) => `${s === 1 ? '1 tab switch' : s + ' tab switches'} · ${p === 1 ? '1 large paste' : p + ' large pastes'}`, hAsmIntOff: 'integrity off'
+    hAsmBonus: b => `bonus +${b}`, hAsmEarly: 'finished early', hAsmInt: (s, p) => `${s === 1 ? '1 tab switch' : s + ' tab switches'} · ${p === 1 ? '1 large paste' : p + ' large pastes'}`, hAsmIntOff: 'integrity off',
+    calTitle: n => `Activity · last ${n} weeks`, calActive: n => (n === 1 ? '1 active day' : n + ' active days'), calStreak: s => `current streak: ${s}`, calBest: s => `longest streak: ${s}`,
+    calDayN: n => (n === 0 ? 'No activity' : n === 1 ? '1 activity' : n + ' activities'), calLess: 'Less', calMore: 'More',
+    calHelp: 'Each square is a day. A submitted exercise or a finished simulation counts one; a simulation finished with nothing sent does not count.'
   }
 });
 
@@ -34,6 +40,45 @@ const EXAM = new URLSearchParams(location.search).get('exam');   // set when the
 const lv = p => (p >= 80 ? 'strong' : p >= 60 ? 'mid' : 'weak');
 const fmt = (x, d = 0) => (x == null ? '—' : Number(x).toFixed(d).replace(/\.0+$/, ''));
 const arrow = d => (d == null ? '<span class="flat">—</span>' : d > 0.5 ? `<span class="up">▲ ${fmt(d)}</span>` : d < -0.5 ? `<span class="down">▼ ${fmt(Math.abs(d))}</span>` : '<span class="flat">＝ 0</span>');
+
+/* ---- the activity calendar (spec 0015): pure functions; the browser tests call them with data of their own ---- */
+const DAY_MS = 86400000, DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const calLevel = n => (n >= 7 ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : n >= 1 ? 1 : 0);                      // none; 1; 2 to 3; 4 to 6; 7 or more
+const calOk = a => !!a && typeof a === 'object' && DAY_RE.test(a.from) && DAY_RE.test(a.today) && !Number.isNaN(Date.parse(a.from + 'T00:00:00Z'))
+  && Number.isInteger(a.weeks) && a.weeks >= 1 && a.weeks <= 60 && !!a.days && typeof a.days === 'object';
+const isoDay = ms => new Date(ms).toISOString().slice(0, 10);
+/* The columns of the grid: `weeks` weeks of 7 days, Monday first, from the Monday `from`. A day after `today` is `future`; the day of `today` is marked. */
+function calGrid(a){
+  const start = Date.parse(a.from + 'T00:00:00Z');
+  return Array.from({length: a.weeks}, (_, w) => Array.from({length: 7}, (_, d) => {
+    const date = isoDay(start + (w * 7 + d) * DAY_MS), n = Number.isInteger(a.days[date]) && a.days[date] > 0 ? a.days[date] : 0;
+    return {date, n, level: calLevel(n), future: date > a.today, today: date === a.today};
+  }));
+}
+/* Where a month name goes: above the first column whose Monday is in a new month; the first name is left out when the second one is too close to fit. */
+function calMonths(cols){
+  const out = [];
+  cols.forEach((c, w) => { const m = c[0].date.slice(0, 7); if (!out.length || out[out.length - 1].month !== m) out.push({col: w, month: m, date: c[0].date}); });
+  if (out.length > 1 && out[1].col < 3) out.shift();
+  return out;
+}
+function calHtml(d){
+  const a = d.activity;
+  if (EXAM || !calOk(a)) return '';                                                                  // a single simulation's report has no attempts to count
+  const cols = calGrid(a), k = d.kpis, active = Object.keys(a.days).length;
+  const long = new Intl.DateTimeFormat(lang, {dateStyle: 'medium', timeZone: 'UTC'}), mon = new Intl.DateTimeFormat(lang, {month: 'short', timeZone: 'UTC'});
+  const wd = new Intl.DateTimeFormat(lang, {weekday: 'narrow', timeZone: 'UTC'});
+  const sum = `${T('calActive')(active)} · ${T('calStreak')(T('days')(k.streak_days || 0))} · ${T('calBest')(T('days')(k.longest_streak || 0))}`;
+  const cell = c => `<i class="cal-day${c.level ? ' l' + c.level : ''}${c.today ? ' today' : ''}${c.future ? ' future' : ''}" data-date="${c.date}" data-n="${c.n}"`
+    + `${c.future ? '' : ` title="${esc(long.format(new Date(c.date + 'T00:00:00Z')) + ' · ' + T('calDayN')(c.n))}"`}></i>`;
+  const letters = [0, 1, 2, 3, 4, 5, 6].map(i => `<span>${i % 2 === 0 && i < 6 ? esc(wd.format(new Date(Date.UTC(2024, 0, 1 + i)))) : ''}</span>`).join('');   // Monday, Wednesday and Friday
+  const months = calMonths(cols).map(m => `<span style="grid-column:${m.col + 1}">${esc(mon.format(new Date(m.date + 'T00:00:00Z')))}</span>`).join('');
+  return `<div class="panel s12 cal-panel"><h4>${esc(T('calTitle')(a.weeks))}</h4><p class="cal-sum">${esc(sum)}</p>
+    <div class="cal-scroll"><div class="cal" role="img" aria-label="${esc(sum)}"><div class="cal-wd" aria-hidden="true">${letters}</div>
+      <div class="cal-main"><div class="cal-months" aria-hidden="true">${months}</div><div class="cal-grid">${cols.map(c => c.map(cell).join('')).join('')}</div></div></div></div>
+    <div class="cal-legend" aria-hidden="true"><span>${esc(T('calLess'))}</span>${[0, 1, 2, 3, 4].map(l => `<i class="cal-day${l ? ' l' + l : ''}"></i>`).join('')}<span>${esc(T('calMore'))}</span></div>
+    <p class="muted cal-help">${esc(T('calHelp'))}</p></div>`;
+}
 
 function spark(series){
   if (!series.length) return '';
@@ -78,6 +123,7 @@ function render(){
     ${kpi(fmt(k.best_overall) + '%', T('kBest'), '')}${kpi(fmt(k.last_overall) + '%', T('kLast'), '')}
     ${kpi(fmt(k.minutes_used) + '<small>' + esc(T('min')) + '</small>', T('kTime'), '')}${kpi(k.attempts, T('kAttempts'), '')}
     ${kpi(esc(T('days')(k.streak_days)), T('kStreak'), '<span class="muted">' + k.active_days + ' ' + esc(T('kDays')) + '</span>')}
+    ${calHtml(d)}
     ${k.runs ? `<div class="panel s12"><h4>${esc(T('trend'))}</h4>${trendChart(d.trend)}</div>` : ''}
     ${mods ? `<div class="panel s7"><h4>${esc(T('modules'))}</h4>${mods}</div>` : ''}
     <div class="panel s5"><h4>${esc(T('weak'))}</h4>${weak}${times ? `<h4 style="margin-top:24px">${esc(T('time'))}</h4>${times}` : ''}</div>
