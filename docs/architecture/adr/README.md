@@ -42,6 +42,7 @@ Un ADR documenta una decisión significativa: contexto, decisión y consecuencia
 | 0035 | [The catalog joins two reads in the browser and keeps its view in the address](0035-the-catalog-joins-two-reads-in-the-browser-and-keeps-its-view-in-the-address.md) | Accepted |
 | 0036 | [Preparation paths are content, served as data and joined with the progress in the browser](0036-preparation-paths-are-content-joined-with-the-progress-in-the-browser.md) | Accepted |
 | 0037 | [Today's challenge is computed from the history as it was when the day began, and nothing is stored](0037-todays-challenge-is-computed-from-the-history-at-the-start-of-the-day.md) | Accepted |
+| 0038 | [The review gathers what the history already stores, and the exercises are not listed twice](0038-the-review-gathers-what-the-history-already-stores.md) | Accepted |
 
 ## Template
 

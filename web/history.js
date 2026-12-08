@@ -5,7 +5,7 @@ addStrings({
     kRuns: 'Simulacros terminados', kAvg: 'Promedio global', kBest: 'Mejor resultado', kLast: 'Último resultado', kTime: 'Tiempo practicado', kAttempts: 'Envíos de código y quiz', kStreak: 'Racha de días', kDays: 'días activos',
     vsPrev: 'vs. los 3 anteriores', first: 'primer simulacro', min: 'min', days: n => (n === 1 ? '1 día' : n + ' días'),
     trend: 'Resultado global por simulacro', modules: 'Evolución por módulo (los más débiles primero)', runsN: n => (n === 1 ? '1 vez' : n + ' veces'),
-    avg: 'prom.', last: 'último', weak: 'Temas que más fallas', weakNone: 'Aún no hay preguntas falladas registradas.', times: n => (n === 1 ? '1 vez' : n + ' veces'),
+    avg: 'prom.', last: 'último', weak: 'Temas que más fallas', reviewTopic: t => `Repasar: ${t}`, weakNone: 'Aún no hay preguntas falladas registradas.', times: n => (n === 1 ? '1 vez' : n + ' veces'),
     time: 'Tiempo usado vs. asignado, por módulo', code: 'Práctica de código y quiz', problem: 'Ejercicio', attempts: 'Intentos', best: 'Mejor', now: 'Último', improved: 'Cambio',
     recent: 'Simulacros recientes', abandoned: 'Abandonado', abandonedNote: n => (n === 1 ? '1 simulacro terminado sin ningún envío no cuenta en el promedio ni en la mejor marca.' : n + ' simulacros terminados sin ningún envío no cuentan en el promedio ni en la mejor marca.'), date: 'Fecha', exam: 'Simulacro', result: 'Resultado', sections: 'Secciones', passed: 'aprobadas', detail: 'Detalle', hide: 'Ocultar',
     missed: 'Preguntas falladas en este simulacro', noMissed: 'No hay preguntas falladas registradas.', expected: 'Respuesta correcta', loading: 'Cargando…',
@@ -22,7 +22,7 @@ addStrings({
     kRuns: 'Simulations finished', kAvg: 'Overall average', kBest: 'Best result', kLast: 'Latest result', kTime: 'Practice time', kAttempts: 'Code and quiz submissions', kStreak: 'Day streak', kDays: 'active days',
     vsPrev: 'vs. the previous 3', first: 'first simulation', min: 'min', days: n => (n === 1 ? '1 day' : n + ' days'),
     trend: 'Overall result per simulation', modules: 'Evolution by module (weakest first)', runsN: n => (n === 1 ? '1 time' : n + ' times'),
-    avg: 'avg', last: 'latest', weak: 'Topics you miss most', weakNone: 'No missed questions recorded yet.', times: n => (n === 1 ? '1 time' : n + ' times'),
+    avg: 'avg', last: 'latest', weak: 'Topics you miss most', reviewTopic: t => `Review: ${t}`, weakNone: 'No missed questions recorded yet.', times: n => (n === 1 ? '1 time' : n + ' times'),
     time: 'Time used vs. allotted, by module', code: 'Code and quiz practice', problem: 'Exercise', attempts: 'Attempts', best: 'Best', now: 'Latest', improved: 'Change',
     recent: 'Recent simulations', abandoned: 'Abandoned', abandonedNote: n => (n === 1 ? '1 simulation finished without sending anything does not count in the average or the best mark.' : n + ' simulations finished without sending anything do not count in the average or the best mark.'), date: 'Date', exam: 'Simulation', result: 'Result', sections: 'Sections', passed: 'passed', detail: 'Details', hide: 'Hide',
     missed: 'Questions missed in this simulation', noMissed: 'No missed questions recorded.', expected: 'Correct answer', loading: 'Loading…',
@@ -109,7 +109,7 @@ function render(){
   const mods = d.modules.map(m => `<div class="mod-card"><b style="font-weight:500">${esc(m.title)}</b><span class="muted">${esc(T('runsN')(m.runs))}</span>${spark(m.series)}
       <span style="text-align:right;white-space:nowrap"><span class="t-${lv(m.avg)}">${T('avg')} ${fmt(m.avg)}%</span> · ${T('last')} ${fmt(m.last)}% ${arrow(m.delta)}</span></div>`).join('');
   const maxTag = Math.max(1, ...d.weak_tags.map(t => t.count));
-  const weak = d.weak_tags.length ? d.weak_tags.map(t => `<div class="hrow" style="grid-template-columns:minmax(80px,1.2fr) 2fr auto"><span class="n" title="${esc(t.tag)}">${esc(t.tag)}</span>
+  const weak = d.weak_tags.length ? d.weak_tags.map(t => `<div class="hrow" style="grid-template-columns:minmax(80px,1.2fr) 2fr auto"><a class="n" href="/review?topic=${encodeURIComponent(t.tag)}" title="${esc(T('reviewTopic')(t.tag))}">${esc(t.tag)}</a>
       <div class="bar lv-weak"><i style="width:${Math.round(100 * t.count / maxTag)}%"></i></div><span class="p muted">${esc(T('times')(t.count))}</span></div>`).join('') : `<p class="muted">${esc(T('weakNone'))}</p>`;
   const times = d.modules.filter(m => m.avg_allotted).map(m => { const f = Math.round(100 * (m.avg_used || 0) / m.avg_allotted);
     return `<div class="hrow" style="grid-template-columns:minmax(96px,1.3fr) 1.5fr auto"><span class="n">${esc(m.title)}</span><div class="bar"><i style="width:${Math.min(100, f)}%;background:${f >= 95 ? 'var(--warn)' : 'var(--accent-2)'}"></i></div><span class="p muted">${fmt(m.avg_used, 1)}/${fmt(m.avg_allotted, 1)} ${esc(T('min'))}</span></div>`; }).join('');

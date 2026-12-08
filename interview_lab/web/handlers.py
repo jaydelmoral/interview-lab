@@ -10,8 +10,8 @@ from typing import Callable, Optional
 from ..application.errors import InvalidRequest, NotFound
 
 STATIC_TYPES = {".png": "image/png", ".json": "application/json; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".ttf": "font/ttf", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".map": "application/json"}
-PAGES = {"/": "landing.html", "/index.html": "landing.html", "/practice": "index.html", "/catalog": "catalog.html", "/exam": "exam.html", "/history": "history.html"}
-ASSETS = {"/common.js", "/common.css", "/theme.js", "/assist.js", "/editor.js", "/workspace.js", "/assessment.js", "/exam.js", "/history.js", "/catalog.js", "/index.js", "/landing.js", "/fonts/Outfit-latin-400-600.woff2"}
+PAGES = {"/": "landing.html", "/index.html": "landing.html", "/practice": "index.html", "/catalog": "catalog.html", "/review": "review.html", "/exam": "exam.html", "/history": "history.html"}
+ASSETS = {"/common.js", "/common.css", "/theme.js", "/assist.js", "/editor.js", "/workspace.js", "/assessment.js", "/exam.js", "/history.js", "/catalog.js", "/review.js", "/index.js", "/landing.js", "/fonts/Outfit-latin-400-600.woff2"}
 EXAM_ID = re.compile(r"^\d{8}-\d{6}-[0-9a-f]{4}$")        # same shape as the ids the exam repository hands out
 BRAND_FILE = re.compile(r"^/brand/([a-z0-9._-]+\.(?:png|json))$")
 
@@ -49,9 +49,9 @@ class Handlers:
     """Holds the services (injected by the composition root) and exposes one method per endpoint."""
 
     def __init__(self, settings, analysis, exams, banks, practice, ai_enabled: bool, generator_name: str, history=None, runtimes=None, guides=None, assist=None,
-                 submissions=None, paths=None, daily=None):
+                 submissions=None, paths=None, daily=None, review=None):
         self.s, self.analysis, self.exams, self.banks, self.practice, self.history, self.runtimes = settings, analysis, exams, banks, practice, history, runtimes
-        self.guides, self.assist, self.submissions, self.paths, self.daily = guides, assist, submissions, paths, daily
+        self.guides, self.assist, self.submissions, self.paths, self.daily, self.review = guides, assist, submissions, paths, daily, review
         self.ai_enabled, self.generator_name = ai_enabled, generator_name
         self.web = settings.root / "web"
 
@@ -194,6 +194,9 @@ class Handlers:
     def daily_get(self, req: Request):
         return self.daily.today()
 
+    def review_get(self, req: Request):
+        return self.review.questions()
+
     def submissions_list(self, req: Request):
         return self.submissions.list(req.params["id"])
 
@@ -236,6 +239,7 @@ def build_routes(h: Handlers) -> list:
         r("GET", "/api/progress", h.progress),
         r("GET", "/api/paths", h.paths_list),
         r("GET", "/api/daily", h.daily_get),
+        r("GET", "/api/review", h.review_get),
         r("GET", "/api/theory", h.theory_list),
         r("GET", r"/api/theory/(?P<id>[^/]+)", h.theory_get),
         r("GET", "/api/exams", h.exams_list),

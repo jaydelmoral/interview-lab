@@ -91,7 +91,7 @@ class CatalogPageTest(unittest.TestCase):
 
     def test_the_navigation_and_the_practice_page_lead_to_it(self):
         self.assertIn("lk('navCatalog', '/catalog', 'navCatalog', 'catalog')", COMMON)
-        self.assertIn("'navCatalog', 'navHistory']", COMMON)                                   # the label is set with the others
+        self.assertIn("'navCatalog', 'navReview', 'navHistory']", COMMON)                      # the label is set with the others
         for lang in ("es", "en"):
             start = COMMON.index(f"  {lang}: {{navHome")
             self.assertIn("navCatalog:", COMMON[start:start + 400], lang)

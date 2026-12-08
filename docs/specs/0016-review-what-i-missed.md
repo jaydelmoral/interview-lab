@@ -1,6 +1,6 @@
 # Spec 0016: Review what I missed, the questions of the simulations gathered in one page (phase 3, step 5)
 
-- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4"; item 4 is phase 3 of his prompt of 2026-12-02, and "review what I missed" is from his queue of 2026-11: *a "review what I missed" mode and a study plan from the history*). The written spec has not been reviewed by him; the defaults in *Open questions* are mine. In progress.
+- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4"; item 4 is phase 3 of his prompt of 2026-12-02, and "review what I missed" is from his queue of 2026-11: *a "review what I missed" mode and a study plan from the history*). The written spec has not been reviewed by him; the defaults in *Open questions* are mine. Built, and checked in a real browser (Chromium, spec 0010); the merge is pending.
 - **Date:** 2026-12-07
 - **Owner:** Javier Morales Barrera
 
@@ -64,8 +64,16 @@ Texts are as stored. The page does not need the exam or the run: a question is a
 ## Security and content rules
 Read only: nothing is written and nothing leaves the machine. The texts are the person's own history, but they were built from banks and, in a simulation made from a CV, possibly from generated or fetched text: they are escaped like every dynamic text and never drawn as markup. The section and the topic of the address are only compared with the lists that exist and used as text; the links encode their values.
 
-## Result
-(To fill in when the batch is built.)
+## Result (2026-12-08)
+Built as written, plus one fix that adding the menu entry made necessary.
+- **Server:** `domain/review.py` (the gathering, pure), `application/review.py` (the use case) and `GET /api/review`.
+- **Pages:** `web/review.html` and `web/review.js` (the pure `rvClean`, `rvSane`, `rvMatches`, `rvSelect` and `rvTopics`, then the page), the menu entry in `web/common.js`, the topic links of the History in `web/history.js`, and the styles in `web/common.css`, which use only the colours of the theme.
+- **The menu.** Measuring the new entry showed that the app bar already overflowed the page between 901 and 1057 px (the language and theme buttons were pushed out of view) and that a seventh entry stretched that range to about 1190 px, longer in English. Below 1200 px the menu now has a row of its own, and the bar publishes its real height as `--appbar-h` for the sticky bars (62 px on a wide screen, as before). See ADR-0038.
+- **Tests:** 39 more in the Python suite (620 in all; 11 skipped without a browser) and 21 more in the browser (90 in all).
+- **Checked on a real history, read only:** keying a question on its text alone would have invented repeats (texts such as *What does this program print?* belong to many different questions); keying on the four texts does not. That is why the key is the four texts.
+- **Mutation check:** 56 deliberate breakages of the code (the key, the abandoned simulations, the count of simulations, the order and the cap, the tags, each filter and the address, the escaping and the encoding, the exercises card, the failed reads, the empty state, the History link, the menu, the sticky offset and the styles), all 56 detected. The first run left one alive (a tag written twice in a question counted twice, and the test case did not change the order); the case now does.
+- **Review:** reading my own work I fixed three things before they shipped: the empty state replaced the controls, which would have broken a language switch; the topic links of the History did not look like links (they now have a dotted underline and a description); and a test read the sticky offset before the observer had answered.
+- **Left as non-goals:** a *reviewed* state, spaced repetition, a quiz made of the missed questions, the code of the questions that have it (the history does not store it). A *reviewed* state and the code are the next ideas: both need a table or a migration.
 
 ## Open questions
 Defaults of mine, easy to change:

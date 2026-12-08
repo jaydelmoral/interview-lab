@@ -31,6 +31,7 @@ from ..application.daily import DailyService
 from ..application.errors import AppError, Forbidden, InvalidRequest, NotFound, Unprocessable
 from ..application.paths import PathService
 from ..application.ports import GenerationError
+from ..application.review import ReviewService
 from ..application.services import PROFILE, AnalysisService, BankService, ExamService, GuideService, HistoryService, PracticeService
 from ..application.submissions import SubmissionService
 from ..config import Settings
@@ -79,7 +80,8 @@ def compose(settings: Settings, grader=None, assist=None) -> Handlers:
                     BankService(FsBankRepository(settings.home), SafeUrlFetcher(), generator, offline, settings.allow_fetch),
                     practice, ai_enabled, generator.name, HistoryService(history), RuntimeCatalog(settings.root), guides, AssistService(assist, settings.max_code_bytes),
                     SubmissionService(settings.home / "runs" / "attempts", history, PROFILE, settings.max_code_bytes),
-                    PathService(FsPaths(settings.root, settings.home), problems), DailyService(problems, history, PROFILE))
+                    PathService(FsPaths(settings.root, settings.home), problems), DailyService(problems, history, PROFILE),
+                    ReviewService(history, PROFILE))
 
 
 def make_server(settings: Settings, handlers: Handlers = None) -> ThreadingHTTPServer:
