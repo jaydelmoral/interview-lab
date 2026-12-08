@@ -1,6 +1,6 @@
 # Spec 0015: Today's challenge, the streak and the activity calendar (phase 3, step 4)
 
-- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4"; item 4 is phase 3 of his prompt of 2026-12-02: "Daily challenge and streak: one problem suggested each day according to my weak topics, and an activity calendar in History"). The written spec has not been reviewed by him; the defaults in *Open questions* are mine. "Review what I missed" is the next batch (spec 0016), so that each batch stays one thing. Built, and checked in a real browser (Chromium, spec 0010); the merge is pending.
+- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4"; item 4 is phase 3 of his prompt of 2026-12-02: "Daily challenge and streak: one problem suggested each day according to my weak topics, and an activity calendar in History"). The written spec has not been reviewed by him; the defaults in *Open questions* are mine. "Review what I missed" is the next batch (spec 0016), so that each batch stays one thing. Built, and checked in a real browser (Chromium, spec 0010); merged to `main` on 2026-12-07 with his OK ("yes, push it, merge it and restart").
 - **Date:** 2026-12-07
 - **Owner:** Javier Morales Barrera
 
