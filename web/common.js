@@ -236,20 +236,27 @@ function renderDashboard(d){
 
 /* ---- how a list tells an exercise (spec 0017): a traffic light for the difficulty, the estimated time and the platform where the idea was seen ---- */
 addStrings({
-  es: {exEasy: 'Fácil', exMedium: 'Media', exHard: 'Difícil', exNone: 'Sin nivel', exGreen: 'Verde', exYellow: 'Amarillo', exRed: 'Rojo', exGrey: 'Gris', exOriginal: 'Original'},
-  en: {exEasy: 'Easy', exMedium: 'Medium', exHard: 'Hard', exNone: 'No level', exGreen: 'Green', exYellow: 'Yellow', exRed: 'Red', exGrey: 'Grey', exOriginal: 'Original'}
+  es: {exEasy: 'Fácil', exMedium: 'Media', exHard: 'Difícil', exNone: 'Sin nivel', exOriginal: 'Original'},
+  en: {exEasy: 'Easy', exMedium: 'Medium', exHard: 'Hard', exNone: 'No level', exOriginal: 'Original'}
 });
 const EX_LEVELS = ['easy', 'medium', 'hard'];
-const EX_LIGHTS = {easy: ['🟢', 'exGreen', 'exEasy'], medium: ['🟡', 'exYellow', 'exMedium'], hard: ['🔴', 'exRed', 'exHard'], none: ['⚪', 'exGrey', 'exNone']};
+const EX_LIGHTS = {easy: ['🟢', 'exEasy'], medium: ['🟡', 'exMedium'], hard: ['🔴', 'exHard'], none: ['⚪', 'exNone']};
 const exLevel = p => (p && EX_LEVELS.includes(p.difficulty) ? p.difficulty : 'none');
 const exLevelRank = p => { const i = EX_LEVELS.indexOf(exLevel(p)); return i < 0 ? EX_LEVELS.length : i; };          // easy, medium, hard, and no level last
-const exLight = p => { const [dot, colour, level] = EX_LIGHTS[exLevel(p)]; return `${dot} ${T(colour)} - ${T(level)}`; };
+const exWord = p => T(EX_LIGHTS[exLevel(p)][1]);
+const exLight = p => `${EX_LIGHTS[exLevel(p)][0]} ${exWord(p)}`;                                                        // "🟢 Fácil": the symbol and the word, as text
+/* The symbol in a span that the stylesheet turns into a dot in the palette's colours (common.css, ".lamp"). The span keeps the symbol as its text, so where a
+   browser draws the menu itself (a native drop-down ignores the style of what is inside an option) and in any copied text, it is still "🟢". */
+const exLamp = p => `<span class="lamp lamp-${exLevel(p)}" aria-hidden="true">${EX_LIGHTS[exLevel(p)][0]}</span>`;
+const exLightHtml = p => `${exLamp(p)} ${esc(exWord(p))}`;                                                                // the same light as HTML, escaped
 const exPlatform = p => (p && typeof p.platform === 'string' && p.platform ? p.platform : '');                         // where the idea was seen, when the exercise says
 const exLegend = p => exPlatform(p) || (p && p.source === 'user' ? '' : T('exOriginal'));                               // what the lists write after the name
 /* The order of every list: by difficulty, then by the estimated time, then by id (so that ties are always the same, in any language). */
 const exOrder = (a, b) => exLevelRank(a) - exLevelRank(b) || (a.time_limit_min || 0) - (b.time_limit_min || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-/* "[🟢 Verde - Fácil] Name · 20 min - Platform": one line of plain text, for a drop-down (a native option cannot be coloured, so the colour is a symbol and a word). */
-function exLabel(p){
-  const time = p.kind === 'quiz' || !p.time_limit_min ? '' : ' · ' + p.time_limit_min + ' min', legend = exLegend(p);
-  return `[${exLight(p)}] ${p.title}${time}${legend ? ' - ' + legend : ''}`;
+/* "[🟢 Fácil] Name · 20 min - Platform": one line, always in this shape. `light` and `text` say how it is written: as plain text, or as escaped HTML. */
+function exLabelWith(p, light, text){
+  const time = p.kind === 'quiz' || !p.time_limit_min ? '' : ' · ' + text(p.time_limit_min + ' min'), legend = exLegend(p);
+  return `[${light}] ${text(p.title)}${time}${legend ? ' - ' + text(legend) : ''}`;
 }
+const exLabel = p => exLabelWith(p, exLight(p), s => s);                      // plain text: what a drop-down that the browser draws shows, and what tests and copies read
+const exLabelHtml = p => exLabelWith(p, exLightHtml(p), esc);                 // for the option of a drop-down that the page can draw (the symbol becomes a dot)

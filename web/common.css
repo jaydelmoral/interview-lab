@@ -760,3 +760,27 @@ mark.df{background:color-mix(in srgb,var(--bad) 45%,transparent);color:inherit;b
 .rv-tags .chip{margin:2px 6px 2px 0;padding:1px 10px;font-size:12px;cursor:pointer;background:transparent}
 .rv-practice{display:flex;flex-wrap:wrap;gap:4px 16px}
 .rv-go{font-size:14px}
+
+/* The traffic light of the lists (spec 0017, amendment of 2026-12-11). A dot in colours of the page's own palette (the green and the red of its states, the gold of the
+   brand) instead of the system's emoji, which belong to no palette. The span keeps the symbol as its text (for copies and for menus the browser draws itself);
+   font-size:0 hides it here. */
+.lamp{--lamp:var(--muted);display:inline-block;width:.62rem;height:.62rem;border-radius:50%;background:var(--lamp);box-shadow:0 0 0 2px color-mix(in srgb,var(--lamp) 24%,transparent);font-size:0;line-height:0;vertical-align:middle;margin-right:2px;forced-color-adjust:none}
+.lamp-easy{--lamp:var(--ok)} .lamp-medium{--lamp:var(--gold)} .lamp-hard{--lamp:var(--bad)}
+
+/* The drop-down of the practice page, where the browser lets a page draw a select (customizable select): the same list with the dots above. Elsewhere the browser draws
+   its own menu and an option is the text "[🟢 Fácil] Name · 20 min - Original". */
+@supports (appearance: base-select) {
+  .ex-select, .ex-select::picker(select){appearance:base-select}
+  .ex-select{cursor:pointer;text-align:start;inline-size:36rem;max-inline-size:100%}
+  .ex-select > button,.ex-select > button:hover,.ex-select > button:active{appearance:none;display:block;inline-size:100%;min-inline-size:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font:inherit;color:inherit;text-align:start;cursor:inherit}
+  .ex-select selectedcontent{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ex-select::picker-icon{content:"";inline-size:.5rem;block-size:.5rem;border:solid var(--muted);border-width:0 2px 2px 0;rotate:45deg;translate:0 -2px;transition:rotate .15s,translate .15s}
+  .ex-select:open::picker-icon{rotate:225deg;translate:0 2px}
+  .ex-select::picker(select){margin-top:6px;padding:6px;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface-solid);box-shadow:var(--shadow);max-inline-size:min(94vw,760px);max-block-size:min(72vh,620px);overflow-y:auto}
+  .ex-select optgroup{padding:0;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .ex-select optgroup + optgroup{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+  .ex-select option{position:relative;display:block;padding:7px 12px 7px 32px;border-radius:10px;font-size:14.5px;font-weight:400;letter-spacing:normal;text-transform:none;color:var(--fg);white-space:nowrap;cursor:pointer}
+  .ex-select option::checkmark{position:absolute;inset-inline-start:10px;inset-block-start:50%;translate:0 -50%;color:var(--accent-text)}
+  .ex-select option:hover{background:var(--surface-2)}
+  .ex-select option:checked{background:color-mix(in srgb,var(--accent) 14%,transparent);font-weight:600}
+}

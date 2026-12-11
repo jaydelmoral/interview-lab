@@ -39,10 +39,15 @@ class CardPageTest(unittest.TestCase):
             self.assertIn(key, es)
 
     def test_what_comes_from_the_server_is_escaped_and_the_link_is_encoded(self):
-        card = code_only(JS).split("function renderDaily")[1].split("function rowHtml")[0]
-        for part in ("${esc(p.title)}", "${esc(meta)}", "${esc(why)}", "${esc(streak)}", "esc(T('rTopics')(v.topics))", "encodeURIComponent(p.id)", "${esc(T('dailyT'))}"):
+        code = code_only(JS)
+        card = code.split("function renderDaily")[1].split("function rowHtml")[0]
+        for part in ("${esc(p.title)}", "${meta}", "${esc(why)}", "${esc(streak)}", "esc(T('rTopics')(v.topics))", "encodeURIComponent(p.id)", "${esc(T('dailyT'))}"):
             self.assertIn(part, card)
-        self.assertNotRegex(card, r"\$\{(?:p\.title|p\.id|meta|why|streak|v\.title|v\.topics|label)\}")                 # nothing from the server is interpolated bare
+        self.assertIn("const meta = metaHtml(p, v.row.g);", card)                                                       # `meta` is HTML, built by the one function that escapes every piece of it
+        line = code.split("function metaHtml")[1].split("function renderDaily")[0]
+        self.assertIn("[esc(T(GROUP_KEY[g])), exLightHtml(p), p.time_limit_min ? esc(p.time_limit_min + ' ' + T('min')) : '', esc(exLegend(p))]", line)
+        self.assertNotRegex(card, r"\$\{(?:p\.title|p\.id|why|streak|v\.title|v\.topics|label)\}")                      # nothing from the server is interpolated bare
+        self.assertNotIn("esc(meta)", card)                                                                              # (it would show the tags of the dot as text)
         note = card.split("const note =")[1].split("box.classList")[0]
         for part in ("esc(T('dailyDone'))", "${esc(T('dailyWhy'))}", "${esc(why)}", "esc(T('rTopics')(v.topics))"):                  # `note` is built from escaped parts
             self.assertIn(part, note)

@@ -221,13 +221,18 @@ function renderSummary(){
   $('catNote').innerHTML = PROG_OK ? '' : `<div class="note">${esc(T('noProgress'))}</div>`;
 }
 
+/* The line under the name of an exercise (spec 0017): its module, its traffic light (a dot and a word), its minutes and where the idea was seen. HTML, each piece escaped. */
+function metaHtml(p, g){
+  return [esc(T(GROUP_KEY[g])), exLightHtml(p), p.time_limit_min ? esc(p.time_limit_min + ' ' + T('min')) : '', esc(exLegend(p))].filter(Boolean).join(' · ');
+}
+
 /* The card of today's challenge: the exercise, why it was chosen, the streak and one button that says what is left to do. */
 function renderDaily(){
   const box = $('catDaily'), v = dailyView(DAILY, BY_ID);
   box.hidden = !v;
   if (!v) { box.innerHTML = ''; return; }
   const p = v.row.p, href = '/practice?p=' + encodeURIComponent(p.id);
-  const meta = [T(GROUP_KEY[v.row.g]), exLight(p), p.time_limit_min ? p.time_limit_min + ' ' + T('min') : '', exLegend(p)].filter(Boolean).join(' · ');
+  const meta = metaHtml(p, v.row.g);
   const known = Object.prototype.hasOwnProperty.call(GROUP_KEY, v.module);                                       // an id that is a name of Object ("constructor") is not a module
   const label = known ? T(GROUP_KEY[v.module]) : v.title || T(GROUP_KEY[v.row.g]);                           // the module in the page's language when it is one the page knows
   const why = v.kind === 'weak_module' ? T('rWeak')(label, v.avg) : T(v.kind === 'retake' ? 'rRetake' : 'rEasy');
@@ -238,17 +243,17 @@ function renderDaily(){
     : `<b>${esc(T('dailyWhy'))}</b> ${esc(why)}${v.topics.length ? ' ' + esc(T('rTopics')(v.topics)) : ''}`;
   box.classList.toggle('done', v.state === 'solved');
   box.innerHTML = `<div class="cat-daily-head"><h2 class="cat-daily-t" id="catDailyT">${esc(T('dailyT'))}</h2><span class="muted cat-streak">${esc(streak)}</span></div>
-    <div class="cat-daily-main"><div class="cat-daily-what"><a class="cat-daily-title" href="${href}">${esc(p.title)}</a><span class="cat-meta">${esc(meta)}</span>
+    <div class="cat-daily-main"><div class="cat-daily-what"><a class="cat-daily-title" href="${href}">${esc(p.title)}</a><span class="cat-meta">${meta}</span>
       <p class="cat-why">${note}</p></div><div class="cat-daily-act">${act}</div></div>`;
 }
 
 function rowHtml(r, o = {}){
   const p = r.p, pr = r.pr;
-  const meta = [T(GROUP_KEY[r.g]), exLight(p), p.time_limit_min ? p.time_limit_min + ' ' + T('min') : '', exLegend(p)].filter(Boolean).join(' · ');
+  const meta = metaHtml(p, r.g);
   const tags = o.tags === false ? '' : r.tags.slice(0, 6).map(t => `<button type="button" class="chip tag${t === view.topic ? ' hit' : ''}" data-topic="${esc(t)}">${esc(t)}</button>`).join('');
   const prog = pr ? `${pr.max ? `<span class="cat-score">${esc(pr.best + '/' + pr.max)}</span>` : ''}<span class="muted">${esc(T('attemptsN')(pr.attempts))} · ${esc(String(pr.last || '').slice(0, 10))}</span>` : '';
   return `<li class="cat-row st-${r.state}" data-id="${esc(p.id)}"><span class="cat-st ${r.state}">${GLYPH[r.state]} ${esc(T(STATE_ROW[r.state]))}</span>
-    <div class="cat-main"><a class="cat-title" href="/practice?p=${encodeURIComponent(p.id)}">${o.n ? `<span class="cat-n">${o.n}.</span> ` : ''}${esc(p.title)}</a><span class="cat-meta">${esc(meta)}</span>
+    <div class="cat-main"><a class="cat-title" href="/practice?p=${encodeURIComponent(p.id)}">${o.n ? `<span class="cat-n">${o.n}.</span> ` : ''}${esc(p.title)}</a><span class="cat-meta">${meta}</span>
       ${tags ? `<span class="cat-tags">${tags}</span>` : ''}</div><div class="cat-prog">${prog}</div></li>`;
 }
 

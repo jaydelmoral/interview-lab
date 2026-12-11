@@ -42,12 +42,13 @@ function setMode(m){
 }
 
 /* The drop-down: a group per module, and inside each, the exercises from easy to hard and, within a level, from the shortest to the longest (spec 0017). */
+const SEL_BUTTON = '<button type="button"><selectedcontent></selectedcontent></button>';          // where the browser lets the page draw the select, its closed face shows the chosen option as it is (dot included); elsewhere the parser drops it
 function drawList(keep){
-  const opt = p => `<option value="${esc(p.id)}">${esc(exLabel(p))}</option>`;
+  const opt = p => `<option value="${esc(p.id)}">${exLabelHtml(p)}</option>`;                        // escaped inside; the symbol is a span that the stylesheet can draw as a dot
   const groups = {};
   LIST.forEach(p => { const k = p.source === 'user' ? 'mine' : (MODULES[p.module] || 'mOther'); (groups[k] || (groups[k] = [])).push(p); });
   const order = ['mCoding', 'mSql', 'mMicro', 'mContainers', 'mOther', 'mine'].filter(k => groups[k]);
-  $('sel').innerHTML = order.map(k => `<optgroup label="${esc(T(k))}">${groups[k].sort(exOrder).map(opt).join('')}</optgroup>`).join('');
+  $('sel').innerHTML = SEL_BUTTON + order.map(k => `<optgroup label="${esc(T(k))}">${groups[k].sort(exOrder).map(opt).join('')}</optgroup>`).join('');
   if (keep) $('sel').value = keep;
 }
 async function loadList(keep){

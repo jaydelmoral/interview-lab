@@ -10,8 +10,8 @@ from tests.e2e.harness import BrowserCase
 from tests.e2e.test_catalog import LABEL_ES, group
 
 LABEL_EN = {"coding": "Coding", "sql-lab": "SQL", "microservices-lab": "Microservices", "containers-lab": "Docker and Kubernetes", "other": "Other", "mine": "My problems"}
-LIGHT_ES = {"easy": "🟢 Verde - Fácil", "medium": "🟡 Amarillo - Media", "hard": "🔴 Rojo - Difícil", None: "⚪ Gris - Sin nivel"}
-LIGHT_EN = {"easy": "🟢 Green - Easy", "medium": "🟡 Yellow - Medium", "hard": "🔴 Red - Hard", None: "⚪ Grey - No level"}
+LIGHT_ES = {"easy": "🟢 Fácil", "medium": "🟡 Media", "hard": "🔴 Difícil", None: "⚪ Sin nivel"}
+LIGHT_EN = {"easy": "🟢 Easy", "medium": "🟡 Medium", "hard": "🔴 Hard", None: "⚪ No level"}
 MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 MONTHS_ES = {"ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "sept", "oct", "nov", "dic"}
 TODAY = date.today()
