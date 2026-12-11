@@ -44,6 +44,7 @@ Un ADR documenta una decisión significativa: contexto, decisión y consecuencia
 | 0037 | [Today's challenge is computed from the history as it was when the day began, and nothing is stored](0037-todays-challenge-is-computed-from-the-history-at-the-start-of-the-day.md) | Accepted |
 | 0038 | [The review gathers what the history already stores, and the exercises are not listed twice](0038-the-review-gathers-what-the-history-already-stores.md) | Accepted |
 | 0039 | [The lists say the difficulty with a traffic light, in one order, and the platform of an idea is a label](0039-the-lists-say-the-difficulty-with-a-traffic-light-and-the-platform-as-a-label.md) | Accepted |
+| 0040 | [A read-only MCP server on the app's own API, and the explained solution locked on the server](0040-a-read-only-mcp-server-on-the-apps-own-api-and-a-solution-lock-on-the-server.md) | Accepted |
 
 ## Template
 

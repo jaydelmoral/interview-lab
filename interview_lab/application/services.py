@@ -770,8 +770,8 @@ class PracticeService:
 class GuideService:
     """Use cases of the learning aids: a problem's hints and solution, and the theory cards. Pure reading: nothing is stored here."""
 
-    def __init__(self, problems, theory):
-        self.problems, self.theory = problems, theory
+    def __init__(self, problems, theory, submissions):
+        self.problems, self.theory, self.submissions = problems, theory, submissions
 
     def _card_title(self, cid: str, lang: str) -> str:
         card = self.theory.get(cid)
@@ -791,9 +791,14 @@ class GuideService:
         return {"n": n, "total": len(g["hints"]), "text": aids.localized(g["hints"][n - 1], lang)}
 
     def solution(self, pid: str, lang: str) -> dict:
+        """The explained solution and the reference code. Locked until the person has a graded submission of the exercise (spec 0018, D2): *the solution
+        unlocks after your first submission* is a rule of the application, not of one page, so that everything that talks to the app keeps it. An exercise
+        with no explained solution is not found, before or after: there is nothing to lock."""
         g = self.problems.guide(pid) if isinstance(pid, str) else None
         if not g or not g["approach"]:
             raise NotFound("not found")
+        if not self.submissions.has_submission(pid):
+            raise Forbidden("locked", {"reason": "no_submission"})
         return {"approach": aids.localized(g["approach"], lang), "complexity": aids.localized(g["complexity"], lang), "files": self.problems.reference_files(pid), "review": g["review"]}
 
     def cards(self, lang: str) -> list:

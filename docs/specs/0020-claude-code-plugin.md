@@ -1,6 +1,6 @@
 # Spec 0020: A Claude Code plugin and marketplace for Interview Lab, and where else to list it
 
-- **Status:** **Draft. Not approved; it depends on specs 0018 and 0019.** Written on 2026-12-11 at the owner's request ("write the specs for the MCP"). What leaves this repository (the submission to a directory) needs his word first. The facts about Claude Code's plugin format and Anthropic's directory were read on 2026-12-10/11 and must be read again before building.
+- **Status:** **Approved by the owner on 2026-12-11; to be built after 0018 and 0019** (the files of the plugin and their generator; what leaves the repository still needs his word). Written on 2026-12-11 at the owner's request ("write the specs for the MCP"). What leaves this repository (the submission to a directory) needs his word first. The facts about Claude Code's plugin format and Anthropic's directory were read on 2026-12-10/11 and must be read again before building.
 - **Date:** 2026-12-11
 - **Owner:** Javier Morales Barrera
 

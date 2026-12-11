@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "interview-lab-mcp"
+dynamic = ["version"]
+description = "A read-only MCP server that plugs your own Interview Lab into the assistant you already use: exercises, hints one at a time, theory, your submissions and your progress. Never the solutions."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "AGPL-3.0-only"
+authors = [{ name = "Javier Morales Barrera" }]
+keywords = ["mcp", "model-context-protocol", "interview", "coding-interview", "practice", "java", "sql"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Education",
+]
+dependencies = ["mcp>=2.0,<3", "typing_extensions>=4.12"]
+
+[project.urls]
+Homepage = "https://github.com/jaydelmoral/interview-lab"
+Documentation = "https://github.com/jaydelmoral/interview-lab/blob/main/docs/MCP.md"
+Issues = "https://github.com/jaydelmoral/interview-lab/issues"
+
+[project.scripts]
+interview-lab-mcp = "interview_lab_mcp.__main__:main"
+
+[tool.hatch.version]
+path = "src/interview_lab_mcp/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/interview_lab_mcp"]

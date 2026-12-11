@@ -69,7 +69,8 @@ def compose(settings: Settings, grader=None, assist=None) -> Handlers:
             log.warning("AI generator disabled: %s", e)
     history = SqliteHistory(settings.home / "ilab.db")
     history.import_legacy(settings.home / "runs", settings.home / "exams")      # one-time, idempotent
-    guides = GuideService(problems, FsTheory(settings.root, settings.home))
+    submissions = SubmissionService(settings.home / "runs" / "attempts", history, PROFILE, settings.max_code_bytes)
+    guides = GuideService(problems, FsTheory(settings.root, settings.home), submissions)      # the lock of the solution asks it (spec 0018)
     practice = PracticeService(problems, GraderRouter(problems, grader or JavaCodeGrader(settings.root, settings.home), sql_grader, ConfigGrader(problems)),
                                JsonlLog(settings.home / "runs" / "results.jsonl"), settings.home / "runs" / "attempts", settings.max_code_bytes, history, sql_grader, guides)
     if assist is None:                                                  # the helper JVM only starts at the first request, and ends with the server
@@ -79,7 +80,7 @@ def compose(settings: Settings, grader=None, assist=None) -> Handlers:
                                                                 grade_code=practice.grade_code, max_code=settings.max_code_bytes),
                     BankService(FsBankRepository(settings.home), SafeUrlFetcher(), generator, offline, settings.allow_fetch),
                     practice, ai_enabled, generator.name, HistoryService(history), RuntimeCatalog(settings.root), guides, AssistService(assist, settings.max_code_bytes),
-                    SubmissionService(settings.home / "runs" / "attempts", history, PROFILE, settings.max_code_bytes),
+                    submissions,
                     PathService(FsPaths(settings.root, settings.home), problems), DailyService(problems, history, PROFILE),
                     ReviewService(history, PROFILE))
 

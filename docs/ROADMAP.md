@@ -16,7 +16,7 @@ Next, in rough priority order / Siguiente, en orden aproximado:
 - [ ] Network-isolated grading inside Docker. / Calificación sin red.
 - [x] PDF support for CV analysis through the system `pdftotext` (optional) — done. / PDF — hecho.
 - [ ] Spaced repetition for personal-bank flashcards. / Repaso espaciado.
-- [ ] Interview Lab inside the learner's own assistant: a read-only MCP server, its publication and a Claude Code plugin (drafts: specs 0018, 0019 and 0020). / Interview Lab dentro del asistente de cada persona: servidor MCP de solo lectura, su publicación y un plugin de Claude Code (borradores: specs 0018 a 0020).
+- [ ] Interview Lab inside the learner's own assistant: a read-only MCP server — built, spec 0018 and ADR-0040 —, its publication (spec 0019) and a Claude Code plugin (spec 0020), approved by the owner on 2026-12-11. / Interview Lab dentro del asistente de cada persona: servidor MCP de solo lectura, su publicación y un plugin de Claude Code (specs 0018 a 0020, aprobadas el 2026-12-11; el servidor MCP ya está construido).
 
 ## Decisions and backlog added 2026-11-10 / Decisiones y pendientes (2026-11-10)
 

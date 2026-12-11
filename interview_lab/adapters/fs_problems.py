@@ -86,8 +86,9 @@ class FsProblems:
             return None
         d, source = found
         m = json.loads((d / "meta.json").read_text())
+        author = m.get("author")                                # whose text it is: an assistant that reads the exercise has to be able to tell (spec 0018)
         base = {"id": m["id"], "title": m["title"], "time_limit_min": m["time_limit_min"], "tags": m["tags"],
-                "domain": m.get("domain", ""), "source": source, "license": m.get("license", "")}
+                "domain": m.get("domain", ""), "source": source, "license": m.get("license", ""), "author": author[:120] if isinstance(author, str) else ""}
         if m.get("kind") == "quiz":
             qs = json.loads((d / "quiz.json").read_text())
             return base | {"kind": "quiz", "questions": [

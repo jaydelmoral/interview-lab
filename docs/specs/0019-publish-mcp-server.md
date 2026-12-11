@@ -1,6 +1,6 @@
 # Spec 0019: Publish the MCP server: PyPI and the official MCP Registry
 
-- **Status:** **Draft. Not approved; it depends on spec 0018 being built and merged.** Written on 2026-12-11 at the owner's request ("write the specs for the MCP"). Every step that leaves this repository (an account, an upload, a registry entry, a tag) needs his own action or his word first: see *What this needs from the owner*. The facts about PyPI and the registry were read on 2026-12-10/11 and must be read again before building.
+- **Status:** **Approved by the owner on 2026-12-11; to be built after 0018 is merged** (the building and verifying part: workflows, metadata and a rehearsal; what leaves the repository still needs his own action or his word, as below). Written on 2026-12-11 at the owner's request ("write the specs for the MCP"). Every step that leaves this repository (an account, an upload, a registry entry, a tag) needs his own action or his word first: see *What this needs from the owner*. The facts about PyPI and the registry were read on 2026-12-10/11 and must be read again before building.
 - **Date:** 2026-12-11
 - **Owner:** Javier Morales Barrera
 

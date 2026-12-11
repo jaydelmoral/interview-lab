@@ -26,6 +26,10 @@ class ProblemRepository(Protocol):
     def reference_files(self, pid: str) -> list: ...             # [{"name", "code"}] the author's solution
 
 
+class SubmissionLog(Protocol):
+    def has_submission(self, pid: str) -> bool: ...              # the person has at least one graded submission of this exercise that the app kept (spec 0018, D2)
+
+
 class TheoryRepository(Protocol):
     def ids(self) -> list: ...
     def get(self, card_id: str) -> Optional[dict]: ...           # a cleaned card (see domain/guide.py) or None

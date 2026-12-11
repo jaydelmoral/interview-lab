@@ -25,7 +25,11 @@ flowchart LR
     jvm[["JDK 21<br/>compiles and runs hidden tests"]]
     pages[["Public web pages<br/>(optional links)"]]
     ai[["AI provider<br/>(optional, user's own key)"]]
+    assistant(["Your assistant<br/>(Claude Code, Claude Desktop, Cursor, VS Code…)"])
+    mcp["interview-lab-mcp<br/>read-only MCP server (optional, spec 0018)"]
     user -->|"HTTP on 127.0.0.1"| lab
+    assistant -->|"MCP over stdio"| mcp
+    mcp -->|"GET only, loopback"| lab
     lab -->|"javac / java subprocess"| jvm
     lab -. "fetch text, SSRF-safe" .-> pages
     lab -. "generate questions" .-> ai
@@ -49,11 +53,15 @@ flowchart TB
     subgraph jvmproc["Child processes"]
         javac["javac + java<br/>one JVM per hidden test"]
     end
+    subgraph mcppkg["mcp-server/ (optional package, Python 3.11+)"]
+        mcpsrv["interview_lab_mcp<br/>7 tools · 4 prompts · stdio"]
+    end
     subgraph disk["Files"]
         builtin[("problems/ · bank/<br/>built-in content, CC BY 4.0")]
         workspace[("workspace/ (your data)<br/>problems · banks · exams · exam-attempts · runs")]
     end
     browser -->|"JSON over HTTP"| server
+    mcpsrv -->|"GET only: 11 path shapes, loopback"| server
     server --> javac
     server --> builtin
     server <--> workspace
@@ -250,10 +258,11 @@ The landing page itself (`landing.html` + `landing.js`) is the profile → exam 
 | `interview_lab/adapters/` | Filesystem, JVM grader, URL fetcher, generators |
 | `interview_lab/web/` | HTTP server, routes, security guard, composition root |
 | `grader/` | JVM grading runtime (CLI + Java `Runner`/`Check`) |
+| `mcp-server/` | `interview-lab-mcp`: the read-only MCP server, a thin client of the app's HTTP API (its own package, version and tests; [ADR-0040](adr/0040-a-read-only-mcp-server-on-the-apps-own-api-and-a-solution-lock-on-the-server.md), [MCP.md](../MCP.md)) |
 | `problems/`, `bank/` | Built-in content (CC BY 4.0) |
 | `web/` | Static front end (HTML, JS, CSS, brand, hosted heading typeface in `fonts/`) |
 | `tools/` | `new_problem.py`, `validate.py`, `gen_quiz.py` |
-| `tests/` | Domain, adapter, API and JVM tests |
+| `tests/` | Domain, adapter, API and JVM tests; `tests/e2e/` in a browser; `tests/mcp/` for the MCP server |
 | `docs/` | Architecture, ADRs, install, user guide, API, security model |
 
 ---

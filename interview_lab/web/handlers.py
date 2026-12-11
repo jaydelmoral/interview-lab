@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
 
+from .. import API_VERSION, __version__
 from ..application.errors import InvalidRequest, NotFound
 
 STATIC_TYPES = {".png": "image/png", ".json": "application/json; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".ttf": "font/ttf", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".map": "application/json"}
@@ -188,6 +189,10 @@ class Handlers:
     def progress(self, req: Request):
         return self.submissions.progress()
 
+    def version(self, req: Request):
+        """Which app this is and which shape its answers have (spec 0018, D9): a client that needs a newer `api` can say so instead of failing on a missing field."""
+        return {"app": __version__, "api": API_VERSION}
+
     def paths_list(self, req: Request):
         return self.paths.list()
 
@@ -229,6 +234,7 @@ def build_routes(h: Handlers) -> list:
         r("GET", r"/brand/(?P<file>[a-z0-9._-]+\.(?:png|json))", h.brand_file),
     r("GET", r"/vendor/monaco/(?P<path>vs(?:/[A-Za-z0-9_.@-]+)+)", h.vendor_file),
         r("GET", "/api/brand", h.brand),
+        r("GET", "/api/version", h.version),
         r("GET", "/api/modules", h.modules),
         r("GET", "/api/problems", h.problems_list),
         r("GET", r"/api/problems/(?P<id>[^/]+)", h.problem_get),

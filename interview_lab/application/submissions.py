@@ -32,6 +32,13 @@ class SubmissionService:
         entries = self._entries(self._valid(pid))
         return {"items": [self._public(e) for e in entries[:rules.MAX_LISTED]], "total": len(entries)}
 
+    def has_submission(self, pid) -> bool:
+        """The rule behind the lock of the solution (spec 0018, D2): the same count that the list above reports, `total > 0`."""
+        try:
+            return bool(self._entries(self._valid(pid)))
+        except NotFound:
+            return False
+
     def get(self, pid, stamp) -> dict:
         pid = self._valid(pid)
         entry = next((e for e in self._entries(pid) if e["id"] == stamp), None)

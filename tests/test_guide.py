@@ -273,6 +273,8 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(404, self.c.get("/api/problems/nope-nope/hints/1")[0])
 
     def test_the_solution_has_the_approach_and_the_reference_code(self):
+        self.assertEqual((403, {"error": "locked", "reason": "no_submission"}), self.c.get("/api/problems/zz-guided/solution?lang=en"))     # spec 0018: not before a graded submission
+        self.assertEqual(200, self.c.post("/api/grade", {"problem": "zz-guided", "code": "class Solution { }", "lang": "en"})[0])
         st, s = self.c.get("/api/problems/zz-guided/solution?lang=en")
         self.assertEqual(200, st)
         self.assertEqual("Approach", s["approach"])

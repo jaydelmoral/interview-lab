@@ -1,0 +1,359 @@
+{
+  "get_exercise": {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Read an exercise"
+    },
+    "description": "Read one exercise: the statement, difficulty and time, the signature and examples, the starter code or the files already given, and the NAMES of the graded tests\n(never what they feed or expect). SQL exercises add the lesson and the visible tables; quizzes add their questions, never the answers.\nDoes not return the solution, the text of the hints (use get_hint) or the hidden tests.",
+    "input": {
+      "id": {
+        "description": "The exercise id, from list_exercises.",
+        "required": true,
+        "type": "string"
+      },
+      "language": {
+        "default": "en",
+        "description": "Language of the texts: en (English, default) or es (Spanish). An exercise that is not translated comes in the other one.",
+        "enum": [
+          "en",
+          "es"
+        ],
+        "required": false,
+        "type": "string"
+      }
+    },
+    "output": {
+      "fields": [
+        "author",
+        "concepts",
+        "constraints",
+        "dataset",
+        "difficulty",
+        "domain",
+        "engine",
+        "examples",
+        "files",
+        "graded_tests",
+        "has_explained_solution",
+        "hints",
+        "id",
+        "kind",
+        "language",
+        "legend",
+        "lesson",
+        "license",
+        "minutes",
+        "module",
+        "notes",
+        "questions",
+        "signature",
+        "source",
+        "starter_code",
+        "statement",
+        "statement_language",
+        "tables",
+        "tags",
+        "title"
+      ],
+      "required": [
+        "concepts",
+        "constraints",
+        "difficulty",
+        "domain",
+        "examples",
+        "graded_tests",
+        "has_explained_solution",
+        "hints",
+        "id",
+        "kind",
+        "language",
+        "legend",
+        "license",
+        "minutes",
+        "module",
+        "notes",
+        "source",
+        "tags",
+        "title"
+      ]
+    },
+    "title": "Read an exercise"
+  },
+  "get_hint": {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Get a hint"
+    },
+    "description": "Give one hint of an exercise: 1 is a nudge, the last is the key step without code. Hints are meant to be opened one at a time, in order:\noffer the next one only when the person asks. Does not return the solution.",
+    "input": {
+      "id": {
+        "description": "The exercise id.",
+        "required": true,
+        "type": "string"
+      },
+      "language": {
+        "default": "en",
+        "description": "Language of the texts: en (English, default) or es (Spanish). An exercise that is not translated comes in the other one.",
+        "enum": [
+          "en",
+          "es"
+        ],
+        "required": false,
+        "type": "string"
+      },
+      "n": {
+        "description": "Which hint, starting at 1. get_exercise says how many there are.",
+        "maximum": 20,
+        "minimum": 1,
+        "required": true,
+        "type": "integer"
+      }
+    },
+    "output": {
+      "fields": [
+        "n",
+        "next",
+        "reminder",
+        "text",
+        "total"
+      ],
+      "required": [
+        "n",
+        "next",
+        "reminder",
+        "text",
+        "total"
+      ]
+    },
+    "title": "Get a hint"
+  },
+  "get_submission": {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Read my submissions"
+    },
+    "description": "What the person has submitted for an exercise. Without a stamp: their graded submissions, newest first, with the result and score of each.\nWith a stamp: that submission's code. It is what was SUBMITTED, not what is in their editor now. The code is left out when the server runs with --no-code.",
+    "input": {
+      "id": {
+        "description": "The exercise id.",
+        "required": true,
+        "type": "string"
+      },
+      "stamp": {
+        "default": null,
+        "description": "A submission's stamp, from the list this tool returns without it. Leave out to list them.",
+        "required": false,
+        "type": "null|string"
+      }
+    },
+    "output": {
+      "fields": [
+        "exercise",
+        "note",
+        "submission",
+        "submissions",
+        "total"
+      ],
+      "required": [
+        "exercise"
+      ]
+    },
+    "title": "Read my submissions"
+  },
+  "get_theory": {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Theory cards"
+    },
+    "description": "Without an id: the theory cards (id, title, one-line summary). With an id: the card, with when to use it, the explanation, a runnable example, the cost,\nthe common traps, official sources and the exercises that train it.",
+    "input": {
+      "id": {
+        "default": null,
+        "description": "A card id, from the list. Leave out to list the cards.",
+        "required": false,
+        "type": "null|string"
+      },
+      "language": {
+        "default": "en",
+        "description": "Language of the texts: en (English, default) or es (Spanish). An exercise that is not translated comes in the other one.",
+        "enum": [
+          "en",
+          "es"
+        ],
+        "required": false,
+        "type": "string"
+      }
+    },
+    "output": {
+      "fields": [
+        "card",
+        "cards"
+      ],
+      "required": []
+    },
+    "title": "Theory cards"
+  },
+  "list_exercises": {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "List exercises"
+    },
+    "description": "List Interview Lab exercises, easiest and shortest first, with the person's state in each one (new, attempted, solved) and their best score.\nSummaries only: use get_exercise to read one. Pages of at most 100: `next_offset` says where the next one starts. Never returns solutions.",
+    "input": {
+      "difficulty": {
+        "default": null,
+        "description": "Only this difficulty.",
+        "enum": [
+          "easy",
+          "hard",
+          "medium"
+        ],
+        "required": false,
+        "type": "null|string"
+      },
+      "limit": {
+        "default": 25,
+        "description": "How many to return (25 by default, at most 100).",
+        "maximum": 100,
+        "minimum": 1,
+        "required": false,
+        "type": "integer"
+      },
+      "module": {
+        "default": null,
+        "description": "Only this module (a module id such as coding, sql-lab, microservices-lab, containers-lab or java-cert). The answer lists the modules there are.",
+        "required": false,
+        "type": "null|string"
+      },
+      "offset": {
+        "default": 0,
+        "description": "How many matches to skip: the `next_offset` of the previous answer, to read the next page. 0 by default.",
+        "maximum": 100000,
+        "minimum": 0,
+        "required": false,
+        "type": "integer"
+      },
+      "query": {
+        "default": null,
+        "description": "Free text: every word must appear in the id, title, tags, module or platform.",
+        "required": false,
+        "type": "null|string"
+      },
+      "state": {
+        "default": null,
+        "description": "Only exercises the person has not tried (new), tried without solving (attempted) or solved.",
+        "enum": [
+          "attempted",
+          "new",
+          "solved"
+        ],
+        "required": false,
+        "type": "null|string"
+      },
+      "topic": {
+        "default": null,
+        "description": "Only exercises with a tag that contains this text, such as hashmap or sorting.",
+        "required": false,
+        "type": "null|string"
+      }
+    },
+    "output": {
+      "fields": [
+        "exercises",
+        "modules",
+        "next_offset",
+        "offset",
+        "shown",
+        "total"
+      ],
+      "required": [
+        "exercises",
+        "modules",
+        "next_offset",
+        "offset",
+        "shown",
+        "total"
+      ]
+    },
+    "title": "List exercises"
+  },
+  "list_paths": {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Preparation paths"
+    },
+    "description": "The preparation paths (one topic each, from easier to harder) with the person's state in every exercise and the next one to do.",
+    "input": {
+      "language": {
+        "default": "en",
+        "description": "Language of the texts: en (English, default) or es (Spanish). An exercise that is not translated comes in the other one.",
+        "enum": [
+          "en",
+          "es"
+        ],
+        "required": false,
+        "type": "string"
+      }
+    },
+    "output": {
+      "fields": [
+        "paths"
+      ],
+      "required": [
+        "paths"
+      ]
+    },
+    "title": "Preparation paths"
+  },
+  "my_progress": {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "My progress"
+    },
+    "description": "How the person is doing: exercises solved, attempted and new, overall and per module, the streak, and today's suggested challenge with why it was chosen.",
+    "input": {},
+    "output": {
+      "fields": [
+        "active_today",
+        "attempted",
+        "modules",
+        "new",
+        "solved",
+        "streak",
+        "today",
+        "total_exercises"
+      ],
+      "required": [
+        "active_today",
+        "attempted",
+        "modules",
+        "new",
+        "solved",
+        "streak",
+        "total_exercises"
+      ]
+    },
+    "title": "My progress"
+  }
+}

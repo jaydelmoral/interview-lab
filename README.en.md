@@ -25,6 +25,7 @@ Technical interviews fail for predictable reasons: no IDE, time pressure, forgot
 - **Bilingual ES/EN** and **Spanish help** for English statements: a translate button or a hover pop-up.
 - **My bank:** paste links (safely fetched) or notes and turn them into questions and flashcards. Local generation; **optional AI with your own key**.
 - **Your own exercises:** template + validator; your data stays in `workspace/`, outside git.
+- **Use it from your assistant (MCP):** `interview-lab-mcp` plugs **your** Interview Lab into Claude Code, Claude Desktop, Cursor or VS Code, **read-only**: hints one at a time, a review of your last submission, theory and a plan for your week. It never sees the solutions: the app locks them until your first submission, for every client. Guide: [docs/MCP.md](docs/MCP.md).
 - **Results dashboard:** before you start you see how you are scored (a labelled sample); when you finish, your real report with KPIs, result per section, time, profile by module, prioritised **opportunity areas** and the questions to review. Saves as PDF.
 - Light/dark mode with a switch (follows your system until you choose) and the matching logo for each mode.
 
@@ -92,7 +93,7 @@ python3 tools/validate.py my-exercise
 Use a **sector** (airline, bank…) instead of company names and write in your own words: **[docs/CONTENT-GUIDELINES.md](docs/CONTENT-GUIDELINES.md)**. You are responsible for the rights to what you add.
 
 ## Documentation
-[Index](docs/README.md) · [User guide](docs/USER-GUIDE.md) · [Install](docs/INSTALL.md) · [Architecture](docs/architecture/README.md) · [ADRs](docs/architecture/adr/README.md) · [API](docs/API.md) · [Security](docs/SECURITY-MODEL.md) · [Roadmap](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+[Index](docs/README.md) · [User guide](docs/USER-GUIDE.md) · [Install](docs/INSTALL.md) · [Architecture](docs/architecture/README.md) · [ADRs](docs/architecture/adr/README.md) · [API](docs/API.md) · [Security](docs/SECURITY-MODEL.md) · [Assistant (MCP)](docs/MCP.md) · [Roadmap](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 ## Licenses, authorship and notices
 - **Code:** [AGPL-3.0](LICENSE) with additional attribution terms (see [NOTICE](NOTICE)); other conditions need a [commercial licence](LICENSE-COMMERCIAL.md). **Exercises, quiz and texts:** [CC BY 4.0](LICENSE-CONTENT.md) (official text in `LICENSE-CONTENT.txt`). **Collaboration logos and brand: all rights reserved**, not covered by those licenses; forks must replace them (`web/brand/brand.json`).

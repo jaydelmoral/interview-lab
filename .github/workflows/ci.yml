@@ -46,6 +46,23 @@ jobs:
           name: e2e-failures
           path: e2e-failures/
           if-no-files-found: ignore
+  mcp:
+    # The MCP server (spec 0018, ADR-0040) is checked with the official SDK, on every Python it declares: the real command over stdio, against a real app,
+    # with a recorder between them. ILAB_MCP_REQUIRED turns a missing SDK into a failure: this job cannot pass by skipping everything.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python3 -m pip install -e mcp-server
+      - run: python3 -m unittest discover -s tests/mcp -t . -v
+        env:
+          ILAB_MCP_REQUIRED: "1"
   docker:
     runs-on: ubuntu-latest
     steps:

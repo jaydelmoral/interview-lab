@@ -366,7 +366,8 @@ const Workspace = (() => {
       if (mode === 'interview') { q('wsPane').innerHTML = lockedHtml(); return; }
       if (!aids.editorial) { q('wsPane').innerHTML = `<div class="ws-empty"><p class="muted">${esc(T('wsNoSolution'))}</p></div>`; return; }
       if (subs === null) { q('wsPane').innerHTML = `<div class="skel" style="height:60px"></div>`; loadSubs(); return; }
-      if (subs.total === 0 && !subs.error) { q('wsPane').innerHTML = `<div class="ws-empty"><p>🔒 ${esc(T('wsSolNeedsSubmit'))}</p></div>`; return; }      // after the first submission
+      const lockedNote = () => { q('wsPane').innerHTML = `<div class="ws-empty"><p>🔒 ${esc(T('wsSolNeedsSubmit'))}</p></div>`; };
+      if (subs.total === 0 && !subs.error) { lockedNote(); return; }      // after the first submission
       if (!solShown) {
         q('wsPane').innerHTML = `<div class="ws-empty"><p>${esc(T('wsSolIntro'))}</p>${solAsk ? `<p><b>${esc(T('wsSolSure'))}</b></p><button type="button" id="wsSolGo" class="primary">${esc(T('wsSolShow'))}</button> <button type="button" id="wsSolNo">${esc(T('wsNo'))}</button>`
                                                                                            : `<button type="button" id="wsSolAsk">${esc(T('wsSolution'))}…</button>`}</div>`;
@@ -378,9 +379,14 @@ const Workspace = (() => {
       q('wsPane').innerHTML = `<div class="skel" style="height:80px"></div>`;
       try {
         const s = await api(`/api/problems/${encodeURIComponent(p.id)}/solution?lang=${lang}`);
+        if (gone) return;                                                                          // the person moved on: the pane on the page is another exercise's now
         q('wsPane').innerHTML = `${s.review !== 'reviewed' ? `<span class="chip" title="${esc(T('wsDraftHint'))}">${esc(T('wsDraft'))}</span>` : ''}<h4>${esc(T('wsApproach'))}</h4>${md(s.approach)}${s.complexity ? `<h4>${esc(T('wsComplexity'))}</h4><p>${rich(s.complexity)}</p>` : ''}
           ${s.files.length ? `<h4>${esc(T('wsRef'))}</h4>` + s.files.map(f => `<p class="muted">${esc(f.name)}</p><pre><code>${esc(f.code)}</code></pre>`).join('') : ''}<p class="ws-tldr">${esc(T('wsSolTip'))}</p>`;
-      } catch (err) { q('wsPane').innerHTML = `<p class="errtxt">${esc(T('wsLoadErr'))}: ${esc(err.message)}</p>`; }
+      } catch (err) {
+        if (gone) return;
+        if (err.data && err.data.error === 'locked') { solShown = solAsk = false; subs = {items: [], total: 0}; lockedNote(); return; }      // the server keeps the same rule (spec 0018): it knew what the list could not tell the page
+        q('wsPane').innerHTML = `<p class="errtxt">${esc(T('wsLoadErr'))}: ${esc(err.message)}</p>`;
+      }
     };
 
     /* ------------------------------------------------------------ my submissions (spec 0012): what the app kept of this exercise's graded submissions */

@@ -28,6 +28,7 @@ Las entrevistas técnicas fallan por razones previsibles: no tener IDE, la presi
 - **Editor tipo VS Code opcional** (Monaco): `python3 tools/fetch_monaco.py` descarga una versión fijada y verifica su hash. Con él, **sugerencias de código como las de un IDE para Java** (métodos tras el punto con sus tipos, ayuda de parámetros, el tipo al pasar el cursor, plantillas como `sout`, los errores del compilador subrayados mientras escribes y el `import` de una clase estándar agregado por ti), encendidas por defecto y con una casilla en ⚙ para apagarlas.
 - **Instalador de lenguajes** (`python3 install.py`): tú decides qué instalar; la app nunca instala nada. PDF opcional con `pdftotext`.
 - **Tus propios ejercicios:** plantilla + validador; los datos quedan en `workspace/`, fuera de git.
+- **Úsalo desde tu asistente (MCP):** `interview-lab-mcp` conecta **tu** Interview Lab con Claude Code, Claude Desktop, Cursor o VS Code, **solo de lectura**: pistas una por una, revisión de tu última entrega, teoría y un plan para tu semana. Nunca ve las soluciones: la app las bloquea hasta tu primera entrega, para cualquier cliente. Guía: [docs/MCP.md](docs/MCP.md).
 - **Tablero de resultados:** antes de empezar ves cómo se evalúa (ejemplo etiquetado); al terminar, tu reporte real con KPIs, resultado por sección, tiempo, perfil por módulo, **áreas de oportunidad** priorizadas y las preguntas a repasar. Se guarda como PDF.
 - Modo claro/oscuro con botón (sigue tu sistema hasta que eliges) y el logotipo de cada modo.
 
@@ -95,7 +96,7 @@ python3 tools/validate.py mi-ejercicio
 Usa un **giro** (aerolínea, banco…) en vez de nombres de empresas y escribe con tus palabras: **[docs/CONTENT-GUIDELINES.md](docs/CONTENT-GUIDELINES.md)**. Eres responsable de los derechos de lo que agregues.
 
 ## Documentación
-[Índice](docs/README.md) · [Guía de uso](docs/USER-GUIDE.md) · [Instalación](docs/INSTALL.md) · [Arquitectura](docs/architecture/README.md) · [ADR](docs/architecture/adr/README.md) · [API](docs/API.md) · [Seguridad](docs/SECURITY-MODEL.md) · [Roadmap](docs/ROADMAP.md) · [Contribuir](CONTRIBUTING.md)
+[Índice](docs/README.md) · [Guía de uso](docs/USER-GUIDE.md) · [Instalación](docs/INSTALL.md) · [Arquitectura](docs/architecture/README.md) · [ADR](docs/architecture/adr/README.md) · [API](docs/API.md) · [Seguridad](docs/SECURITY-MODEL.md) · [Asistente (MCP)](docs/MCP.md) · [Roadmap](docs/ROADMAP.md) · [Contribuir](CONTRIBUTING.md)
 
 ## Licencias, autoría y avisos
 - **Código:** [AGPL-3.0](LICENSE) con términos adicionales de atribución (ver [NOTICE](NOTICE)); si necesitas otras condiciones, hay [licencia comercial](LICENSE-COMMERCIAL.md). **Ejercicios, quiz y textos:** [CC BY 4.0](LICENSE-CONTENT.md) (texto oficial en `LICENSE-CONTENT.txt`). **Logotipos y marca de Collaboration: todos los derechos reservados**, no cubiertos por esas licencias; quien haga un fork debe reemplazarlos (`web/brand/brand.json`).
