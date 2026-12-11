@@ -1,6 +1,6 @@
 # Spec 0016: Review what I missed, the questions of the simulations gathered in one page (phase 3, step 5)
 
-- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4"; item 4 is phase 3 of his prompt of 2026-12-02, and "review what I missed" is from his queue of 2026-11: *a "review what I missed" mode and a study plan from the history*). The written spec has not been reviewed by him; the defaults in *Open questions* are mine. Built, and checked in a real browser (Chromium, spec 0010); the merge is pending.
+- **Status:** Scope approved by the owner on 2026-12-04 (chat: "do 1 to 4"; item 4 is phase 3 of his prompt of 2026-12-02, and "review what I missed" is from his queue of 2026-11: *a "review what I missed" mode and a study plan from the history*). The written spec has not been reviewed by him; the defaults in *Open questions* are mine. Built, and checked in a real browser (Chromium, spec 0010); merged to `main` on 2026-12-10 with his OK ("push them all, please").
 - **Date:** 2026-12-07
 - **Owner:** Javier Morales Barrera
 
