@@ -1,6 +1,6 @@
 # Spec 0017: The lists of exercises with a traffic light, ordered by difficulty and time, with the platform where the idea was seen; and four new exercises
 
-- **Status:** Requested by the owner on 2026-12-10 (chat: four exercises he met in a general coding assessment and did not finish, with the brief in a document; and, for the list, "a traffic light of difficulty, ordered by difficulty and estimated time, and a legend of the platform where they were found, something like *[Green - Easy] Name of the exercise - LeetCode*"). The written spec has not been reviewed by him; the defaults in *Open questions* are mine. Built, and checked in a real browser (Chromium, spec 0010); merged to the owner's local `main` on 2026-12-10, not yet pushed (see *Open questions* 2).
+- **Status:** Requested by the owner on 2026-12-10 (chat: four exercises he met in a general coding assessment and did not finish, with the brief in a document; and, for the list, "a traffic light of difficulty, ordered by difficulty and estimated time, and a legend of the platform where they were found, something like *[Green - Easy] Name of the exercise - LeetCode*"). The written spec has not been reviewed by him; the defaults in *Open questions* are mine. Built, and checked in a real browser (Chromium, spec 0010); merged to `main` on 2026-12-10, after the owner chose to publish the platform label as it is (see *Open questions* 2).
 - **Date:** 2026-12-10
 - **Owner:** Javier Morales Barrera
 
@@ -56,12 +56,12 @@ Built as written.
 - **Tests:** 27 more in the Python suite (647 in all; 13 skipped without a browser) and 9 more in the browser (99 in all). Two older tests had to change: the count of practice exercises, and the test of the shortage of senior problems for an assessment, which can no longer happen with the real catalog (six senior problems, at most six tasks), so it now limits the pool and checks the answer.
 - **Mutation check:** 21 deliberate breakages (the rule of the label, the field, the validator, the comparator, the lights, the legend, the escaping, the redraw, the catalog), all detected. One looked alive because my script took a syntax error for a pass; it was replaced by a valid mutation, which is detected.
 - **Corrections to the brief, written down:** exercise 1's overflow (2,000,000,000 fits in an `int`, so the range is ±2,000,000,000), and exercise 4's reference keeps its states in one flat array.
-- **Not published:** this change is merged in the owner's local `main` and live in his server, but not pushed to the public repository until he decides about the label that names a platform (see *Open questions* 2 and ADR-0039).
+- **Published (2026-12-10):** the owner was told that the guidelines warn against naming platforms and against publishing proprietary tests, that the wording is original and that the name is only a label, and was offered three ways: everything as it is, only the lists (keeping the four exercises on his machine), or everything without the platform's name. He chose to publish all of it as it is (see *Open questions* 2 and ADR-0039).
 
 ## Open questions
 Defaults of mine, easy to change:
 1. **The legend of the exercises written for this app is *Original*** (not *Interview Lab*): it says what it is, not who made it.
-2. **The new exercises name *CodeSignal*** as asked. The guidelines of this project say not to publish questions from a proprietary test and warn when a platform is named in an exercise; the wording here is original and the name is only a label, but whether to *publish* a label that says an idea came from a particular assessment is the owner's call, and it is one line in each `meta.json`.
+2. **The new exercises name *CodeSignal*** as asked. The guidelines of this project say not to publish questions from a proprietary test and warn when a platform is named in an exercise; the wording here is original and the name is only a label, but whether to *publish* a label that says an idea came from a particular assessment is the owner's call, and it is one line in each `meta.json`. **Decided on 2026-12-10: published as it is.**
 3. **The colour is also written as a word** (*Verde*, *Green*) next to the symbol, so that it can be read without seeing the colour.
 4. **Ties are broken by id**, not by title: it is the same in both languages and it keeps the order in which the exercises were written.
 
