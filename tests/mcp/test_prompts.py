@@ -15,7 +15,7 @@ def tool_names():
     tree = ast.parse((SRC / "interview_lab_mcp" / "server.py").read_text(encoding="utf-8"))
     out = []
     for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef) and any(isinstance(d, ast.Call) and getattr(d.func, "attr", "") == "tool" for d in node.decorator_list):
+        if isinstance(node, ast.FunctionDef) and any(isinstance(d, ast.Call) and "tool" in (getattr(d.func, "attr", ""), getattr(d.func, "id", "")) for d in node.decorator_list):   # `@tool("...")`
             out.append(node.name)
     return out
 

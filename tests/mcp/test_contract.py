@@ -13,7 +13,7 @@ from pathlib import Path
 from tests.helpers import RunningServer
 from tests.mcp import SRC, require_sdk
 from tests.mcp.stubs import Recorder, Stub, free_port, json_answer
-from tests.mcp.support import connected, flat, keys, result_text
+from tests.mcp.support import connected, flat, in_process, keys, result_text
 
 GOLDEN = Path(__file__).parent / "golden"
 UPDATE = os.environ.get("ILAB_MCP_UPDATE_GOLDEN") == "1"
@@ -374,6 +374,46 @@ class AfterSubmissionTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(7, len(texts))
         for text in texts:
             self.assertNotIn(approach[:80], text)
+
+
+class DescriptionTest(unittest.IsolatedAsyncioTestCase):
+    """What a tool announces about itself must not depend on the Python that runs the server: 3.13 removes the indentation of a docstring when it compiles the file, 3.11 and 3.12
+    keep it, and the SDK reads `__doc__` as it finds it. The golden files were written on one Python and CI runs three, so the words are cleaned in one place."""
+
+    @staticmethod
+    def indented_the_way_older_pythons_keep_it():
+        def f() -> int:
+            return 1
+        f.__doc__ = "First line.\n        Second line, as Python before 3.13 leaves it.\n\n        Third.\n        "
+        return f
+
+    def test_describe_cleans_the_indentation(self):
+        from interview_lab_mcp import server
+        f = self.indented_the_way_older_pythons_keep_it()
+        self.assertEqual("First line.\nSecond line, as Python before 3.13 leaves it.\n\nThird.", server.describe(f))
+        f.__doc__ = None
+        self.assertEqual("", server.describe(f))
+
+    async def test_a_registered_tool_announces_the_cleaned_description(self):
+        """The whole way, through the SDK, with a docstring indented as 3.11 and 3.12 leave it: so the test means the same on every Python, this one included."""
+        from interview_lab_mcp import server
+        from mcp.client import Client
+        from mcp.server import MCPServer
+        srv = MCPServer("t")
+        server.read_only_tool(srv, "A tool")(self.indented_the_way_older_pythons_keep_it())
+        async with Client(srv) as c:
+            tools = (await c.list_tools()).tools
+        self.assertEqual(["First line.\nSecond line, as Python before 3.13 leaves it.\n\nThird."], [t.description for t in tools])
+        self.assertEqual([True], [t.annotations.read_only_hint for t in tools])
+
+    async def test_no_tool_of_this_server_announces_an_indented_line(self):
+        async with in_process("http://127.0.0.1:9") as c:                      # nothing listens there: listing the tools does not ask the app anything
+            tools = (await c.list_tools()).tools
+        self.assertEqual(7, len(tools))
+        for t in tools:
+            with self.subTest(t.name):
+                self.assertFalse([l for l in t.description.split("\n")[1:] if l[:1] in (" ", "\t")])
+                self.assertEqual(t.description, t.description.strip())
 
 
 if __name__ == "__main__":

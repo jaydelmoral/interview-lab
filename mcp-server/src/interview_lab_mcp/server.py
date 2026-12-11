@@ -5,6 +5,7 @@ that was expected (the app is not running, an id that does not exist) becomes a 
 without leaking its details."""
 from __future__ import annotations
 
+import inspect
 import threading
 from collections.abc import Callable
 from typing import Annotated, Literal, TypeVar
@@ -20,6 +21,19 @@ from . import __version__, client, prompts, views
 T = TypeVar("T")
 Language = Annotated[Literal["en", "es"], Field(description="Language of the texts: en (English, default) or es (Spanish). An exercise that is not translated comes in the other one.")]
 READ_ONLY = dict(readOnlyHint=True, idempotentHint=True, destructiveHint=False, openWorldHint=False)
+
+
+def describe(fn: Callable) -> str:
+    """The description of a tool: its docstring, cleaned here on purpose. The SDK reads `__doc__` as it finds it, and Python 3.13 removes the indentation of a docstring when it
+    compiles the file while 3.11 and 3.12 keep it, so without this the same source would describe a tool in two ways (and the golden files would hold for one of them)."""
+    return inspect.cleandoc(fn.__doc__ or "")
+
+
+def read_only_tool(server: MCPServer, title: str) -> Callable[[Callable], Callable]:
+    """`@read_only_tool(server, "Title")`: registers a function as a tool that only reads, with its annotations and the description of `describe`."""
+    def register(fn: Callable) -> Callable:
+        return server.tool(title=title, description=describe(fn), annotations=ToolAnnotations(title=title, **READ_ONLY))(fn)
+    return register
 
 
 def build_server(app: client.AppClient, share_code: bool = True) -> MCPServer:
@@ -40,13 +54,16 @@ def build_server(app: client.AppClient, share_code: bool = True) -> MCPServer:
         except client.ClientError as e:
             raise ToolError(str(e)) from None
 
+    def tool(title: str) -> Callable[[Callable], Callable]:
+        return read_only_tool(server, title)
+
     def exercise_id(value: str) -> str:
         if not client.is_id(value):
             raise ToolError(f"{value!r} is not an exercise id (they look like 001-seat-lookup). Use list_exercises to find ids.")
         return value
 
     # ------------------------------------------------------------------ tools
-    @server.tool(title="List exercises", annotations=ToolAnnotations(title="List exercises", **READ_ONLY))
+    @tool("List exercises")
     def list_exercises(
         module: Annotated[str | None, Field(description="Only this module (a module id such as coding, sql-lab, microservices-lab, containers-lab or java-cert). The answer lists the modules there are.")] = None,
         difficulty: Annotated[Literal["easy", "medium", "hard"] | None, Field(description="Only this difficulty.")] = None,
@@ -61,7 +78,7 @@ def build_server(app: client.AppClient, share_code: bool = True) -> MCPServer:
         problems, progress = ask(lambda: (app.get("/api/problems"), app.get("/api/progress")))
         return views.list_exercises(problems, progress, module=module, difficulty=difficulty, state=state, topic=topic, query=query, limit=limit, offset=offset)
 
-    @server.tool(title="Read an exercise", annotations=ToolAnnotations(title="Read an exercise", **READ_ONLY))
+    @tool("Read an exercise")
     def get_exercise(id: Annotated[str, Field(description="The exercise id, from list_exercises.")], language: Language = "en") -> views.Exercise:
         """Read one exercise: the statement, difficulty and time, the signature and examples, the starter code or the files already given, and the NAMES of the graded tests
         (never what they feed or expect). SQL exercises add the lesson and the visible tables; quizzes add their questions, never the answers.
@@ -71,7 +88,7 @@ def build_server(app: client.AppClient, share_code: bool = True) -> MCPServer:
         row = next((p for p in problems if isinstance(p, dict) and p.get("id") == pid), None) if isinstance(problems, list) else None
         return views.exercise(row, payload if isinstance(payload, dict) else {}, language)
 
-    @server.tool(title="Get a hint", annotations=ToolAnnotations(title="Get a hint", **READ_ONLY))
+    @tool("Get a hint")
     def get_hint(id: Annotated[str, Field(description="The exercise id.")], n: Annotated[int, Field(ge=1, le=20, description="Which hint, starting at 1. get_exercise says how many there are.")],
                  language: Language = "en") -> views.Hint:
         """Give one hint of an exercise: 1 is a nudge, the last is the key step without code. Hints are meant to be opened one at a time, in order:
@@ -81,7 +98,7 @@ def build_server(app: client.AppClient, share_code: bool = True) -> MCPServer:
                       f"Exercise {pid} has no hint number {n}: either the id is wrong or it has fewer hints. get_exercise says how many it has.")
         return views.hint(payload if isinstance(payload, dict) else {})
 
-    @server.tool(title="Theory cards", annotations=ToolAnnotations(title="Theory cards", **READ_ONLY))
+    @tool("Theory cards")
     def get_theory(id: Annotated[str | None, Field(description="A card id, from the list. Leave out to list the cards.")] = None, language: Language = "en") -> views.Theory:
         """Without an id: the theory cards (id, title, one-line summary). With an id: the card, with when to use it, the explanation, a runnable example, the cost,
         the common traps, official sources and the exercises that train it."""
@@ -92,13 +109,13 @@ def build_server(app: client.AppClient, share_code: bool = True) -> MCPServer:
         payload = ask(lambda: app.get(f"/api/theory/{id}", language), f"There is no theory card {id!r}. Call get_theory without an id to list them.")
         return views.card(payload if isinstance(payload, dict) else {})
 
-    @server.tool(title="Preparation paths", annotations=ToolAnnotations(title="Preparation paths", **READ_ONLY))
+    @tool("Preparation paths")
     def list_paths(language: Language = "en") -> views.PathList:
         """The preparation paths (one topic each, from easier to harder) with the person's state in every exercise and the next one to do."""
         payload, problems, progress = ask(lambda: (app.get("/api/paths", language), app.get("/api/problems"), app.get("/api/progress")))
         return views.paths(payload, problems, progress, language)
 
-    @server.tool(title="Read my submissions", annotations=ToolAnnotations(title="Read my submissions", **READ_ONLY))
+    @tool("Read my submissions")
     def get_submission(id: Annotated[str, Field(description="The exercise id.")],
                        stamp: Annotated[str | None, Field(description="A submission's stamp, from the list this tool returns without it. Leave out to list them.")] = None) -> views.SubmissionResult:
         """What the person has submitted for an exercise. Without a stamp: their graded submissions, newest first, with the result and score of each.
@@ -111,7 +128,7 @@ def build_server(app: client.AppClient, share_code: bool = True) -> MCPServer:
         payload = ask(lambda: app.get(f"/api/problems/{pid}/submissions/{stamp}"), f"Exercise {pid} has no submission {stamp}. Call get_submission without a stamp to list them.")
         return views.submission(pid, payload if isinstance(payload, dict) else {}, share_code)
 
-    @server.tool(title="My progress", annotations=ToolAnnotations(title="My progress", **READ_ONLY))
+    @tool("My progress")
     def my_progress() -> views.Progress:
         """How the person is doing: exercises solved, attempted and new, overall and per module, the streak, and today's suggested challenge with why it was chosen."""
         problems, progress, daily = ask(lambda: (app.get("/api/problems"), app.get("/api/progress"), app.get("/api/daily")))
