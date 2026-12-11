@@ -25,7 +25,7 @@ Technical interviews fail for predictable reasons: no IDE, time pressure, forgot
 - **Bilingual ES/EN** and **Spanish help** for English statements: a translate button or a hover pop-up.
 - **My bank:** paste links (safely fetched) or notes and turn them into questions and flashcards. Local generation; **optional AI with your own key**.
 - **Your own exercises:** template + validator; your data stays in `workspace/`, outside git.
-- **Use it from your assistant (MCP):** `interview-lab-mcp` plugs **your** Interview Lab into Claude Code, Claude Desktop, Cursor or VS Code, **read-only**: hints one at a time, a review of your last submission, theory and a plan for your week. It never sees the solutions: the app locks them until your first submission, for every client. Guide: [docs/MCP.md](docs/MCP.md).
+- **Use it from your assistant (MCP):** `interview-lab-mcp` plugs **your** Interview Lab into Claude Code, Claude Desktop, Cursor or VS Code, **read-only**: hints one at a time, a review of your last submission, theory and a plan for your week. In Claude Code a plugin adds a coaching skill and three commands (`/interview-lab:today`, `:review`, `:explain`). It never sees the solutions: the app locks them until your first submission, for every client. Guide: [docs/MCP.md](docs/MCP.md).
 - **Results dashboard:** before you start you see how you are scored (a labelled sample); when you finish, your real report with KPIs, result per section, time, profile by module, prioritised **opportunity areas** and the questions to review. Saves as PDF.
 - Light/dark mode with a switch (follows your system until you choose) and the matching logo for each mode.
 

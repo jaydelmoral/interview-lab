@@ -16,7 +16,7 @@ Next, in rough priority order / Siguiente, en orden aproximado:
 - [ ] Network-isolated grading inside Docker. / Calificación sin red.
 - [x] PDF support for CV analysis through the system `pdftotext` (optional) — done. / PDF — hecho.
 - [ ] Spaced repetition for personal-bank flashcards. / Repaso espaciado.
-- [ ] Interview Lab inside the learner's own assistant: a read-only MCP server — built, spec 0018 and ADR-0040 —, its publication — done on 2026-12-14, spec 0019 and ADR-0041: `interview-lab-mcp` 0.1.0 is on PyPI and in the official MCP Registry — and a Claude Code plugin (spec 0020), approved by the owner on 2026-12-11. / Interview Lab dentro del asistente de cada persona: servidor MCP de solo lectura (construido), su publicación (hecha el 2026-12-14: `interview-lab-mcp` 0.1.0 está en PyPI y en el registro oficial de MCP) y un plugin de Claude Code (specs 0018 a 0020, aprobadas el 2026-12-11).
+- [ ] Interview Lab inside the learner's own assistant: a read-only MCP server — built, spec 0018 and ADR-0040 —, its publication — done on 2026-12-14, spec 0019 and ADR-0041: `interview-lab-mcp` 0.1.0 is on PyPI and in the official MCP Registry — and a Claude Code plugin — built, spec 0020 and ADR-0042: it needs the owner's word to make the repository a marketplace —, approved by the owner on 2026-12-11. / Interview Lab dentro del asistente de cada persona: servidor MCP de solo lectura (construido), su publicación (hecha el 2026-12-14: `interview-lab-mcp` 0.1.0 está en PyPI y en el registro oficial de MCP) y un plugin de Claude Code (construido: necesita tu palabra para que el repositorio sea un marketplace; specs 0018 a 0020, aprobadas el 2026-12-11).
 
 ## Decisions and backlog added 2026-11-10 / Decisiones y pendientes (2026-11-10)
 

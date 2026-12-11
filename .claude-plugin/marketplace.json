@@ -1,0 +1,15 @@
+{
+  "name": "interview-lab",
+  "owner": {
+    "name": "Javier Morales Barrera",
+    "url": "https://github.com/jaydelmoral"
+  },
+  "plugins": [
+    {
+      "name": "interview-lab",
+      "source": "./plugins/interview-lab",
+      "description": "Practise coding interviews with your own Interview Lab and an assistant that coaches instead of solving. It reads your exercises, hints, theory and progress; it never writes anything, never runs code and never gets the solutions.",
+      "tags": ["interview", "practice", "coaching", "java", "sql"]
+    }
+  ]
+}
