@@ -36,9 +36,24 @@ jobs:
       - run: python3 tools/fetch_monaco.py --yes
       - run: python3 -m pip install -r tests/e2e/requirements.txt
       - run: python3 -m playwright install --with-deps chromium
-      - run: python3 -m unittest discover -s tests/e2e -t . -v
+      - name: Browser tests (three passes on this diagnostic branch, to catch an intermittent failure)
+        run: |
+          rc=0
+          for i in 1 2 3; do
+            echo "::group::pass $i"
+            python3 -m unittest discover -s tests/e2e -t . -v > "e2e-$i.log" 2>&1 || rc=1
+            cat "e2e-$i.log"
+            echo "::endgroup::"
+          done
+          cat e2e-1.log e2e-2.log e2e-3.log > e2e.log
+          exit $rc
         env:
           ILAB_E2E_REQUIRED: "1"
+      - name: Name the tests that failed (annotations can be read without signing in to GitHub)
+        if: failure()
+        run: |
+          grep -E '^(FAIL|ERROR): ' e2e.log | sort | uniq -c | head -5 | while IFS= read -r l; do echo "::error title=e2e test failed::${l//%/%25}"; done
+          awk '/^(FAIL|ERROR): /{c=16} c>0{print; c--}' e2e.log | grep -E 'Error|assert|Timeout|!=|xpected|not found' | head -5 | cut -c1-300 | while IFS= read -r l; do echo "::error title=e2e detail::${l//%/%25}"; done
       - name: Screenshots of the tests that failed
         if: failure()
         uses: actions/upload-artifact@v4
