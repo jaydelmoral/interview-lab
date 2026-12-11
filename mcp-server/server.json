@@ -1,0 +1,47 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.jaydelmoral/interview-lab",
+  "title": "Interview Lab",
+  "description": "Read-only coach for your own Interview Lab: exercises, one hint at a time, theory, your progress.",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/jaydelmoral/interview-lab/blob/main/docs/MCP.md",
+  "repository": {
+    "url": "https://github.com/jaydelmoral/interview-lab",
+    "source": "github",
+    "subfolder": "mcp-server"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "interview-lab-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "ILAB_URL",
+          "description": "Where your Interview Lab listens. Only http on this computer (127.0.0.1, localhost or [::1]) is accepted.",
+          "format": "string",
+          "isRequired": false,
+          "default": "http://127.0.0.1:8765"
+        },
+        {
+          "name": "ILAB_MCP_SHARE_CODE",
+          "description": "Set to 0 to keep the code of your submissions out of the conversation with the model.",
+          "format": "string",
+          "isRequired": false,
+          "default": "1"
+        },
+        {
+          "name": "ILAB_MCP_TIMEOUT",
+          "description": "Seconds to wait for Interview Lab to answer (0.5 to 120).",
+          "format": "number",
+          "isRequired": false,
+          "default": "10"
+        }
+      ]
+    }
+  ]
+}

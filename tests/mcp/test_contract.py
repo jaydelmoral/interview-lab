@@ -11,7 +11,7 @@ import urllib.request
 from pathlib import Path
 
 from tests.helpers import RunningServer
-from tests.mcp import SRC, require_sdk
+from tests.mcp import PYTHON_PATH, require_sdk
 from tests.mcp.stubs import Recorder, Stub, free_port, json_answer
 from tests.mcp.support import connected, flat, in_process, keys, result_text
 
@@ -133,7 +133,7 @@ class FreshAppTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_stdout_is_only_for_the_protocol(self):
         """Anything else on stdout would break the conversation: a client that connects and hangs up must leave stdout empty."""
-        r = subprocess.run([sys.executable, "-m", "interview_lab_mcp"], env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(SRC), "ILAB_URL": self.url},
+        r = subprocess.run([sys.executable, "-m", "interview_lab_mcp"], env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": PYTHON_PATH, "ILAB_URL": self.url},
                            stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
         self.assertEqual((0, b""), (r.returncode, r.stdout))
         self.assertIn(b"serving on stdio", r.stderr)

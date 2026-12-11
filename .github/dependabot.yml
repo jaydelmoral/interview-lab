@@ -1,0 +1,14 @@
+# Spec 0019 (D6). Dependabot opens a pull request when a dependency of the MCP package, or an action used by a workflow, has a new version. It never merges anything:
+# the checks of the pull request (and the audit) decide, and the owner reads the diff, above all in mcp-server/requirements-ci.txt (the hashes) and in a pinned action's commit.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/mcp-server"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5

@@ -258,7 +258,7 @@ The landing page itself (`landing.html` + `landing.js`) is the profile → exam 
 | `interview_lab/adapters/` | Filesystem, JVM grader, URL fetcher, generators |
 | `interview_lab/web/` | HTTP server, routes, security guard, composition root |
 | `grader/` | JVM grading runtime (CLI + Java `Runner`/`Check`) |
-| `mcp-server/` | `interview-lab-mcp`: the read-only MCP server, a thin client of the app's HTTP API (its own package, version and tests; [ADR-0040](adr/0040-a-read-only-mcp-server-on-the-apps-own-api-and-a-solution-lock-on-the-server.md), [MCP.md](../MCP.md)) |
+| `mcp-server/` | `interview-lab-mcp`: the read-only MCP server, a thin client of the app's HTTP API (its own package, version and tests; [ADR-0040](adr/0040-a-read-only-mcp-server-on-the-apps-own-api-and-a-solution-lock-on-the-server.md), [MCP.md](../MCP.md)); released from its own tags by `.github/workflows/release-mcp.yml` ([ADR-0041](adr/0041-the-mcp-package-is-released-from-tags-of-its-own-with-trusted-publishing-and-an-approval-gate.md)) |
 | `problems/`, `bank/` | Built-in content (CC BY 4.0) |
 | `web/` | Static front end (HTML, JS, CSS, brand, hosted heading typeface in `fonts/`) |
 | `tools/` | `new_problem.py`, `validate.py`, `gen_quiz.py` |

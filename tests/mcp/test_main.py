@@ -4,11 +4,12 @@ import os
 import subprocess
 import sys
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from interview_lab_mcp import __main__ as cli
 from interview_lab_mcp import __version__, client
-from tests.mcp import SRC
+from tests.mcp import INSTALLED, PYTHON_PATH, SRC
 from tests.mcp.stubs import Stub, free_port, json_answer
 
 
@@ -25,8 +26,25 @@ def app_answers(version=None):
 
 
 def run(*args, url=None, env=None):
-    full = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(SRC), **({"ILAB_URL": url} if url else {}), **(env or {})}
+    full = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": PYTHON_PATH, **({"ILAB_URL": url} if url else {}), **(env or {})}
     return subprocess.run([sys.executable, "-m", "interview_lab_mcp", *args], env=full, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+
+
+class WhichPackageTest(unittest.TestCase):
+    """The source tree by default, the installed package with ILAB_MCP_INSTALLED=1 (CI runs the suite that way on the wheel it has just built): a run that silently used
+    the other one would prove nothing about it, so this says which one every other test of the directory is looking at."""
+
+    def where(self, code, **kwargs):
+        full = {"PATH": os.environ.get("PATH", ""), "PYTHONPATH": PYTHON_PATH}
+        out = subprocess.run([sys.executable, "-c", code], env=full, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL, **kwargs)
+        self.assertEqual(0, out.returncode, out.stderr)
+        return Path(out.stdout.strip()).resolve()
+
+    def test_the_package_under_test_is_the_one_we_mean(self):
+        import interview_lab_mcp
+        for where in (Path(interview_lab_mcp.__file__).resolve(), self.where("import interview_lab_mcp; print(interview_lab_mcp.__file__)")):
+            with self.subTest(where=str(where)):
+                self.assertEqual(not INSTALLED, SRC.resolve() in where.parents)
 
 
 class SettingsTest(unittest.TestCase):

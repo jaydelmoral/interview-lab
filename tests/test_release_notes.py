@@ -81,5 +81,45 @@ class RepositoryTest(unittest.TestCase):
         self.assertEqual(2, self.run_tool().returncode)
 
 
+class PackageTest(unittest.TestCase):
+    """Spec 0019: the MCP package has its own version, its own changelog and its own tags (`mcp-vX.Y.Z`), and the same rules as the app."""
+    PKG = "mcp-server"
+
+    def test_its_version_is_read_from_the_package_and_has_notes(self):
+        target = rn.PACKAGES[self.PKG]
+        version = rn.code_version(ROOT, target["version_file"])
+        self.assertRegex(version, r"^\d+\.\d+\.\d+$")
+        date, notes = rn.section((ROOT / target["changelog"]).read_text(encoding="utf-8"), version)
+        self.assertTrue(notes)
+        self.assertRegex(date, r"^(\d{4}-\d{2}-\d{2}|unreleased)$")
+
+    def test_the_message_names_the_packages_version_not_the_apps(self):
+        with self.assertRaisesRegex(ValueError, r"interview_lab_mcp\.__version__ is 0\.1\.0"):
+            rn.notes_for_release(SAMPLE, "1.1.0", "0.1.0", label=rn.PACKAGES[self.PKG]["label"])
+
+    def run_tool(self, *args):
+        return subprocess.run([sys.executable, str(ROOT / "tools" / "release_notes.py"), *args], capture_output=True, text=True)
+
+    def test_the_command_line(self):
+        version = rn.code_version(ROOT, rn.PACKAGES[self.PKG]["version_file"])
+        ok = self.run_tool("--package", self.PKG, "--check")
+        self.assertEqual((0, True), (ok.returncode, version in ok.stdout))
+        self.assertIn("mcp-server/CHANGELOG.md", ok.stdout)
+        wrong = self.run_tool("--package", self.PKG, "9.9.9")
+        self.assertEqual((1, ""), (wrong.returncode, wrong.stdout))
+        self.assertIn("interview_lab_mcp.__version__", wrong.stderr)
+        self.assertEqual(2, self.run_tool("--package", "nope", "--check").returncode)
+        self.assertEqual(2, self.run_tool("--package").returncode)
+        self.assertEqual(2, self.run_tool("--package", self.PKG).returncode)
+
+    def test_the_apps_own_version_is_not_taken_for_the_packages(self):
+        """The app's notes and the package's are two documents: `--check` of one says nothing about the other."""
+        app = self.run_tool("--check")
+        pkg = self.run_tool("--package", self.PKG, "--check")
+        self.assertIn("CHANGELOG.md has notes for", app.stdout)
+        self.assertNotIn("mcp-server", app.stdout)
+        self.assertIn("mcp-server/CHANGELOG.md has notes for", pkg.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

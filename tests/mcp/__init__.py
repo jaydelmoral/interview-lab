@@ -11,8 +11,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "mcp-server" / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))                      # the package is tested from the source tree: no install is needed for the client, the prompts or the command line
+# By default the package is tested from the source tree: no install is needed for the client, the prompts or the command line. With ILAB_MCP_INSTALLED=1 it is tested as
+# installed (CI does that with the wheel it has just built, in a clean environment): a module that the wheel forgot shows up there and nowhere else.
+INSTALLED = os.environ.get("ILAB_MCP_INSTALLED") == "1"
+PYTHON_PATH = "" if INSTALLED else str(SRC)           # what the subprocesses that run the command get as PYTHONPATH
+if not INSTALLED and str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
 
 REQUIRED = os.environ.get("ILAB_MCP_REQUIRED") == "1"
 

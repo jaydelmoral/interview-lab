@@ -1,0 +1,160 @@
+name: release-mcp
+# The release of the MCP package `interview-lab-mcp` (spec 0019, ADR-0041): PyPI, then the official MCP Registry. Its tags are `mcp-vX.Y.Z`, apart from the app's `vX.Y.Z`
+# (release.yml reacts to those and never sees these). Nothing here stores a secret: PyPI and the registry are told who the workflow is through OIDC (trusted publishing),
+# and the upload to PyPI waits in a GitHub environment that asks the owner to approve it. See docs/RELEASING.md for how to cut a release and what to do when a step fails.
+#
+#   every push, every pull request that touches the package, every Monday ... `checks` only (it builds, audits and tests; it publishes nothing)
+#   a tag mcp-vX.Y.Z ................................................... `checks`, then PyPI (after approval), then the registry
+#   "Run workflow" with target = testpypi ................................ `checks`, then TestPyPI: the rehearsal
+on:
+  push:
+    branches: ["**"]
+    tags: ["mcp-v[0-9]+.[0-9]+.[0-9]+*"]
+  pull_request:
+    paths:
+      - "mcp-server/**"
+      - "tests/mcp/**"
+      - "tests/test_mcp_package_checks.py"
+      - "tools/mcp_package_checks.py"
+      - "tools/release_notes.py"
+      - ".github/workflows/release-mcp.yml"
+  schedule:
+    - cron: "23 6 * * 1"               # Mondays: the audit and the tests against the newest dependencies the package allows
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Publish the build of this ref to TestPyPI (the rehearsal). `none` only runs the checks."
+        type: choice
+        options: [none, testpypi]
+        default: none
+permissions: {}                        # each job asks for what it needs, and nothing else
+concurrency:
+  group: release-mcp-${{ github.ref }}
+  cancel-in-progress: false            # a release that started is never cancelled by a later push
+jobs:
+  checks:
+    # Whatever the trigger. A tag must be the version of the code and have dated notes; anything else only needs notes. The build is checked for what it holds, the dependencies for
+    # known advisories, and the tests run against the wheel that was just built, in an environment that has nothing else of this repository on its path.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Version and notes
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            python3 tools/release_notes.py --package mcp-server "${GITHUB_REF_NAME#mcp-v}" > /dev/null
+          else
+            python3 tools/release_notes.py --package mcp-server --check
+          fi
+      - name: The locked toolchain (every package with its hash)
+        run: python3 -m pip install --require-hashes -r mcp-server/requirements-ci.txt
+      - name: Audit the locked dependencies
+        run: pip-audit --require-hashes --disable-pip -r mcp-server/requirements-ci.txt
+      - name: Build the sdist and the wheel
+        run: python3 -m build --no-isolation --outdir dist mcp-server
+      - name: What the sdist and the wheel hold
+        run: python3 tools/mcp_package_checks.py dist dist
+      - run: twine check --strict dist/*
+      - name: server.json against the registry's own schema
+        run: python3 tools/mcp_package_checks.py server-json
+      - name: The agreement of versions and names, what this workflow says about itself, and the checks themselves
+        run: python3 -m unittest tests.test_mcp_package_checks tests.test_release_mcp_workflow tests.test_release_notes -v
+      - name: The tests against the wheel, in a clean environment (its dependencies are the newest it allows)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/clean"
+          "$RUNNER_TEMP/clean/bin/python" -m pip install dist/*.whl
+          ILAB_MCP_REQUIRED=1 ILAB_MCP_INSTALLED=1 "$RUNNER_TEMP/clean/bin/python" -m unittest discover -s tests/mcp -t . -v
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' && github.event_name != 'schedule'
+        with:
+          name: mcp-dist
+          path: dist/
+          if-no-files-found: error
+  publish-testpypi:
+    # The rehearsal: the same build, uploaded to test.pypi.org. Only from "Run workflow" with target = testpypi.
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi'
+    needs: [checks]
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/interview-lab-mcp
+    permissions:
+      id-token: write                  # the OIDC token that trusted publishing exchanges for a short-lived upload token
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mcp-dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          packages-dir: dist
+          skip-existing: true          # TestPyPI never takes the same file twice: a second rehearsal of the same version must not fail on it
+  publish-pypi:
+    # The release. Only for a tag, only after `checks`, and only once the owner approves the `pypi` environment (a protection rule of the repository, see docs/RELEASING.md).
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/mcp-v')
+    needs: [checks]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/interview-lab-mcp
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mcp-dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
+        with:
+          packages-dir: dist
+  publish-registry:
+    # The entry of the official MCP Registry. The registry reads the README of the package on PyPI to see the `mcp-name:` line, so it waits for PyPI to serve this version.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/mcp-v')
+    needs: [publish-pypi]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write                  # `mcp-publisher login github-oidc`
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.26   # never "latest": the registry's own documentation says so. Change it together with the version tried by hand (docs/RELEASING.md)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
+      - name: Wait until PyPI serves this version
+        run: |
+          version="${GITHUB_REF_NAME#mcp-v}"
+          for _ in $(seq 1 20); do
+            if curl -fsS "https://pypi.org/pypi/interview-lab-mcp/${version}/json" > /dev/null; then exit 0; fi
+            sleep 15
+          done
+          echo "PyPI does not serve interview-lab-mcp ${version} after five minutes" >&2
+          exit 1
+      - name: Download mcp-publisher and verify its signature before it is ever run
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/publisher"
+          cd "$RUNNER_TEMP/publisher"
+          base="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl -fsSLO "${base}/mcp-publisher_linux_amd64.tar.gz"
+          curl -fsSLO "${base}/mcp-publisher_linux_amd64.tar.gz.sigstore.json"
+          cosign verify-blob --bundle mcp-publisher_linux_amd64.tar.gz.sigstore.json \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            mcp-publisher_linux_amd64.tar.gz
+          tar xzf mcp-publisher_linux_amd64.tar.gz mcp-publisher
+      - name: Validate and publish server.json
+        working-directory: mcp-server
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/publisher/mcp-publisher" validate
+          "$RUNNER_TEMP/publisher/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/publisher/mcp-publisher" publish

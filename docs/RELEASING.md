@@ -30,5 +30,43 @@ Without a tag the workflow **only builds** the image for both platforms: no push
 - **It failed in `release`, after the image was pushed:** create the Release by hand from the tag with the notes of the changelog; do not move the tag.
 - **A published version has a bug:** do not rewrite or delete it, publish `1.2.1` (and move `latest` by publishing it).
 
+## The MCP package (`interview-lab-mcp`, tags `mcp-vX.Y.Z`)
+The package has its own version, changelog and tags (spec 0019, ADR-0041). A tag `mcp-v0.1.0` runs `.github/workflows/release-mcp.yml`: `checks` → `publish-pypi` (waits for your approval) → `publish-registry`. The app's `v*` tags never run it and these never run the app's. **Nothing here has been published yet**: the first release needs the setup below, and your word for the tag.
+
+### One-time setup (the owner, on the web)
+1. **PyPI and TestPyPI accounts**, each with two-factor authentication (they are two separate sites and accounts).
+2. **A pending trusted publisher** on each (Account settings → Publishing → *Add a new pending publisher*): project `interview-lab-mcp`, owner `jaydelmoral`, repository `interview-lab`, workflow `release-mcp.yml`, environment `pypi` on PyPI and `testpypi` on TestPyPI. A pending publisher does **not reserve** the name: do the first upload soon after creating it.
+3. **Two environments in the repository** (Settings → Environments): `pypi`, with **Required reviewers = you** and *Deployment branches and tags* limited to the tag pattern `mcp-v*` (so that no branch can ever upload to the real index); and `testpypi`, with no rule. The workflow can only *name* the environment: the rule that makes the upload wait for you is this setting, and nothing in the repository can check that it is on. If the job ever runs without waiting, this is what is missing.
+4. **The licence of the package** confirmed before the first upload (it is `AGPL-3.0-only`, as the app, with the commercial licence; a file that PyPI shows forever).
+
+### The rehearsal on TestPyPI (before the first release, and after any change to the workflow)
+Actions → *release-mcp* → *Run workflow* → the branch you want, **target = testpypi**. It builds, checks and uploads to test.pypi.org. Then, in a clean virtual environment:
+```bash
+python3 -m venv /tmp/rehearsal && /tmp/rehearsal/bin/pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ interview-lab-mcp==0.1.0
+/tmp/rehearsal/bin/interview-lab-mcp --version
+/tmp/rehearsal/bin/interview-lab-mcp --check     # with the app running
+```
+TestPyPI never takes the same file twice, so the workflow skips what is there; to rehearse again with a change, raise the version.
+
+### Cutting a release
+1. **`main` is ready:** the CI of `main` and the *release-mcp* checks green, and the rehearsal done.
+2. **The release commit**, in one commit: the section of `mcp-server/CHANGELOG.md` gets its date (`## [0.1.0] - YYYY-MM-DD`); `__version__` in `mcp-server/src/interview_lab_mcp/__init__.py`, the two versions in `mcp-server/server.json` (the entry and its package) and the version in the changelog agree; and, **for the first release only**, the notice *Not on PyPI yet* disappears from `mcp-server/README.md` and the sentence *not on PyPI yet* from `docs/MCP.md` (and the recipes there switch to the one-line forms). `tests/test_mcp_package_checks.py` fails when any of these disagree, or when the notice outlives the date, or the date comes without removing it.
+3. **Tag that commit and push the tag, once you have decided to publish:**
+   ```bash
+   git tag -a mcp-v0.1.0 -m "interview-lab-mcp 0.1.0"
+   git push origin mcp-v0.1.0
+   ```
+4. **Watch the run** (Actions → *release-mcp*). `checks` first; then `publish-pypi` stops and asks you to **approve** it (the yellow *Review deployments* button); then `publish-registry`.
+5. **Check the result:** `uvx interview-lab-mcp --version` on a machine that has never seen it; the project page on PyPI shows the README, the links and the licence; and the registry lists it: `curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.jaydelmoral/interview-lab"`. Then run the recipes of `docs/MCP.md` again from the published package, in a clean user account, and write what happened in the *Result* of spec 0019.
+
+### The registry publisher
+`publish-registry` downloads `mcp-publisher` at the exact version of `MCP_PUBLISHER_VERSION` in the workflow, verifies it with cosign against the identity of its own release workflow, and only then runs it (`validate`, `login github-oidc`, `publish`). **Never "the latest".** The registry is a preview, so this is the job most likely to need a change: when you try `mcp-publisher` by hand (for example `mcp-publisher validate` in `mcp-server/`), use the same version as the pin, and move the pin and your hand together. If the job fails after PyPI took the upload, run the same three commands by hand from `mcp-server/` (`mcp-publisher login github` opens a code you type in your browser): the package is already out, and re-running the failed job is also safe, because the registry takes a version only once.
+
+### When something goes wrong
+- **It failed in `checks`:** nothing was published. Fix the commit, delete the tag (`git push origin :refs/tags/mcp-v0.1.0`, `git tag -d mcp-v0.1.0`) and tag again.
+- **It failed in `publish-pypi`:** if PyPI says the file exists, **it was published**: never try to replace it, publish `0.1.1`. If it failed before the upload (the trusted publisher is not set up, the environment name differs), fix the setting and re-run the failed job.
+- **A published version is broken:** *yank* it on PyPI (it stays installable for whoever pinned it, and stops being chosen) and publish the next version. Do not delete files.
+- **The weekly run is red:** a dependency has a known advisory, or a new release of a dependency broke the tests. Read the log, update the lock (`cd mcp-server && uv pip compile requirements-ci.in --generate-hashes --python-version 3.12 --python-platform linux -o requirements-ci.txt`, then read the diff) or the range in `pyproject.toml`, and release a patch if users are affected.
+
 ## The screenshots of the README
 `docs/img/editor-*.png` are generated from the real app, so they are never out of date: with the tools of the browser tests (see [INSTALL](INSTALL.md)) run `python3 -m tests.e2e.screenshots` and commit the result when the editor changes.

@@ -9,6 +9,7 @@ description = "A read-only MCP server that plugs your own Interview Lab into the
 readme = "README.md"
 requires-python = ">=3.11"
 license = "AGPL-3.0-only"
+license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Javier Morales Barrera" }]
 keywords = ["mcp", "model-context-protocol", "interview", "coding-interview", "practice", "java", "sql"]
 classifiers = [
@@ -19,14 +20,20 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Operating System :: OS Independent",
     "Topic :: Education",
+    "Topic :: Software Development",
 ]
 dependencies = ["mcp>=2.0,<3", "typing_extensions>=4.12"]
 
 [project.urls]
 Homepage = "https://github.com/jaydelmoral/interview-lab"
 Documentation = "https://github.com/jaydelmoral/interview-lab/blob/main/docs/MCP.md"
+Repository = "https://github.com/jaydelmoral/interview-lab"
 Issues = "https://github.com/jaydelmoral/interview-lab/issues"
+Changelog = "https://github.com/jaydelmoral/interview-lab/blob/main/mcp-server/CHANGELOG.md"
+"Security policy" = "https://github.com/jaydelmoral/interview-lab/blob/main/SECURITY.md"
 
 [project.scripts]
 interview-lab-mcp = "interview_lab_mcp.__main__:main"
@@ -36,3 +43,6 @@ path = "src/interview_lab_mcp/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/interview_lab_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/interview_lab_mcp", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE", "pyproject.toml"]

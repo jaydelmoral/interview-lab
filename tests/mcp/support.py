@@ -3,7 +3,7 @@ import contextlib
 import os
 import sys
 
-from tests.mcp import SRC
+from tests.mcp import PYTHON_PATH
 
 
 def strings(value):
@@ -43,11 +43,11 @@ def result_text(result) -> str:
 
 @contextlib.asynccontextmanager
 async def connected(url, *args, env=None):
-    """The SDK's client, connected over stdio to `python -m interview_lab_mcp` as an assistant would run it (nothing is installed: the source tree is on PYTHONPATH)."""
+    """The SDK's client, connected over stdio to `python -m interview_lab_mcp` as an assistant would run it (from the source tree, unless ILAB_MCP_INSTALLED=1)."""
     from mcp.client import Client
     from mcp.client.stdio import StdioServerParameters, stdio_client
     params = StdioServerParameters(command=sys.executable, args=["-m", "interview_lab_mcp", *args],
-                                   env={"PYTHONPATH": str(SRC), "ILAB_URL": url, **(env or {})})
+                                   env={"PYTHONPATH": PYTHON_PATH, "ILAB_URL": url, **(env or {})})
     with open(os.devnull, "w") as quiet:                                     # the server's own messages go to stderr: not needed here
         async with Client(stdio_client(params, errlog=quiet)) as client:
             yield client

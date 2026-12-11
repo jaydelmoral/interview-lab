@@ -1,0 +1,11 @@
+# Everything that the package's checks and builds install in CI, locked with hashes (spec 0019, D6).
+# Regenerate (Python 3.12 on Linux is what CI runs these on) and read the diff:
+#   uv pip compile requirements-ci.in --generate-hashes --python-version 3.12 --python-platform linux -o requirements-ci.txt
+mcp>=2.0,<3
+typing_extensions>=4.12
+hatchling>=1.27
+build
+twine
+pip-audit
+jsonschema
+pyyaml

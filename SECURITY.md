@@ -14,6 +14,8 @@ Not protected (by design): it is **not a sandbox for hostile code**. Submitted c
 
 **Reporting a vulnerability:** please open a *private* security advisory in the GitHub repository (Security → Report a vulnerability) rather than a public issue.
 
+**The MCP package (`interview-lab-mcp`):** a read-only client of your own Interview Lab (it sends only `GET` requests, to this computer, to a fixed list of paths; it never asks for a solution and sends nothing anywhere else; no telemetry). The versions that get security fixes are **the latest `0.x`**; report a problem in it the same way, through a private advisory of this repository. Its releases are published by a workflow of this repository through trusted publishing (no token exists), only after the owner approves each one; see [docs/RELEASING.md](docs/RELEASING.md) and [docs/MCP.md](docs/MCP.md).
+
 ## ES
 **Qué hace esta herramienta:** compila y ejecuta el código Java que escribes, en la máquina donde corre. Ese es su trabajo y también su principal riesgo.
 
@@ -27,3 +29,5 @@ Lo que NO protege (a propósito): **no es un sandbox para código hostil**. El c
 - Si cambias `ILAB_HOST` o `ILAB_ALLOWED_HOSTS`, la exposición es tu responsabilidad.
 
 **Reportar una vulnerabilidad:** abre un *aviso de seguridad privado* en el repositorio de GitHub (Security → Report a vulnerability), no un issue público.
+
+**El paquete MCP (`interview-lab-mcp`):** un cliente de solo lectura de tu propio Interview Lab (solo envía peticiones `GET`, a este mismo equipo, a una lista fija de rutas; nunca pide una solución y no envía nada a ningún otro sitio; sin telemetría). Las versiones que reciben arreglos de seguridad son **la última `0.x`**; reporta un problema de la misma forma, con un aviso privado de este repositorio. Sus versiones las publica un flujo de este repositorio mediante publicación de confianza (no existe ningún token) y solo cuando el dueño aprueba cada una; ver [docs/RELEASING.md](docs/RELEASING.md) y [docs/MCP.md](docs/MCP.md).
