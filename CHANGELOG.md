@@ -17,6 +17,7 @@ All notable changes to Interview Lab. The format follows [Keep a Changelog](http
 - The Catalog's *Suggested order* is now by module and, inside each, by difficulty and time (it used to follow the files).
 
 ### Fixed
+- **An editor that arrives late no longer raises an error in the page**: the code editor (Monaco) is a big download, and if you picked another exercise or changed the language before it came, the workspace it was meant for was already gone and its late answer reached for a part of the page that was not there any more, so the browser logged an uncaught error (nothing you wrote was lost and the next exercise loaded as usual). The workspace now drops an editor that comes for a workspace that is gone. It is older than spec 0017: the browser tests of that spec change the language right after the page opens, and the CI, on a slower machine, hit it once. A new browser test holds the editor back by hand, so the moment is always the same (`tests/e2e/test_late_editor.py`).
 - **The menu pushed the language and theme buttons out of view** between 901 and about 1190 px wide (it already did between 901 and 1057 px, and the new menu entry made the range longer): below 1200 px the menu now has a row of its own, and the sticky bars of the practice and exam pages follow the real height of the bar.
 
 ## [1.1.0] - 2026-12-05

@@ -629,6 +629,7 @@ const Workspace = (() => {
       }
     } : null;
     EditorKit.attach(q('code'), p.language || 'java', {assist}).then(ed => {
+      if (gone) return;                                          // the editor came after the person moved on: this workspace is not on the page any more (maybe no textarea is: the next exercise is still on its way) and the next one asks for an editor of its own
       editor = ed; if (ed && MF) ed.updateOptions({readOnly: !MF.files.find(f => f.name === MF.current).editable}); applyPrefs();
       if (ed && o.onPaste) ed.onDidPaste(ev => { const m = ed.getModel(); o.onPaste(m ? m.getValueInRange(ev.range).length : 0); });   // only its size goes on: the text is measured and dropped
     });
