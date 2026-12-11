@@ -33,6 +33,7 @@
       "category": "Problem solving",
       "title": "Your tests pass on the correct PricingService",
       "points": 23,
+      "sample": true,
       "fail_why": "Tus pruebas fallan con la implementación correcta: alguna espera un valor equivocado o no compila.",
       "fail_how": "Revisa el enunciado de total(...) en el comentario de PricingService; calcula a mano cada valor esperado.",
       "fail_why_en": "Your tests fail on the correct implementation: one of them expects a wrong value (or does not compile).",

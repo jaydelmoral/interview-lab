@@ -218,8 +218,8 @@ def validate_aids(pdir: Path, meta: dict, run: bool, ref):
                             err(f"examples[{i}]: the reference gives {r.get('output')!r} (status {r['status']}{', ' + r['error'] if r.get('error') else ''}), the example says {r.get('expected')!r}")
                 except Exception as e:
                     err(f"could not run the examples: {e}")
-    elif not meta.get("files") and not aids.sample_test_ids(meta):
-        warn("no `io` and no sample test (a test with id 'example'): the Run button has nothing to run")
+    elif not aids.sample_test_ids(meta):                      # a multi-file exercise has no `io` either: its Run is its sample tests (spec 0005, amendment 2)
+        warn("no `io` and no sample test (`\"sample\": true` on a test, or a test with id 'example'): the Run button has nothing to run")
     gf = pdir / "guide.json"
     if gf.exists():
         try:
