@@ -24,9 +24,12 @@ def norm(text):
     return "".join(c for c in unicodedata.normalize("NFD", str(text)) if unicodedata.category(c) != "Mn").lower()
 
 
+LEVEL_RANK = {"easy": 0, "medium": 1, "hard": 2}
+
+
 def suggested(listed):
-    """The order of the practice page's drop-down: by module, and inside each, as the server lists them."""
-    return [listed[i]["id"] for i in sorted(range(len(listed)), key=lambda i: (GROUPS.index(group(listed[i])), i))]
+    """The order of the practice page's drop-down (spec 0017): by module, and inside each from easy to hard, then from the shortest to the longest, then by id."""
+    return [p["id"] for p in sorted(listed, key=lambda p: (GROUPS.index(group(p)), LEVEL_RANK.get(p.get("difficulty"), 3), p.get("time_limit_min") or 0, p["id"]))]
 
 
 class CatalogCase(BrowserCase):
@@ -76,7 +79,7 @@ class CatalogInTheBrowser(CatalogCase):
             want = {p["id"] for p in listed if all(w in self.haystack(p) for w in words)}
             self.assertEqual(want, set(self.ids()), text)
         self.page.fill("#catQ", "programacion")
-        self.assertEqual(24, len(self.ids()))                                              # the coding module, not a vacuous match
+        self.assertEqual(sum(1 for p in listed if group(p) == "coding"), len(self.ids()))   # the coding module, not a vacuous match
         self.page.fill("#catQ", "facil sql")
         self.assertGreater(len(self.ids()), 0)
         self.assertLess(len(self.ids()), len(listed))
@@ -135,13 +138,13 @@ class CatalogInTheBrowser(CatalogCase):
           return {sorts, attempted: ids({state: 'attempted'}), attemptedEasy: ids({state: 'attempted', difficulty: 'easy'}), topic: ids({topic: 'x'}), accent: ids({q: 'ALFA'}),
                   accent2: ids({q: 'álfa'}), both: ids({q: 'beta delta'}), none: ids({q: 'zzz'}), other: ids({module: 'other'}), solved: ids({state: 'solved'}), states: rows.map(r => r.state)};
         }""")
-        self.assertEqual(["aaa-1", "bbb-2", "ccc-3", "eee-5", "ddd-4"], out["sorts"]["suggested"])     # the quiz's module ("other") comes after coding
+        self.assertEqual(["bbb-2", "eee-5", "ccc-3", "aaa-1", "ddd-4"], out["sorts"]["suggested"])     # coding first, easy to hard and short to long (the tie by id); the quiz's module ("other") last
         self.assertEqual(["bbb-2", "ccc-3", "ddd-4", "eee-5", "aaa-1"], out["sorts"]["title"])         # álfa before Beta: accents do not decide
         self.assertEqual(["bbb-2", "eee-5", "ccc-3", "aaa-1", "ddd-4"], out["sorts"]["difficulty"])    # easy, medium, hard, and none last; ties as suggested
         self.assertEqual(["bbb-2", "eee-5", "ddd-4", "ccc-3", "aaa-1"], out["sorts"]["time"])
         self.assertEqual(["ccc-3", "aaa-1", "eee-5", "bbb-2", "ddd-4"], out["sorts"]["recent"])        # newest first; never submitted last, as suggested
         self.assertEqual(["bbb-2", "ddd-4", "eee-5", "aaa-1", "ccc-3"], out["sorts"]["oldest"])        # never submitted first, then the longest ago
-        self.assertEqual(["ccc-3", "eee-5"], out["attempted"])
+        self.assertEqual(["eee-5", "ccc-3"], out["attempted"])                                         # in the suggested order: the easy one first
         self.assertEqual(["eee-5"], out["attemptedEasy"])
         self.assertEqual(["aaa-1"], out["topic"])
         self.assertEqual(["bbb-2"], out["accent"])
@@ -254,7 +257,7 @@ class CatalogInTheBrowser(CatalogCase):
         self.page.fill("#catQ", "programacion")                                            # the search looks into the module's name in the new language
         self.assertEqual(0, len(self.ids()))                                               # (inside SQL there is no coding exercise)
         self.page.select_option("#catMod", "")
-        self.assertEqual(24, len(self.ids()))
+        self.assertEqual(sum(1 for p in self.exercises() if group(p) == "coding"), len(self.ids()))
 
     def test_the_menu_has_the_catalog_and_marks_it_on_its_own_page(self):
         self.catalog()

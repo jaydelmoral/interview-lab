@@ -16,6 +16,9 @@ Esta guía es orientación práctica, no asesoría legal; ante la duda, consulta
 Platform terms of service usually forbid copying their content. Names of platforms in your exercises are flagged by `tools/validate.py`.
 ES: las condiciones de uso de las plataformas suelen prohibir copiar su contenido. El validador avisa si las nombras.
 
+**Where an idea was seen is a label, not content.** `meta.json` may carry `"platform": "CodeSignal"` (a short plain text): the lists show it after the name, so you can tell where you met the idea. The validator does not flag that field, and still flags a platform named in a statement, a hint or a test. The label does not make anything publishable: the wording, the setting, the examples and the tests must be yours, and questions from a proctored or confidential assessment must not be published (see the table above). If you would rather not say, leave the field out and the list says *Original*.
+ES: **Dónde viste la idea es una etiqueta, no contenido.** `meta.json` puede llevar `"platform": "CodeSignal"` (un texto corto): los listados la muestran después del nombre para que sepas dónde conociste la idea. El validador no marca ese campo y sigue avisando si una plataforma aparece en un enunciado, una pista o una prueba. La etiqueta no vuelve publicable nada: la redacción, el escenario, los ejemplos y las pruebas deben ser tuyos, y no se publican preguntas de una evaluación supervisada o confidencial (ver la tabla de arriba). Si prefieres no decirlo, omite el campo y el listado dirá *Original*.
+
 ## 2. Convert companies to a sector / Convierte las empresas en un giro
 Keep the *kind of business* (it helps the learner understand the domain) but drop the name.
 Conserva el *tipo de negocio* (ayuda a entender el dominio) pero quita el nombre.
@@ -31,7 +34,7 @@ Conserva el *tipo de negocio* (ayuda a entender el dominio) pero quita el nombre
 | Netflix, Spotify | streaming |
 
 `tools/brands.json` holds the list used by the validator; extend it freely. If a name is legitimately technical (e.g. “Oracle” as a SQL dialect),
-allow it in that problem’s `meta.json` with `"lint_allow": ["oracle"]`.
+allow it in that problem’s `meta.json` with `"lint_allow": ["oracle"]`. The same list accepts `"phone"` for an exercise whose long numbers are data (for example the values that make an `int` overflow).
 
 Also change anything that could identify a company indirectly: internal system names, ticket numbers, people’s names, real product codes, real prices or volumes.
 Cambia también lo que identifique a una empresa de forma indirecta: nombres de sistemas internos, números de ticket, nombres de personas, códigos de producto, precios o volúmenes reales.

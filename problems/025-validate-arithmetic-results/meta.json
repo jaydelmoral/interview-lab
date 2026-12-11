@@ -1,0 +1,191 @@
+{
+  "id": "025-validate-arithmetic-results",
+  "title": "Validate Arithmetic Results",
+  "class": "Solution",
+  "time_limit_min": 15,
+  "module": "coding",
+  "level": "jr",
+  "language": "java",
+  "min_java": 8,
+  "domain": "billing",
+  "tags": [
+    "arrays",
+    "simulation",
+    "o(n)",
+    "billing"
+  ],
+  "support": [
+    "Harness.java"
+  ],
+  "timeout_ms": 3000,
+  "static_checks": {},
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original",
+  "platform": "CodeSignal",
+  "lint_allow": [
+    "phone"
+  ],
+  "io": {
+    "method": "checkResults",
+    "returns": "boolean[]",
+    "params": [
+      {
+        "name": "a",
+        "type": "int[]",
+        "desc": {
+          "es": "los primeros operandos",
+          "en": "the first operands"
+        }
+      },
+      {
+        "name": "op",
+        "type": "char[]",
+        "desc": {
+          "es": "el operador de cada posición: '+' o '-'",
+          "en": "the operator at each position: '+' or '-'"
+        }
+      },
+      {
+        "name": "c",
+        "type": "int[]",
+        "desc": {
+          "es": "los segundos operandos",
+          "en": "the second operands"
+        }
+      },
+      {
+        "name": "d",
+        "type": "long[]",
+        "desc": {
+          "es": "el resultado que alguien capturó para cada operación",
+          "en": "the result someone entered for each operation"
+        }
+      }
+    ],
+    "desc": {
+      "es": "un arreglo del mismo largo: `true` donde `a[i] op[i] c[i]` es igual a `d[i]`",
+      "en": "an array of the same length: `true` where `a[i] op[i] c[i]` equals `d[i]`"
+    }
+  },
+  "constraints": {
+    "es": [
+      "los cuatro arreglos tienen el mismo largo, de 0 a 100 000 (si están vacíos se devuelve un arreglo vacío)",
+      "`op[i]` es solo `'+'` o `'-'`",
+      "−2·10⁹ ≤ `a[i]`, `c[i]` ≤ 2·10⁹; `d[i]` cabe en un `long`",
+      "ojo: la suma o la resta de dos operandos puede no caber en un `int`"
+    ],
+    "en": [
+      "the four arrays have the same length, from 0 to 100,000 (when they are empty an empty array is returned)",
+      "`op[i]` is only `'+'` or `'-'`",
+      "−2,000,000,000 ≤ `a[i]`, `c[i]` ≤ 2,000,000,000; `d[i]` fits in a `long`",
+      "careful: the sum or the difference of two operands may not fit in an `int`"
+    ]
+  },
+  "examples": [
+    {
+      "input": [
+        "[2,5,10]",
+        "[\"+\",\"-\",\"-\"]",
+        "[3,1,4]",
+        "[5,4,7]"
+      ],
+      "output": "[true,true,false]",
+      "explanation": {
+        "es": "2+3=5 ✓, 5−1=4 ✓, 10−4=6 ≠ 7",
+        "en": "2+3=5 ✓, 5−1=4 ✓, 10−4=6 ≠ 7"
+      }
+    },
+    {
+      "input": [
+        "[-3]",
+        "[\"-\"]",
+        "[-3]",
+        "[0]"
+      ],
+      "output": "[true]",
+      "explanation": {
+        "es": "−3 − (−3) = 0",
+        "en": "−3 − (−3) = 0"
+      }
+    },
+    {
+      "input": [
+        "[]",
+        "[]",
+        "[]",
+        "[]"
+      ],
+      "output": "[]",
+      "explanation": {
+        "es": "Sin operaciones, sin resultados",
+        "en": "No operations, no results"
+      }
+    },
+    {
+      "input": [
+        "[2000000000]",
+        "[\"+\"]",
+        "[2000000000]",
+        "[4000000000]"
+      ],
+      "output": "[true]",
+      "explanation": {
+        "es": "2·10⁹ + 2·10⁹ = 4·10⁹: no cabe en un `int`, hay que operar como `long`",
+        "en": "2,000,000,000 + 2,000,000,000 = 4,000,000,000: it does not fit in an `int`, so operate as `long`"
+      }
+    }
+  ],
+  "tests": [
+    {
+      "id": "basic",
+      "category": "Problem solving",
+      "title": "Works with the examples",
+      "points": 50,
+      "fail_why": "Ni los ejemplos del enunciado funcionan.",
+      "fail_how": "Traza a mano el ejemplo 1: 2+3=5 ✓, 5−1=4 ✓, 10−4=6 ≠ 7.",
+      "fail_why_en": "Not even the statement's examples work.",
+      "fail_how_en": "Trace example 1 by hand: 2+3=5 ✓, 5−1=4 ✓, 10−4=6 ≠ 7."
+    },
+    {
+      "id": "large",
+      "category": "Problem solving",
+      "title": "100,000 operations in reasonable time",
+      "points": 50,
+      "fail_why": "Con 100 000 operaciones se pasó del tiempo o dio resultados erróneos.",
+      "fail_how": "Una sola pasada O(n): cada posición se resuelve sin mirar las demás; no hace falta ordenar ni buscar.",
+      "fail_why_en": "With 100,000 operations it ran out of time or gave wrong results.",
+      "fail_how_en": "One O(n) pass: each position is solved without looking at the others; no sorting or searching is needed."
+    },
+    {
+      "id": "empty",
+      "category": "Reliability",
+      "title": "Empty arrays give an empty array",
+      "points": 30,
+      "fail_why": "Con arreglos vacíos devolvió null o falló.",
+      "fail_how": "Crea `new boolean[a.length]`: con largo 0 ya es el arreglo vacío correcto; nunca devuelvas null.",
+      "fail_why_en": "With empty arrays it returned null or failed.",
+      "fail_how_en": "Create `new boolean[a.length]`: with length 0 it already is the right empty array; never return null."
+    },
+    {
+      "id": "negatives",
+      "category": "Reliability",
+      "title": "Negative operands",
+      "points": 30,
+      "fail_why": "Falla con operandos negativos (por ejemplo −5 − (−7) = 2).",
+      "fail_how": "Resta con signo: `a[i] - c[i]` ya maneja los negativos; revisa que no uses `Math.abs` ni compares signos aparte.",
+      "fail_why_en": "It fails with negative operands (for example −5 − (−7) = 2).",
+      "fail_how_en": "Subtract with sign: `a[i] - c[i]` already handles negatives; check that you do not use `Math.abs` or compare signs separately."
+    },
+    {
+      "id": "overflow",
+      "category": "Language knowledge",
+      "title": "No overflow: 2,000,000,000 + 2,000,000,000 = 4,000,000,000",
+      "points": 40,
+      "fail_why": "Opera en `int`: 2·10⁹ + 2·10⁹ se desborda (da un valor negativo) y la comparación sale mal.",
+      "fail_how": "Convierte uno de los operandos a `long` ANTES de operar: `(long) a[i] + c[i]`. Convertir el resultado ya es tarde.",
+      "fail_why_en": "It operates in `int`: 2,000,000,000 + 2,000,000,000 overflows (it gives −294,967,296) and the comparison is wrong.",
+      "fail_how_en": "Convert one operand to `long` BEFORE operating: `(long) a[i] + c[i]`. Casting the result is too late."
+    }
+  ]
+}

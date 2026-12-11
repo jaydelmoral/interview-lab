@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "dynamic-programming",
+    "big-o"
+  ],
+  "hints": [
+    {
+      "es": "Convierte cada elemento a su comando real antes de contarlo.",
+      "en": "Turn every element into its real command before counting it."
+    },
+    {
+      "es": "Como `!n` siempre apunta hacia atrás, cuando llegas a la posición `i` todas las anteriores ya están resueltas. Guárdalas en un arreglo y no sigas cadenas.",
+      "en": "Since `!n` always points backwards, when you reach position `i` all the earlier ones are already resolved. Keep them in an array and never follow chains."
+    },
+    {
+      "es": "`Integer.parseInt(s.substring(1)) - 1` da el índice en base 0. Después, un `switch` sobre el comando real suma al contador que corresponde.",
+      "en": "`Integer.parseInt(s.substring(1)) - 1` gives the 0-based index. Then a `switch` on the real command adds to the right counter."
+    }
+  ],
+  "approach": {
+    "es": "Seguir la cadena de cada `!n` con un `while` cuesta O(n) por elemento en el peor caso (una cadena `!1, !2, !3…`) y O(n²) en total: con 100 000 elementos no termina a tiempo.\n\nComo cada repetición apunta hacia atrás, basta una pasada guardando el comando real de cada posición (memoización): `real[i] = history[i].startsWith(\"!\") ? real[n - 1] : history[i]`, y se cuenta con un `switch`. Los textos se comparan con `equals` (o `switch`), nunca con `==`.",
+    "en": "Following the chain of every `!n` with a `while` costs O(n) per element in the worst case (a chain `!1, !2, !3…`) and O(n²) overall: with 100,000 elements it does not finish in time.\n\nSince every repetition points backwards, one pass is enough, keeping the real command of each position (memoization): `real[i] = history[i].startsWith(\"!\") ? real[n - 1] : history[i]`, and counting with a `switch`. Texts are compared with `equals` (or `switch`), never with `==`."
+  },
+  "complexity": {
+    "es": "Tiempo O(n) · espacio O(n)",
+    "en": "Time O(n) · space O(n)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-10"
+  }
+}

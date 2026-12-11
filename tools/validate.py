@@ -65,7 +65,7 @@ def lint_text(name, text, allow, problems):
             problems.append(("WARN", f"{name}: mentions the platform '{plat}'. Do not copy statements from other platforms; write your own wording."))
     if EMAIL.search(text):
         problems.append(("WARN", f"{name}: contains something that looks like an email address."))
-    if PHONE.search(text):
+    if "phone" not in allow and PHONE.search(text):          # `lint_allow: ["phone"]` for an exercise whose big numbers are data (an overflow example)
         problems.append(("WARN", f"{name}: contains something that looks like a phone number."))
 
 
@@ -87,7 +87,8 @@ def validate(pdir: Path, run: bool):
         issues.append(("WARN", "meta.json: no 'license' (suggested: CC-BY-4.0 or the license you own for your content)"))
     allow = {a.lower() for a in meta.get("lint_allow", [])}
 
-    texts = {"meta.json": (pdir / "meta.json").read_text()}
+    # the `platform` label says where the idea was seen (spec 0017); it is not content copied from there, so it is not linted for platform names
+    texts = {"meta.json": json.dumps({k: v for k, v in meta.items() if k != "platform"}, ensure_ascii=False, indent=2)}
     for f in ("problem.md", "problem.es.md", "starter.java", "Harness.java", "lesson.md", "lesson.es.md", "starter.sql", "solution.sql"):
         if (pdir / f).exists():
             texts[f] = (pdir / f).read_text()

@@ -19,7 +19,7 @@ const I18N = {
   }
 };
 addStrings(I18N);
-let problem = null, WS = null, timerId = null, endAt = null, mode = store('wsMode') === 'interview' ? 'interview' : 'learn', loadSeq = 0, hints = 0;
+let LIST = [], problem = null, WS = null, timerId = null, endAt = null, mode = store('wsMode') === 'interview' ? 'interview' : 'learn', loadSeq = 0, hints = 0;
 const MODULES = {coding: 'mCoding', 'sql-lab': 'mSql', 'containers-lab': 'mContainers', 'microservices-lab': 'mMicro'};
 
 function applyLang(){
@@ -28,6 +28,7 @@ function applyLang(){
   $('modeLearn').textContent = T('modeLearn'); $('modeInterview').textContent = T('modeInterview');
   $('modeLearn').title = T('modeLearnTip'); $('modeInterview').title = T('modeInterviewTip');
   $('startBtn').textContent = timerId ? T('restart') : T('start');
+  if (LIST.length) drawList($('sel').value);                                                         // the labels carry words of the page's language
 }
 function drawMode(){
   $('modeLearn').classList.toggle('on', mode === 'learn'); $('modeInterview').classList.toggle('on', mode === 'interview');
@@ -40,13 +41,19 @@ function setMode(m){
   if (WS) WS.setMode(m);
 }
 
-async function loadList(keep){
-  const list = await api('/api/problems');
-  const opt = p => `<option value="${esc(p.id)}">${esc(p.title)}${p.kind === 'quiz' ? '' : ' · ' + p.time_limit_min + ' min'}</option>`;
+/* The drop-down: a group per module, and inside each, the exercises from easy to hard and, within a level, from the shortest to the longest (spec 0017). */
+function drawList(keep){
+  const opt = p => `<option value="${esc(p.id)}">${esc(exLabel(p))}</option>`;
   const groups = {};
-  list.forEach(p => { const k = p.source === 'user' ? 'mine' : (MODULES[p.module] || 'mOther'); (groups[k] || (groups[k] = [])).push(p); });
+  LIST.forEach(p => { const k = p.source === 'user' ? 'mine' : (MODULES[p.module] || 'mOther'); (groups[k] || (groups[k] = [])).push(p); });
   const order = ['mCoding', 'mSql', 'mMicro', 'mContainers', 'mOther', 'mine'].filter(k => groups[k]);
-  $('sel').innerHTML = order.map(k => `<optgroup label="${esc(T(k))}">${groups[k].map(opt).join('')}</optgroup>`).join('');
+  $('sel').innerHTML = order.map(k => `<optgroup label="${esc(T(k))}">${groups[k].sort(exOrder).map(opt).join('')}</optgroup>`).join('');
+  if (keep) $('sel').value = keep;
+}
+async function loadList(keep){
+  LIST = await api('/api/problems');
+  const list = LIST;
+  drawList();
   $('sel').onchange = () => loadProblem($('sel').value);
   const wanted = new URLSearchParams(location.search).get('p');
   const ok = id => id && list.some(p => p.id === id);

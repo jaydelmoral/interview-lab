@@ -1,0 +1,18 @@
+{
+  "id": "coding-assessment-warmup",
+  "order": 110,
+  "title": {
+    "es": "Calentamiento para una evaluación de código",
+    "en": "Coding assessment warm-up"
+  },
+  "summary": {
+    "es": "Cuatro tareas de dificultad creciente, como en una evaluación general de código: validar con aritmética exacta, expandir un historial sin seguir cadenas, barrer tramos con eventos y detectar un ciclo en una matriz.",
+    "en": "Four tasks of rising difficulty, as in a general coding assessment: validate with exact arithmetic, expand a history without following chains, sweep ranges with events and detect a cycle in a matrix."
+  },
+  "exercises": [
+    "025-validate-arithmetic-results",
+    "026-command-history-expansion",
+    "027-brightest-point-on-street",
+    "028-diagonal-bounce-until-corner"
+  ]
+}

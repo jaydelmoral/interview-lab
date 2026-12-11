@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "big-o",
+    "edge-cases"
+  ],
+  "hints": [
+    {
+      "es": "Basta una sola pasada: cada posición se resuelve sin mirar las demás.",
+      "en": "One pass is enough: each position is solved without looking at the others."
+    },
+    {
+      "es": "Calcula el resultado con un operador ternario según `op[i]` y compáralo con `d[i]`.",
+      "en": "Compute the result with a ternary on `op[i]` and compare it with `d[i]`."
+    },
+    {
+      "es": "Convierte a `long` antes de operar: `(long) a[i] + c[i]`. Sin el cast, `2_000_000_000 + 2_000_000_000` se desborda y la comparación da un resultado falso.",
+      "en": "Convert to `long` before operating: `(long) a[i] + c[i]`. Without the cast, `2_000_000_000 + 2_000_000_000` overflows and the comparison gives a wrong answer."
+    }
+  ],
+  "approach": {
+    "es": "Cada posición es independiente: se calcula `a[i] ± c[i]` y se compara con `d[i]`, en una sola pasada O(n).\n\nLa trampa está en el tipo: con operandos de hasta 2·10⁹, la suma de dos `int` puede salirse del rango de `int` (máximo 2³¹ − 1) y dar un valor negativo. Hay que convertir uno de los operandos a `long` *antes* de operar, y devolver un arreglo vacío (no `null`) cuando no hay operaciones.",
+    "en": "Each position is independent: compute `a[i] ± c[i]` and compare it with `d[i]`, in one O(n) pass.\n\nThe trap is the type: with operands up to 2,000,000,000, the sum of two `int`s can leave the `int` range (maximum 2,147,483,647) and turn negative. One operand must be converted to `long` *before* operating, and an empty array (not `null`) must be returned when there are no operations."
+  },
+  "complexity": {
+    "es": "Tiempo O(n) · espacio O(n) por el resultado",
+    "en": "Time O(n) · space O(n) for the result"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-10"
+  }
+}

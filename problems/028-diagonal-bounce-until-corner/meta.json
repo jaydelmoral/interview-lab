@@ -1,0 +1,198 @@
+{
+  "id": "028-diagonal-bounce-until-corner",
+  "title": "Diagonal Bounce Until Corner",
+  "class": "Solution",
+  "time_limit_min": 35,
+  "module": "coding",
+  "level": "sr",
+  "language": "java",
+  "min_java": 8,
+  "domain": "iot",
+  "tags": [
+    "matrix",
+    "simulation",
+    "cycle-detection",
+    "iot"
+  ],
+  "support": [
+    "Harness.java"
+  ],
+  "timeout_ms": 6000,
+  "static_checks": {},
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original",
+  "platform": "CodeSignal",
+  "io": {
+    "method": "bouncesUntilCorner",
+    "returns": "int",
+    "params": [
+      {
+        "name": "rows",
+        "type": "int",
+        "desc": {
+          "es": "filas de la sala",
+          "en": "rows of the room"
+        }
+      },
+      {
+        "name": "cols",
+        "type": "int",
+        "desc": {
+          "es": "columnas de la sala",
+          "en": "columns of the room"
+        }
+      },
+      {
+        "name": "r",
+        "type": "int",
+        "desc": {
+          "es": "fila de la celda inicial (0 es la de arriba)",
+          "en": "row of the starting cell (0 is the top one)"
+        }
+      },
+      {
+        "name": "c",
+        "type": "int",
+        "desc": {
+          "es": "columna de la celda inicial",
+          "en": "column of the starting cell"
+        }
+      },
+      {
+        "name": "dir",
+        "type": "String",
+        "desc": {
+          "es": "dirección inicial: \"UL\", \"UR\", \"DL\" o \"DR\"",
+          "en": "starting direction: \"UL\", \"UR\", \"DL\" or \"DR\""
+        }
+      }
+    ],
+    "desc": {
+      "es": "cuántos rebotes hubo antes de llegar a una esquina, o −1 si nunca llega a ninguna",
+      "en": "how many bounces there were before reaching a corner, or −1 if it never reaches one"
+    }
+  },
+  "constraints": {
+    "es": [
+      "2 ≤ `rows`, `cols` ≤ 1000",
+      "`(r, c)` está dentro de la matriz (filas y columnas desde 0; la fila 0 es la de arriba)",
+      "`dir` es `\"UL\"`, `\"UR\"`, `\"DL\"` o `\"DR\"`",
+      "si la celda inicial ya es una esquina, la respuesta es 0",
+      "un rebote doble (arriba y a un lado a la vez) solo podría ocurrir en una esquina, y ahí el recorrido ya terminó"
+    ],
+    "en": [
+      "2 ≤ `rows`, `cols` ≤ 1000",
+      "`(r, c)` is inside the matrix (rows and columns from 0; row 0 is the top one)",
+      "`dir` is `\"UL\"`, `\"UR\"`, `\"DL\"` or `\"DR\"`",
+      "if the starting cell is already a corner, the answer is 0",
+      "a double bounce (top and a side at once) could only happen in a corner, and by then the walk is over"
+    ]
+  },
+  "examples": [
+    {
+      "input": [
+        "3",
+        "4",
+        "1",
+        "1",
+        "\"DR\""
+      ],
+      "output": "3",
+      "explanation": {
+        "es": "(1,1)→(2,2) → rebota abajo →(1,3) → rebota a la derecha →(0,2) → rebota arriba →(1,1)→(2,0), esquina",
+        "en": "(1,1)→(2,2) → bounces at the bottom →(1,3) → bounces at the right →(0,2) → bounces at the top →(1,1)→(2,0), a corner"
+      }
+    },
+    {
+      "input": [
+        "3",
+        "3",
+        "1",
+        "0",
+        "\"UR\""
+      ],
+      "output": "-1",
+      "explanation": {
+        "es": "Recorre (0,1)→(1,2)→(2,1)→(1,0)→(0,1) con la misma dirección que antes: entró en un ciclo sin esquinas",
+        "en": "It goes (0,1)→(1,2)→(2,1)→(1,0)→(0,1) with the same direction as before: it entered a cycle with no corners"
+      }
+    },
+    {
+      "input": [
+        "2",
+        "5",
+        "0",
+        "4",
+        "\"DL\""
+      ],
+      "output": "0",
+      "explanation": {
+        "es": "Ya empieza en una esquina",
+        "en": "It already starts in a corner"
+      }
+    }
+  ],
+  "tests": [
+    {
+      "id": "basic",
+      "category": "Problem solving",
+      "title": "Works with the examples",
+      "points": 50,
+      "fail_why": "Ni los ejemplos del enunciado funcionan.",
+      "fail_how": "Traza a mano el ejemplo 1: (1,1)→(2,2), rebota abajo, (1,3), rebota a la derecha, (0,2), rebota arriba, (1,1), (2,0).",
+      "fail_why_en": "Not even the statement's examples work.",
+      "fail_how_en": "Trace example 1 by hand: (1,1)→(2,2), bounce at the bottom, (1,3), bounce at the right, (0,2), bounce at the top, (1,1), (2,0)."
+    },
+    {
+      "id": "straight",
+      "category": "Problem solving",
+      "title": "Reaches a corner without bouncing",
+      "points": 30,
+      "fail_why": "Cuenta rebotes de más cuando llega a una esquina sin rebotar.",
+      "fail_how": "Revisa la esquina ANTES de avanzar y cuenta un rebote solo cuando de verdad se invierte una componente.",
+      "fail_why_en": "It counts extra bounces when it reaches a corner without bouncing.",
+      "fail_how_en": "Check for the corner BEFORE moving and count a bounce only when a component really reverses."
+    },
+    {
+      "id": "large",
+      "category": "Problem solving",
+      "title": "A 1000 × 1000 room with a long walk, in reasonable time",
+      "points": 80,
+      "fail_why": "En una sala de 1000 × 1000 con un recorrido largo se pasó del tiempo o de la memoria.",
+      "fail_how": "Un paso es O(1): no copies la matriz ni construyas listas. Para detectar ciclos usa un arreglo de booleanos (un `boolean[rows * cols * 4]` basta), no un `HashSet<String>`.",
+      "fail_why_en": "In a 1000 × 1000 room with a long walk it ran out of time or memory.",
+      "fail_how_en": "A step is O(1): do not copy the matrix or build lists. To detect cycles use an array of booleans (a `boolean[rows * cols * 4]` is enough), not a `HashSet<String>`."
+    },
+    {
+      "id": "cycle",
+      "category": "Reliability",
+      "title": "A cycle with no corners returns −1 (no endless loop)",
+      "points": 60,
+      "fail_why": "Entra en un ciclo sin esquinas y no termina, o devuelve un número en vez de −1.",
+      "fail_how": "El estado es (fila, columna, dirección). Si vuelves a un estado ya visitado, repetirás el mismo recorrido para siempre: devuelve −1.",
+      "fail_why_en": "It enters a cycle with no corners and never finishes, or returns a number instead of −1.",
+      "fail_how_en": "The state is (row, column, direction). If you come back to a state you have already visited, you will repeat the same walk forever: return −1."
+    },
+    {
+      "id": "corner",
+      "category": "Reliability",
+      "title": "Starting in a corner returns 0",
+      "points": 20,
+      "fail_why": "Si empieza en una esquina no devuelve 0.",
+      "fail_how": "Antes de mover nada, pregunta si `(r, c)` ya es una esquina: `(r == 0 || r == rows - 1) && (c == 0 || c == cols - 1)`.",
+      "fail_why_en": "If it starts in a corner it does not return 0.",
+      "fail_how_en": "Before moving anything, ask whether `(r, c)` already is a corner: `(r == 0 || r == rows - 1) && (c == 0 || c == cols - 1)`."
+    },
+    {
+      "id": "tiny",
+      "category": "Reliability",
+      "title": "A 2 × 2 room in the four directions",
+      "points": 20,
+      "fail_why": "Falla en la sala más pequeña (2 × 2), donde toda celda es esquina.",
+      "fail_how": "Con la comprobación de esquina al inicio del ciclo, en 2 × 2 siempre devuelve 0 sin entrar al movimiento.",
+      "fail_why_en": "It fails in the smallest room (2 × 2), where every cell is a corner.",
+      "fail_how_en": "With the corner check at the start of the loop, in 2 × 2 it always returns 0 without moving."
+    }
+  ]
+}

@@ -75,18 +75,20 @@ const MAX_Q = 80, MAX_TOPIC = 60, TOP_TOPICS = 10;
 const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const groupOf = p => (p.source === 'user' ? 'mine' : KNOWN.includes(p.module) ? p.module : 'other');
 
-/* One row per exercise: what the server lists, joined by id with the person's progress; no progress is `new`. `rank` keeps the suggested order. */
+/* One row per exercise: what the server lists, joined by id with the person's progress; no progress is `new`. `rank` keeps the suggested order: the practice
+   page's drop-down, by module and inside each from easy to hard and from the shortest to the longest (spec 0017). */
 function join(list, progress){
   const done = (progress && progress.exercises) || {};
-  return list.map((p, i) => {
+  const place = new Map([...list].sort(exOrder).map((p, i) => [p, i]));
+  return list.map(p => {
     const g = groupOf(p), pr = Object.prototype.hasOwnProperty.call(done, p.id) ? done[p.id] : null;
-    return {p, g, pr, rank: GROUPS.indexOf(g) * 1e6 + i, state: pr && STATES.includes(pr.state) ? pr.state : 'new',
+    return {p, g, pr, rank: GROUPS.indexOf(g) * 1e6 + place.get(p), state: pr && STATES.includes(pr.state) ? pr.state : 'new',
             tags: (Array.isArray(p.tags) ? p.tags : []).map(String), diff: DIFFS.includes(p.difficulty) ? p.difficulty : '', hay: ''};
   });
 }
 /* The text a search looks into, in the language of the page: title, topics, domain, module, difficulty. */
 function reindex(rows){
-  for (const r of rows) r.hay = norm([r.p.title, r.tags.join(' '), r.p.domain, r.p.id, T(GROUP_KEY[r.g]), r.diff ? T(DIFF_KEY[r.diff]) : ''].join(' '));
+  for (const r of rows) r.hay = norm([r.p.title, r.tags.join(' '), r.p.domain, r.p.id, T(GROUP_KEY[r.g]), r.diff ? T(DIFF_KEY[r.diff]) : '', exPlatform(r.p)].join(' '));
 }
 /* A view from anything (the address, the browser's memory): only known values survive. */
 function sane(o){
@@ -225,7 +227,7 @@ function renderDaily(){
   box.hidden = !v;
   if (!v) { box.innerHTML = ''; return; }
   const p = v.row.p, href = '/practice?p=' + encodeURIComponent(p.id);
-  const meta = [T(GROUP_KEY[v.row.g]), v.row.diff ? T(DIFF_KEY[v.row.diff]) : '', p.time_limit_min ? p.time_limit_min + ' ' + T('min') : ''].filter(Boolean).join(' · ');
+  const meta = [T(GROUP_KEY[v.row.g]), exLight(p), p.time_limit_min ? p.time_limit_min + ' ' + T('min') : '', exLegend(p)].filter(Boolean).join(' · ');
   const known = Object.prototype.hasOwnProperty.call(GROUP_KEY, v.module);                                       // an id that is a name of Object ("constructor") is not a module
   const label = known ? T(GROUP_KEY[v.module]) : v.title || T(GROUP_KEY[v.row.g]);                           // the module in the page's language when it is one the page knows
   const why = v.kind === 'weak_module' ? T('rWeak')(label, v.avg) : T(v.kind === 'retake' ? 'rRetake' : 'rEasy');
@@ -242,7 +244,7 @@ function renderDaily(){
 
 function rowHtml(r, o = {}){
   const p = r.p, pr = r.pr;
-  const meta = [T(GROUP_KEY[r.g]), r.diff ? T(DIFF_KEY[r.diff]) : '', p.time_limit_min ? p.time_limit_min + ' ' + T('min') : ''].filter(Boolean).join(' · ');
+  const meta = [T(GROUP_KEY[r.g]), exLight(p), p.time_limit_min ? p.time_limit_min + ' ' + T('min') : '', exLegend(p)].filter(Boolean).join(' · ');
   const tags = o.tags === false ? '' : r.tags.slice(0, 6).map(t => `<button type="button" class="chip tag${t === view.topic ? ' hit' : ''}" data-topic="${esc(t)}">${esc(t)}</button>`).join('');
   const prog = pr ? `${pr.max ? `<span class="cat-score">${esc(pr.best + '/' + pr.max)}</span>` : ''}<span class="muted">${esc(T('attemptsN')(pr.attempts))} · ${esc(String(pr.last || '').slice(0, 10))}</span>` : '';
   return `<li class="cat-row st-${r.state}" data-id="${esc(p.id)}"><span class="cat-st ${r.state}">${GLYPH[r.state]} ${esc(T(STATE_ROW[r.state]))}</span>

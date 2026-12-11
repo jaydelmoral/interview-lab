@@ -45,7 +45,8 @@ class FsProblems:
                 out.append({"id": m["id"], "title": m["title"], "time_limit_min": m["time_limit_min"], "tags": m["tags"],
                             "kind": m.get("kind", "code"), "language": m.get("language", "java"), "multi": bool(m.get("files")), "domain": m.get("domain", ""), "source": source,
                             "module": m.get("module", ""), "level": m.get("level", ""), "difficulty": m.get("difficulty") or guides.DIFFICULTY_OF_LEVEL.get(m.get("level")),
-                            "has_es": (d / "problem.es.md").exists() or m.get("kind") == "quiz"})
+                            "has_es": (d / "problem.es.md").exists() or m.get("kind") == "quiz",
+                            "platform": guides.platform_label(m.get("platform"))})
             except Exception:
                 continue                  # a malformed user problem must not break the list
         return out

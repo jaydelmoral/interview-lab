@@ -39,6 +39,13 @@ def can_run(meta: dict) -> bool:
 
 MAX_CASES, MAX_LITERAL = 8, 2_000
 DIFFICULTY_OF_LEVEL = {"jr": "easy", "mid": "medium", "sr": "hard"}
+MAX_PLATFORM = 40
+
+
+def platform_label(value) -> str:
+    """Where the idea of an exercise was seen (spec 0017): a short plain label such as `CodeSignal`, shown in the lists. It is a label and never content:
+    anything that is not a text becomes empty, spaces are tidied and it is cut to MAX_PLATFORM characters."""
+    return " ".join(value.split())[:MAX_PLATFORM] if isinstance(value, str) else ""
 
 
 def default_cases(meta: dict) -> list:

@@ -36,5 +36,6 @@ Small fixes (a typo, a one-line bug) do not need a spec.
 | [0014](0014-paths.md) | Phase 3, step 3: ten preparation paths (the exercises of a topic in order, easier to harder) with their progress and a button to the next exercise, as a view of the catalog | Done, checked in a browser (merged 2026-12-07) |
 | [0015](0015-daily-challenge.md) | Phase 3, step 4: today's challenge (one exercise a day, from the history), the streak, and a 26-week activity calendar in History | Done, checked in a browser (merged 2026-12-07) |
 | [0016](0016-review-what-i-missed.md) | Phase 3, step 5: review what I missed, the questions missed in the simulations gathered in one page (how many simulations missed each), with filters, and a way in from the History | Done, checked in a browser (merged 2026-12-10) |
+| [0017](0017-exercise-list-and-new-exercises.md) | The lists of exercises with a traffic light, ordered by difficulty and time, with the platform where the idea was seen; and four new exercises | Done, checked in a browser (merged locally 2026-12-10; not pushed yet) |
 
-Order of work: 0001 → 0002 → 0003 → 0004 → 0005 → 0006 → 0007 → 0008 → 0009 → 0010 → 0011 → 0012 → 0013 → 0014 → 0015 → 0016. Each batch ends merged to `main` only after its acceptance criteria pass and the owner has seen it in a real browser.
+Order of work: 0001 → 0002 → 0003 → 0004 → 0005 → 0006 → 0007 → 0008 → 0009 → 0010 → 0011 → 0012 → 0013 → 0014 → 0015 → 0016 → 0017. Each batch ends merged to `main` only after its acceptance criteria pass and the owner has seen it in a real browser.

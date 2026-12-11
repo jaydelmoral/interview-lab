@@ -7,10 +7,11 @@ from datetime import date, timedelta
 
 from interview_lab.application.services import PROFILE
 from tests.e2e.harness import BrowserCase
-from tests.e2e.test_catalog import DIFFICULTY_ES, LABEL_ES, group
+from tests.e2e.test_catalog import LABEL_ES, group
 
 LABEL_EN = {"coding": "Coding", "sql-lab": "SQL", "microservices-lab": "Microservices", "containers-lab": "Docker and Kubernetes", "other": "Other", "mine": "My problems"}
-DIFFICULTY_EN = {"easy": "Easy", "medium": "Medium", "hard": "Hard"}
+LIGHT_ES = {"easy": "🟢 Verde - Fácil", "medium": "🟡 Amarillo - Media", "hard": "🔴 Rojo - Difícil", None: "⚪ Gris - Sin nivel"}
+LIGHT_EN = {"easy": "🟢 Green - Easy", "medium": "🟡 Yellow - Medium", "hard": "🔴 Red - Hard", None: "⚪ Grey - No level"}
 MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 MONTHS_ES = {"ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "sept", "oct", "nov", "dic"}
 TODAY = date.today()
@@ -133,8 +134,9 @@ class ChallengeCardInTheBrowser(Seeded):
     def card_text(self, selector):
         return self.page.text_content(f"#catDaily {selector}").strip()
 
-    def expected_meta(self, p, labels, difficulties):
-        parts = [labels[group(p)], difficulties.get(p.get("difficulty"), ""), f"{p['time_limit_min']} min" if p.get("time_limit_min") else ""]
+    def expected_meta(self, p, labels, lights, original):
+        """The facts line of the card (spec 0017): the module, the traffic light, the time and where the idea was seen."""
+        parts = [labels[group(p)], lights[p.get("difficulty")], f"{p['time_limit_min']} min" if p.get("time_limit_min") else "", p.get("platform") or original]
         return " · ".join(x for x in parts if x)
 
     def test_with_no_history_the_card_offers_an_easy_start_and_says_there_is_no_streak(self):
@@ -147,7 +149,7 @@ class ChallengeCardInTheBrowser(Seeded):
         self.assertEqual("Today's challenge", self.card_text(".cat-daily-t"))
         self.assertEqual(p["title"], self.card_text(".cat-daily-title"))
         self.assertEqual(f"/practice?p={p['id']}", self.page.get_attribute("#catDaily .cat-daily-title", "href"))
-        self.assertEqual(self.expected_meta(p, LABEL_EN, DIFFICULTY_EN), self.card_text(".cat-meta"))
+        self.assertEqual(self.expected_meta(p, LABEL_EN, LIGHT_EN, "Original"), self.card_text(".cat-meta"))
         self.assertEqual("Why today: among what you have left, it is one of the easiest to start with.", " ".join(self.card_text(".cat-why").split()))
         self.assertEqual("No streak yet: practise today to start one.", self.card_text(".cat-streak"))
         self.assertEqual("Start the challenge", self.card_text("#catDailyGo"))
@@ -165,7 +167,7 @@ class ChallengeCardInTheBrowser(Seeded):
         self.page.select_option("#langSel", "es")
         self.until("document.querySelector('#catDaily .cat-daily-t').textContent === 'Reto de hoy'", 10, "the card in Spanish")
         p = {p["id"]: p for p in self.exercises()}[self.daily()["challenge"]["id"]]
-        self.assertEqual(self.expected_meta(p, LABEL_ES, DIFFICULTY_ES), self.card_text(".cat-meta"))
+        self.assertEqual(self.expected_meta(p, LABEL_ES, LIGHT_ES, "Original"), self.card_text(".cat-meta"))
         self.assertEqual("Por qué hoy: de lo que te falta, es de lo más fácil para empezar.", " ".join(self.card_text(".cat-why").split()))
         self.assertEqual("Sin racha todavía: practica hoy para empezarla.", self.card_text(".cat-streak"))
         self.assertEqual("Empezar el reto", self.card_text("#catDailyGo"))

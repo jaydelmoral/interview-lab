@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "big-o",
+    "edge-cases"
+  ],
+  "hints": [
+    {
+      "es": "El estado del láser es su posición más su dirección: `(r, c, dr, dc)`, con `dr` y `dc` iguales a −1 o +1. Un rebote es solo cambiar el signo de `dr` o de `dc` antes de avanzar.",
+      "en": "The laser's state is its position plus its direction: `(r, c, dr, dc)`, with `dr` and `dc` equal to −1 or +1. A bounce is just flipping the sign of `dr` or `dc` before moving."
+    },
+    {
+      "es": "Como el movimiento es determinista, si el láser vuelve a un estado que ya vivió, repetirá el mismo recorrido para siempre: ahí la respuesta es −1. Guarda los estados visitados (un `boolean[rows * cols * 4]` o un `boolean[rows][cols][4]`).",
+      "en": "Since the movement is deterministic, if the laser returns to a state it already lived, it will repeat the same walk forever: the answer is then −1. Keep the visited states (a `boolean[rows * cols * 4]` or a `boolean[rows][cols][4]`)."
+    },
+    {
+      "es": "Una observación útil: cada paso diagonal conserva la paridad de `r + c`. Si ninguna esquina tiene la misma paridad que la celda inicial, nunca llegará a una (en el ejemplo 2, (1,0) es impar y las cuatro esquinas de una matriz de 3 × 3 son pares).",
+      "en": "A useful observation: every diagonal step keeps the parity of `r + c`. If no corner has the same parity as the starting cell, it will never reach one (in example 2, (1,0) is odd and the four corners of a 3 × 3 matrix are even)."
+    }
+  ],
+  "approach": {
+    "es": "El láser es una máquina determinista: su estado es (fila, columna, dirección vertical, dirección horizontal). Hay a lo sumo `rows × cols × 4` estados; si vuelve a uno ya visitado repetirá el mismo recorrido para siempre sin pasar por una esquina, así que la respuesta es −1.\n\nCada paso es O(1) y cada estado se visita una sola vez: O(rows × cols). Un rebote es solo invertir el signo de `dr` y/o `dc` antes de avanzar, y la esquina se comprueba antes de mover (si la celda inicial ya es esquina, la respuesta es 0). Como cada paso diagonal conserva la paridad de `r + c`, si ninguna esquina tiene esa paridad la respuesta es −1 sin simular.",
+    "en": "The laser is a deterministic machine: its state is (row, column, vertical direction, horizontal direction). There are at most `rows × cols × 4` states; if it comes back to one it already visited, it will repeat the same walk forever without touching a corner, so the answer is −1.\n\nEvery step is O(1) and every state is visited once: O(rows × cols). A bounce is just flipping the sign of `dr` and/or `dc` before moving, and the corner is checked before moving (if the starting cell already is a corner, the answer is 0). Since every diagonal step keeps the parity of `r + c`, if no corner has that parity the answer is −1 without simulating."
+  },
+  "complexity": {
+    "es": "Tiempo O(rows × cols) · espacio O(rows × cols)",
+    "en": "Time O(rows × cols) · space O(rows × cols)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-10"
+  }
+}

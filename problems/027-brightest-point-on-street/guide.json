@@ -1,0 +1,34 @@
+{
+  "concepts": [
+    "sorting",
+    "prefix-suffix",
+    "big-o"
+  ],
+  "hints": [
+    {
+      "es": "Primero convierte cada lámpara en su tramo `[posición − radio, posición + radio]`.",
+      "en": "First turn every lamp into its range `[position − radius, position + radius]`."
+    },
+    {
+      "es": "El brillo solo cambia donde empieza o termina un tramo. Anota +1 en el inicio y −1 en `fin + 1` (el fin está incluido, así que la lámpara deja de contar en el punto siguiente).",
+      "en": "Brightness only changes where a range starts or ends. Record +1 at the start and −1 at `end + 1` (the end is included, so the lamp stops counting at the next point)."
+    },
+    {
+      "es": "Guarda los eventos en un `TreeMap<Integer, Integer>` (sumando con `merge` los que caen en la misma coordenada) y recórrelo en orden llevando la cuenta. Actualiza el mejor punto solo cuando la cuenta supera el máximo (`>`), así un empate no reemplaza al punto más pequeño.",
+      "en": "Keep the events in a `TreeMap<Integer, Integer>` (adding with `merge` the ones on the same coordinate) and walk it in order keeping a count. Update the best point only when the count exceeds the maximum (`>`), so a tie does not replace the smallest point."
+    }
+  ],
+  "approach": {
+    "es": "Recorrer cada punto de cada tramo es imposible: los radios llegan a 10⁸. El brillo solo cambia donde un tramo empieza o termina, así que basta con esos eventos: +1 en `posición − radio` y −1 en `posición + radio + 1`.\n\nGuardados en un `TreeMap` (que los mantiene ordenados y suma los que caen en la misma coordenada) se recorren en orden llevando la cuenta de lámparas encendidas. El mejor punto se actualiza solo cuando la cuenta supera el máximo (`>`), así un empate no reemplaza al punto más pequeño. El costo es el de ordenar los 2n eventos: O(n log n).",
+    "en": "Visiting every point of every range is impossible: radii reach 100,000,000. Brightness only changes where a range starts or ends, so those events are enough: +1 at `position − radius` and −1 at `position + radius + 1`.\n\nKept in a `TreeMap` (which keeps them sorted and adds the ones on the same coordinate) they are walked in order keeping the count of lit lamps. The best point is updated only when the count exceeds the maximum (`>`), so a tie does not replace the smallest point. The cost is sorting the 2n events: O(n log n)."
+  },
+  "complexity": {
+    "es": "Tiempo O(n log n) · espacio O(n)",
+    "en": "Time O(n log n) · space O(n)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-10"
+  }
+}

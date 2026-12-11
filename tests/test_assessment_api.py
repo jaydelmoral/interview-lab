@@ -97,10 +97,22 @@ class AssessmentApiTest(unittest.TestCase):
             self.assertEqual(400, self.c.get("/api/assessment/plan?" + q)[0], q)
 
     def test_it_says_how_many_it_can_make_instead_of_repeating_a_problem(self):
+        # The pool is limited here to three senior problems: with the real catalog the shortage cannot happen any more (there are six senior problems and an
+        # assessment has at most six tasks), and what this test guards is the answer, not the size of the catalog.
+        catalog = self.srv.handlers.exams.catalog
+        real = catalog.candidates
+        seniors = [c for c in real() if c["module"] == "coding" and c["level"] == "sr"]
+        self.assertGreaterEqual(len(seniors), 4)
+        catalog.candidates = lambda *a, **k: [c for c in real(*a, **k) if c not in seniors or c in seniors[:3]]
+        self.addCleanup(lambda: catalog.__dict__.pop("candidates", None))
         st, r = self.c.post("/api/exams", {"template": "assessment", "profile": "hard", "tasks": 6, "lang": "en"})
         self.assertEqual(422, st)
-        self.assertEqual(5, r["available"])
+        self.assertEqual(3, r["available"])
         self.assertIn("senior", r["notes"][0]["text"])
+        self.assertIn("3", r["notes"][0]["text"])
+        st, e = self.c.post("/api/exams", {"template": "assessment", "profile": "hard", "tasks": 3, "lang": "en"})              # as many as there are: it is fine
+        self.assertEqual(200, st)
+        self.assertEqual(3, len(e["sections"][0]["items"]))
 
     def test_an_ordinary_simulation_is_not_touched(self):
         st, e = self.c.post("/api/exams", {"modules": ["coding"], "seniority": "mid", "language": "java", "lang": "en"})

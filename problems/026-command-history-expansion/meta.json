@@ -1,0 +1,153 @@
+{
+  "id": "026-command-history-expansion",
+  "title": "Command History Expansion",
+  "class": "Solution",
+  "time_limit_min": 25,
+  "module": "coding",
+  "level": "mid",
+  "language": "java",
+  "min_java": 8,
+  "domain": "terminal",
+  "tags": [
+    "arrays",
+    "strings",
+    "memoization",
+    "o(n)",
+    "terminal"
+  ],
+  "support": [
+    "Harness.java"
+  ],
+  "timeout_ms": 3000,
+  "static_checks": {},
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original",
+  "platform": "CodeSignal",
+  "io": {
+    "method": "countCommands",
+    "returns": "int[]",
+    "params": [
+      {
+        "name": "history",
+        "type": "String[]",
+        "desc": {
+          "es": "el historial: comandos reales (\"cp\", \"ls\", \"mv\") o repeticiones \"!n\"",
+          "en": "the history: real commands (\"cp\", \"ls\", \"mv\") or repetitions \"!n\""
+        }
+      }
+    ],
+    "desc": {
+      "es": "cuántas veces se ejecutó cada comando, en el orden `[cp, ls, mv]`",
+      "en": "how many times each command was run, in the order `[cp, ls, mv]`"
+    }
+  },
+  "constraints": {
+    "es": [
+      "1 ≤ `history.length` ≤ 100 000",
+      "cada elemento es `\"cp\"`, `\"ls\"`, `\"mv\"` o `\"!n\"`",
+      "en la posición `i` (contando desde 1), todo `\"!n\"` cumple 1 ≤ n < i: siempre apunta hacia atrás",
+      "las cadenas de repeticiones pueden ser tan largas como el historial"
+    ],
+    "en": [
+      "1 ≤ `history.length` ≤ 100,000",
+      "every element is `\"cp\"`, `\"ls\"`, `\"mv\"` or `\"!n\"`",
+      "at position `i` (counting from 1), every `\"!n\"` satisfies 1 ≤ n < i: it always points backwards",
+      "chains of repetitions can be as long as the history"
+    ]
+  },
+  "examples": [
+    {
+      "input": [
+        "[\"ls\",\"mv\",\"cp\",\"!1\",\"!4\",\"mv\",\"!5\"]"
+      ],
+      "output": "[1,4,2]",
+      "explanation": {
+        "es": "`!1` = ls; `!4` apunta a `!1` = ls; `!5` apunta a `!4` = ls. Total: cp 1, ls 4, mv 2",
+        "en": "`!1` = ls; `!4` points to `!1` = ls; `!5` points to `!4` = ls. Total: cp 1, ls 4, mv 2"
+      }
+    },
+    {
+      "input": [
+        "[\"cp\",\"!1\",\"!2\"]"
+      ],
+      "output": "[3,0,0]",
+      "explanation": {
+        "es": "Las dos repeticiones terminan en cp",
+        "en": "Both repetitions end in cp"
+      }
+    },
+    {
+      "input": [
+        "[\"mv\",\"ls\",\"!2\",\"!1\",\"!3\"]"
+      ],
+      "output": "[0,3,2]",
+      "explanation": {
+        "es": "`!2` = ls, `!1` = mv, `!3` apunta a `!2` = ls",
+        "en": "`!2` = ls, `!1` = mv, `!3` points to `!2` = ls"
+      }
+    }
+  ],
+  "tests": [
+    {
+      "id": "basic",
+      "category": "Problem solving",
+      "title": "Works with the examples",
+      "points": 50,
+      "fail_why": "Ni los ejemplos del enunciado funcionan.",
+      "fail_how": "Traza a mano el ejemplo 1: `!1` = ls, `!4` apunta a `!1`, `!5` apunta a `!4`.",
+      "fail_why_en": "Not even the statement's examples work.",
+      "fail_how_en": "Trace example 1 by hand: `!1` = ls, `!4` points to `!1`, `!5` points to `!4`."
+    },
+    {
+      "id": "chain",
+      "category": "Problem solving",
+      "title": "A repetition that points to another repetition",
+      "points": 40,
+      "fail_why": "No resuelve una repetición que apunta a otra repetición.",
+      "fail_how": "Guarda en un arreglo el comando REAL de cada posición: `real[i] = real[n - 1]` ya viene resuelto.",
+      "fail_why_en": "It does not resolve a repetition that points to another repetition.",
+      "fail_how_en": "Keep the REAL command of each position in an array: `real[i] = real[n - 1]` is already resolved."
+    },
+    {
+      "id": "long",
+      "category": "Problem solving",
+      "title": "A chain of 100,000 repetitions finishes in time",
+      "points": 100,
+      "fail_why": "Con una cadena de 100 000 repeticiones se pasó del tiempo: seguir la cadena con un `while` es O(n²).",
+      "fail_how": "No sigas cadenas: como `!n` apunta hacia atrás, las posiciones anteriores ya están resueltas. Memoriza el comando real de cada posición.",
+      "fail_why_en": "With a chain of 100,000 repetitions it ran out of time: following the chain with a `while` is O(n²).",
+      "fail_how_en": "Do not follow chains: since `!n` points backwards, earlier positions are already resolved. Memoize the real command of each position."
+    },
+    {
+      "id": "single",
+      "category": "Reliability",
+      "title": "A history with a single command",
+      "points": 20,
+      "fail_why": "Falla con un historial de un solo comando.",
+      "fail_how": "Revisa que el arreglo de resultados siempre tenga 3 posiciones y que el ciclo funcione con un solo elemento.",
+      "fail_why_en": "It fails with a one-command history.",
+      "fail_how_en": "Check that the result array always has 3 positions and that the loop works with a single element."
+    },
+    {
+      "id": "digits",
+      "category": "Reliability",
+      "title": "`!n` with a many-digit n",
+      "points": 30,
+      "fail_why": "Falla con `!n` de varios dígitos (por ejemplo `!12345`).",
+      "fail_how": "Convierte todo lo que sigue al `!` con `Integer.parseInt(s.substring(1))`; no leas solo un carácter.",
+      "fail_why_en": "It fails with a many-digit `!n` (for example `!12345`).",
+      "fail_how_en": "Convert everything after the `!` with `Integer.parseInt(s.substring(1))`; do not read a single character."
+    },
+    {
+      "id": "equals",
+      "category": "Language knowledge",
+      "title": "Compares texts with equals or switch, not with ==",
+      "points": 20,
+      "fail_why": "Compara textos con `==`: funciona con literales pero no con textos creados en tiempo de ejecución.",
+      "fail_how": "Usa `equals` o un `switch` sobre el texto: `==` compara referencias, no contenido.",
+      "fail_why_en": "It compares texts with `==`: it works with literals but not with texts created at run time.",
+      "fail_how_en": "Use `equals` or a `switch` on the text: `==` compares references, not content."
+    }
+  ]
+}
