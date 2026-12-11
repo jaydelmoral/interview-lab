@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "interview-lab": {
+      "command": "uvx",
+      "args": ["--from", "interview-lab-mcp==0.1.0", "interview-lab-mcp"]
+    }
+  }
+}

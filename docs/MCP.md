@@ -31,7 +31,15 @@ interview-lab-mcp --check
 
 **What was tried.** The server is tested from end to end with the protocol's own client, over stdio, against a real app (`tests/mcp/`). The recipes below were written from each assistant's own documentation and are marked *should work, not tried* until somebody has run them inside that assistant; the first run of each goes into the *Result* of [spec 0018](specs/0018-mcp-server.md). If one does not work for you, that is a bug: please open an issue.
 
-### Claude Code (*should work, not tried*)
+### Claude Code: the plugin (*should work, not tried*)
+One plugin gives Claude Code the server, a skill that teaches it how to coach with these tools (read before speaking, ask what you tried, one hint at a time, never the full solution) and three commands. It needs [uv](https://docs.astral.sh/uv/) (which provides `uvx`) on your computer, and your Interview Lab running. In Claude Code:
+```bash
+claude plugin marketplace add jaydelmoral/interview-lab
+claude plugin install interview-lab@interview-lab
+```
+Then `/interview-lab:today` (coach me through today's challenge), `/interview-lab:review <exercise>` (review what I last submitted) and `/interview-lab:explain <topic>` (a concept and the exercises that train it); `/mcp` shows `interview-lab` connected. The plugin asks `uvx` for the exact version of the package that it was built with (`interview-lab-mcp==0.1.0`), never a range, and runs nothing else: no hooks, no scripts. **It starts working with the first release of the package**: until then its server cannot be fetched, and the recipe that follows (from the repository) is the one to use. The plugin sets no environment variables, so the app is expected at `http://127.0.0.1:8765`; for another address or for `--no-code`, use the recipe by hand. Its skill and commands are generated from the prompts of the server (`python3 tools/gen_plugin.py`); the design is in [spec 0020](specs/0020-claude-code-plugin.md) and [ADR-0042](architecture/adr/0042-the-claude-code-plugin-lives-in-this-repository-and-is-generated-from-the-servers-prompts.md).
+
+### Claude Code, by hand (*should work, not tried*)
 ```bash
 claude mcp add interview-lab -- uvx --from "git+https://github.com/jaydelmoral/interview-lab#subdirectory=mcp-server" interview-lab-mcp
 ```

@@ -1,0 +1,13 @@
+{
+  "name": "interview-lab",
+  "version": "0.1.0",
+  "description": "Practise coding interviews with your own Interview Lab and an assistant that coaches instead of solving. It reads your exercises, hints, theory and progress; it never writes anything, never runs code and never gets the solutions.",
+  "author": {
+    "name": "Javier Morales Barrera",
+    "url": "https://github.com/jaydelmoral"
+  },
+  "homepage": "https://github.com/jaydelmoral/interview-lab/blob/main/docs/MCP.md",
+  "repository": "https://github.com/jaydelmoral/interview-lab",
+  "license": "AGPL-3.0-only",
+  "keywords": ["interview", "coding-interview", "practice", "coaching", "mcp", "java", "sql"]
+}

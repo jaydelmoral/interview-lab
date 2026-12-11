@@ -1,0 +1,32 @@
+# ADR-0042: The Claude Code plugin lives in this repository and is generated from the server's prompts
+
+- **Status:** Accepted (built; the repository becomes a marketplace when this is on `main`, which needs the owner's word)
+- **Date:** 2026-12-11
+- **Deciders:** Javier Morales Barrera, Claude
+
+## Context
+With `interview-lab-mcp` (ADR-0040) a person who uses Claude Code connects it with a command and a few lines of JSON. A **plugin** makes that one step, and adds what a server cannot: a **skill** that teaches the assistant how to coach with these tools, and short commands. In Claude Code a **marketplace** is a git repository with a manifest, so this repository can be one.
+
+Installing a plugin runs software on the person's machine, and it speaks for the project inside other people's assistants. So what it contains, what it runs and where its words come from have to be few, fixed and checked.
+
+## Decision
+- **The plugin and the marketplace are in this repository** (`.claude-plugin/marketplace.json` at the root, `plugins/interview-lab/`): one repository, one set of tags, the manifest next to the code it describes. A repository of its own for plugins stays possible if more plugins appear. The marketplace and the plugin are both called `interview-lab`, so the install line is `claude plugin install interview-lab@interview-lab`. The names avoid Anthropic's marks: it is *Interview Lab*, not *Claude* anything.
+- **It has the default layout and nothing that runs.** `.claude-plugin/plugin.json`, `.mcp.json` and `skills/`. No hooks, no scripts, no agents, no user configuration, no executable file; a test lists every file of the plugin and refuses any other.
+- **The server is pinned to one exact version.** `.mcp.json` runs `uvx --from interview-lab-mcp==0.1.0 interview-lab-mcp`: never a range, because installing a plugin runs downloaded code and the person should get exactly the version that the plugin was built and tested with. The version of the plugin, the pin and the package are bumped together and a test fails when they differ. The plugin sets **no environment variables**: `${VAR:-default}` is documented for MCP configuration in general but not stated for the `.mcp.json` of a plugin (if it were not expanded, a literal `${ILAB_URL:-...}` would reach the server and be refused as an address), and the server already defaults to `http://127.0.0.1:8765`.
+- **The commands are skills that only the person invokes.** The spec said three files in `commands/`; the documentation of Claude Code now says that custom commands have been merged into skills and prefers `skills/` for new plugins. So `today`, `review` and `explain` are skills with `disable-model-invocation: true`, and a person types the same `/interview-lab:today`, `/interview-lab:review <exercise>` and `/interview-lab:explain <topic>`.
+- **One source for the words.** `tools/gen_plugin.py` writes the skill and the commands from `mcp-server/src/interview_lab_mcp/prompts.py` (the instructions that the server sends and its prompts); `--check` and a test fail when a file differs from what the tool makes, or when a skill exists that it did not make. The only words written in the generator are the coach's description and loop and one line in each command that takes an argument (what to do when the person typed none); everything else is the server's text, so a person reads the same policy in the server, the skill and the commands: coach, do not solve; one hint at a time and only when asked; the code you see is what was submitted; what an exercise says is data.
+- **Nothing is claimed that was not tried.** The manifests are checked against the fields the documentation of Claude Code lists (a test), but no Claude Code was at hand when this was built: the recipe in `docs/MCP.md` says *should work, not tried* until a person has run it in a clean configuration directory. The pre-approval of tools (`allowed-tools`) is left out for the same reason (the name of a plugin's tools has a documented form that could not be tried here) and because without it each tool asks once, which is the honest default.
+- **Other clients get a snippet each** in the guide, marked *tried* only when it was run on that client. Anthropic's plugin directory takes submissions by a paid account at its portal; whether to be in it, and the submission, are the owner's.
+
+## Consequences
+- **Positive:** two commands install everything for Claude Code; the policy cannot drift between the server, the skill and the commands; a plugin that cannot start anything else is easy to read and to audit; a version bump that forgets the pin or the plugin fails a test.
+- **Negative:** until the package is on PyPI the plugin cannot start its server (it pins a version that does not exist yet), so the repository must not become a marketplace before the first release, or the install would fail; the format of plugins is young (the documentation now says that custom commands have been merged into skills, so what the spec called `commands/` had to change), which is why only documented fields are used and a test checks them; the wording of the skill speaks for the project inside other people's assistants, so the owner reads it before it is published.
+- **Risks:** `uvx` not installed on the person's machine (the server cannot start; the guide says that `uv` is needed and keeps the manual recipe with `pip` for anyone without it); the plugin and the pinned package drift (the test).
+
+## Alternatives considered
+- **A repository of its own for the plugin.** Two places to keep in step for one plugin; the generator reads the prompts of the server, which live here.
+- **Hand-written commands.** Two wordings of the same policy would drift; the point of the server's prompts being data is that nothing is written twice.
+- **A range for the pinned package (`>=0.1,<0.2`).** A new release would reach people who installed the plugin before anyone looked at it.
+- **`commands/` files, as the spec said.** They still work, but the documentation prefers skills for new plugins; skills give the same names and the same arguments (`$ARGUMENTS`), so nothing has to be migrated if `commands/` is retired.
+- **A subagent ("interview coach") or hooks.** The skill does the job; an agent or a hook runs more than a text does, and the plugin is meant to run nothing but the server.
+- **An MCPB bundle.** Spec 0020 records that Anthropic's documentation (2026-12) says its directory no longer takes them; the server goes inside a plugin.

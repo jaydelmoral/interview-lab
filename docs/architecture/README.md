@@ -258,6 +258,7 @@ The landing page itself (`landing.html` + `landing.js`) is the profile → exam 
 | `interview_lab/adapters/` | Filesystem, JVM grader, URL fetcher, generators |
 | `interview_lab/web/` | HTTP server, routes, security guard, composition root |
 | `grader/` | JVM grading runtime (CLI + Java `Runner`/`Check`) |
+| `plugins/interview-lab/`, `.claude-plugin/` | The Claude Code plugin (a skill, three commands and the server pinned to one exact version) and the marketplace manifest, both generated or checked from the server's prompts by `tools/gen_plugin.py` ([ADR-0042](adr/0042-the-claude-code-plugin-lives-in-this-repository-and-is-generated-from-the-servers-prompts.md)) |
 | `mcp-server/` | `interview-lab-mcp`: the read-only MCP server, a thin client of the app's HTTP API (its own package, version and tests; [ADR-0040](adr/0040-a-read-only-mcp-server-on-the-apps-own-api-and-a-solution-lock-on-the-server.md), [MCP.md](../MCP.md)); released from its own tags by `.github/workflows/release-mcp.yml` ([ADR-0041](adr/0041-the-mcp-package-is-released-from-tags-of-its-own-with-trusted-publishing-and-an-approval-gate.md)) |
 | `problems/`, `bank/` | Built-in content (CC BY 4.0) |
 | `web/` | Static front end (HTML, JS, CSS, brand, hosted heading typeface in `fonts/`) |
