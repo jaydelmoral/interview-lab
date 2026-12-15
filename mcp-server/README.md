@@ -10,8 +10,6 @@ It never gets the solutions. It cannot run code, change anything or reach any ot
 
 Interview Lab has to be running on your computer ([install it](https://github.com/jaydelmoral/interview-lab/blob/main/docs/INSTALL.md): `python3 server.py`, or the container). This package needs Python 3.11 or later; [uv](https://docs.astral.sh/uv/) runs it without installing anything.
 
-> **Not on PyPI yet.** Until the first release, the commands below do not find it there. Run it straight from the repository instead: `uvx --from "git+https://github.com/jaydelmoral/interview-lab#subdirectory=mcp-server" interview-lab-mcp --check`, and the same `--from "git+..."` before `interview-lab-mcp` in the client settings. (This note is removed by the release commit; a test keeps it in step with the changelog.)
-
 ```
 uvx interview-lab-mcp --check
 claude mcp add interview-lab -- uvx interview-lab-mcp

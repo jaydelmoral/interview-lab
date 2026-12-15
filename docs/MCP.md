@@ -12,20 +12,13 @@ To keep your code out of the conversation, start the server with `--no-code` (or
 
 ## Install
 
-You need Interview Lab running on your computer (`python3 server.py`, or the container) and Python 3.11 or later for this package. [uv](https://docs.astral.sh/uv/) runs it without installing anything.
-
-The package is not on PyPI yet (spec 0019 publishes it). Until then, run it from the repository:
+You need Interview Lab running on your computer (`python3 server.py`, or the container) and Python 3.11 or later for this package. [uv](https://docs.astral.sh/uv/) runs it without installing anything:
 
 ```bash
-uvx --from "git+https://github.com/jaydelmoral/interview-lab#subdirectory=mcp-server" interview-lab-mcp --check
+uvx interview-lab-mcp --check
 ```
 
-or from a checkout:
-
-```bash
-pip install ./mcp-server        # in a virtual environment
-interview-lab-mcp --check
-```
+`pipx run interview-lab-mcp` and `pip install interview-lab-mcp` (in a virtual environment) work too. From a checkout of this repository, to try a change: `pip install ./mcp-server`.
 
 `--check` says whether your Interview Lab answers and what it found, then exits. When it says `OK`, connect an assistant.
 
@@ -33,7 +26,7 @@ interview-lab-mcp --check
 
 ### Claude Code (*should work, not tried*)
 ```bash
-claude mcp add interview-lab -- uvx --from "git+https://github.com/jaydelmoral/interview-lab#subdirectory=mcp-server" interview-lab-mcp
+claude mcp add interview-lab -- uvx interview-lab-mcp
 ```
 
 ### Claude Desktop, Cursor, and any client that reads an `mcp.json` (*should work, not tried*)
@@ -42,7 +35,7 @@ claude mcp add interview-lab -- uvx --from "git+https://github.com/jaydelmoral/i
   "mcpServers": {
     "interview-lab": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/jaydelmoral/interview-lab#subdirectory=mcp-server", "interview-lab-mcp"]
+      "args": ["interview-lab-mcp"]
     }
   }
 }
@@ -53,7 +46,7 @@ Claude Desktop reads it from `claude_desktop_config.json` (Settings → Develope
 In `.vscode/mcp.json`:
 ```json
 { "servers": { "interview-lab": { "type": "stdio", "command": "uvx",
-  "args": ["--from", "git+https://github.com/jaydelmoral/interview-lab#subdirectory=mcp-server", "interview-lab-mcp"] } } }
+  "args": ["interview-lab-mcp"] } } }
 ```
 
 Add `"env": { "ILAB_MCP_SHARE_CODE": "0" }` (or `"--no-code"` to the arguments) to any of them to keep your code out.
@@ -111,4 +104,4 @@ ILAB_MCP_REQUIRED=1 python3 -m unittest discover -s tests/mcp -t . -v
 Without the SDK (or before Python 3.11) the tests that speak MCP are skipped and the ones for the client, the prompts and the command line still run; `ILAB_MCP_REQUIRED=1` turns a missing SDK into a failure, as in CI. The tools, their parameters and the prompts are the public interface: `tests/mcp/golden/` pins them, and a change shows up there (`ILAB_MCP_UPDATE_GOLDEN=1` rewrites them; read the diff and say it in the changelog). The `api` number of `GET /api/version` is the contract between the app and the package.
 
 ## Resumen (ES)
-`interview-lab-mcp` conecta **tu** Interview Lab con el asistente que ya usas (Claude Code, Claude Desktop, Cursor, VS Code…). Es de **solo lectura**: lista ejercicios, los lee, da pistas **una por una**, explica teoría, muestra tus entregas y tu avance, y trae cuatro comandos (`practice_today`, `review_my_submission`, `explain_concept`, `plan_my_week`). **Nunca recibe las soluciones**: la app las bloquea hasta tu primera entrega, para cualquier cliente. Lo que el asistente lee viaja a tu proveedor de modelo (incluido el código que entregaste; `--no-code` lo deja fuera). Solo se conecta a `127.0.0.1`/`localhost`/`[::1]`; para otro equipo, un túnel SSH. Todavía no está en PyPI: se ejecuta desde el repositorio (arriba).
+`interview-lab-mcp` conecta **tu** Interview Lab con el asistente que ya usas (Claude Code, Claude Desktop, Cursor, VS Code…). Es de **solo lectura**: lista ejercicios, los lee, da pistas **una por una**, explica teoría, muestra tus entregas y tu avance, y trae cuatro comandos (`practice_today`, `review_my_submission`, `explain_concept`, `plan_my_week`). **Nunca recibe las soluciones**: la app las bloquea hasta tu primera entrega, para cualquier cliente. Lo que el asistente lee viaja a tu proveedor de modelo (incluido el código que entregaste; `--no-code` lo deja fuera). Solo se conecta a `127.0.0.1`/`localhost`/`[::1]`; para otro equipo, un túnel SSH. Se instala y se ejecuta con una línea: `uvx interview-lab-mcp`.

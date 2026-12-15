@@ -4,7 +4,7 @@ This package has its own version and its own tags (`mcp-vX.Y.Z`); the notes of t
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows [Semantic Versioning](https://semver.org/): while the version starts with `0.`, the tools
 and prompts may still change, and a change to them is written here.
 
-## [0.1.0] - unreleased
+## [0.1.0] - 2026-12-14
 
 The first version (spec 0018).
 
