@@ -6,10 +6,11 @@
     "en": "Streams and lambdas"
   },
   "summary": {
-    "es": "Filtra, transforma y agrupa colecciones con la API de Streams y con comparadores, y comprueba lo aprendido prediciendo la salida de unos fragmentos.",
-    "en": "Filter, transform and group collections with the Streams API and with comparators, then check what you learned by predicting the output of some snippets."
+    "es": "Escribe tus propias lambdas, filtra, transforma y agrupa colecciones con la API de Streams y con comparadores, y comprueba lo aprendido prediciendo la salida de unos fragmentos.",
+    "en": "Write lambdas of your own, filter, transform and group collections with the Streams API and with comparators, then check what you learned by predicting the output of some snippets."
   },
   "exercises": [
+    "029-raffle-ticket-rules",
     "015-leading-digit-filter",
     "016-even-readings-filter",
     "013-longest-string-first",

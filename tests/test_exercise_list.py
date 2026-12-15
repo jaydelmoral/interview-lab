@@ -47,11 +47,9 @@ class PlatformInTheListTest(unittest.TestCase):
         for pid, p in self.listed().items():
             self.assertIsInstance(p["platform"], str, pid)
 
-    def test_the_four_new_exercises_say_where_the_idea_was_seen_and_none_of_the_others_does(self):
-        listed = self.listed()
-        self.assertEqual(set(NEW), {pid for pid, p in listed.items() if p["platform"]})
-        for pid in NEW:
-            self.assertEqual("CodeSignal", listed[pid]["platform"], pid)
+    def test_the_exercises_met_on_a_platform_say_where_and_none_of_the_others_does(self):
+        labelled = {**{pid: "CodeSignal" for pid in NEW}, "029-raffle-ticket-rules": "HackerRank"}          # the four of spec 0017 and the one of spec 0021
+        self.assertEqual(labelled, {pid: p["platform"] for pid, p in self.listed().items() if p["platform"]})
 
     def test_an_exercise_of_your_own_can_say_it_too_and_a_bad_value_is_ignored(self):
         folder = self.srv.home / "problems"

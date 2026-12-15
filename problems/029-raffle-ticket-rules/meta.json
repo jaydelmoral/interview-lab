@@ -1,0 +1,100 @@
+{
+  "id": "029-raffle-ticket-rules",
+  "title": "Raffle Ticket Rules",
+  "class": "Solution",
+  "signature": "static TicketRule oddRule(); static TicketRule primeRule(); static TicketRule palindromeRule()",
+  "time_limit_min": 20,
+  "module": "coding",
+  "level": "jr",
+  "language": "java",
+  "min_java": 8,
+  "domain": "events",
+  "tags": [
+    "lambda",
+    "functional-interface",
+    "primes",
+    "palindromes",
+    "edge-cases"
+  ],
+  "timeout_ms": 3000,
+  "static_checks": {
+    "lambda": "->|::"
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original",
+  "platform": "HackerRank",
+  "tests": [
+    {
+      "id": "small",
+      "category": "Problem solving",
+      "title": "The three rules answer the statement's examples",
+      "points": 30,
+      "sample": true,
+      "fail_why": "Alguna regla falla con los ejemplos del enunciado, o un método devuelve `null` en lugar de una regla.",
+      "fail_how": "Revisa que cada método haga `return` de una lambda con la forma `numero -> condicion` y traza los ejemplos a mano: 7 es impar, 13 es primo y 1221 es palíndromo.",
+      "fail_why_en": "A rule fails on the statement's examples, or a method returns `null` instead of a rule.",
+      "fail_how_en": "Check that each method returns a lambda shaped like `number -> condition`, and trace the examples by hand: 7 is odd, 13 is prime and 1221 is a palindrome."
+    },
+    {
+      "id": "odd_edges",
+      "category": "Reliability",
+      "title": "The odd rule handles negatives, zero and the limits of int",
+      "points": 20,
+      "fail_why": "Probablemente usas `n % 2 == 1` para detectar impares: en Java `-3 % 2` vale `-1`, no `1`.",
+      "fail_how": "Pregunta si el residuo es distinto de 0 (`n % 2 != 0`) o mira el último bit (`(n & 1) != 0`). Nunca lo compares con 1.",
+      "fail_why_en": "You probably use `n % 2 == 1` to detect odd numbers: in Java `-3 % 2` is `-1`, not `1`.",
+      "fail_how_en": "Ask whether the remainder is different from 0 (`n % 2 != 0`) or look at the last bit (`(n & 1) != 0`). Never compare it with 1."
+    },
+    {
+      "id": "prime_edges",
+      "category": "Reliability",
+      "title": "The prime rule handles 0, 1, 2 and the squares of primes",
+      "points": 30,
+      "fail_why": "Aceptas como primo al 0, al 1 o a un negativo; rechazas al 2; o aceptas un cuadrado de primo (9, 49, 121…) o un producto de dos primos (91, 221).",
+      "fail_how": "Ningún número menor que 2 es primo. Prueba los divisores desde 2 hasta la raíz **incluida**: con `d * d < n` el 9 parece primo; con `d * d <= n` no.",
+      "fail_why_en": "You accept 0, 1 or a negative number as prime; reject 2; or accept a square of a prime (9, 49, 121…) or a product of two primes (91, 221).",
+      "fail_how_en": "No number below 2 is prime. Try divisors from 2 up to the square root **included**: with `d * d < n` the number 9 looks prime; with `d * d <= n` it does not."
+    },
+    {
+      "id": "palindrome_edges",
+      "category": "Reliability",
+      "title": "The palindrome rule handles single digits, trailing zeros and negatives",
+      "points": 30,
+      "fail_why": "Falla con un solo dígito, con ceros al final (10, 100), con una comparación incompleta (1231 empieza y termina igual pero no es palíndromo) o con un número negativo.",
+      "fail_how": "Compara el texto completo del número con su reverso y devuelve `false` para cualquier `n < 0`.",
+      "fail_why_en": "It fails with a single digit, with trailing zeros (10, 100), with an incomplete comparison (1231 starts and ends the same but is not a palindrome) or with a negative number.",
+      "fail_how_en": "Compare the whole text of the number with its reverse, and return `false` for any `n < 0`."
+    },
+    {
+      "id": "bulk",
+      "category": "Problem solving",
+      "title": "The three rules are right on every number of a whole range",
+      "points": 30,
+      "fail_why": "Alguna regla se equivoca con números que los ejemplos no cubren.",
+      "fail_how": "Prueba cada regla con todos los números de un rango pequeño en un `main` tuyo y compara con lo que esperas: los fallos se ven con pocos números.",
+      "fail_why_en": "A rule is wrong on numbers that the examples do not cover.",
+      "fail_how_en": "Try each rule on every number of a small range in a `main` of your own and compare with what you expect: the faults show up with a few numbers."
+    },
+    {
+      "id": "large",
+      "category": "Problem solving",
+      "title": "The prime rule stays fast and correct near Integer.MAX_VALUE",
+      "points": 30,
+      "fail_why": "El primo tarda demasiado o no termina cerca de `Integer.MAX_VALUE`: o pruebas demasiados divisores, o `i * i` se desborda en `int`.",
+      "fail_how": "Prueba divisores solo hasta la raíz cuadrada y haz la multiplicación en `long` (`(long) i * i <= n`), o declara el divisor como `long`.",
+      "fail_why_en": "The prime rule is too slow or never ends near `Integer.MAX_VALUE`: either you try too many divisors, or `i * i` overflows in `int`.",
+      "fail_how_en": "Try divisors only up to the square root and do the multiplication in `long` (`(long) i * i <= n`), or declare the divisor as `long`."
+    },
+    {
+      "id": "lambda",
+      "category": "Language knowledge",
+      "title": "The rules are written as lambda expressions",
+      "points": 30,
+      "fail_why": "La prueba espera lambdas (o referencias a métodos), no clases anónimas ni clases con nombre.",
+      "fail_how": "Cada método debe devolver una expresión con la forma `numero -> condicion` (o `numero -> { ...; return ...; }` si necesita varias instrucciones), o una referencia a un método (`Clase::metodo`).",
+      "fail_why_en": "The test expects lambdas (or method references), not anonymous classes or named classes.",
+      "fail_how_en": "Each method must return an expression shaped like `number -> condition` (or `number -> { ...; return ...; }` if it needs several statements), or a method reference (`Class::method`)."
+    }
+  ]
+}

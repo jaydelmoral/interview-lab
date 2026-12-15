@@ -10,6 +10,7 @@ from tests.e2e.harness import ROOT, BrowserCase
 from tests.e2e.test_catalog import GROUPS, group
 
 NEW = ["025-validate-arithmetic-results", "026-command-history-expansion", "027-brightest-point-on-street", "028-diagonal-bounce-until-corner"]
+RAFFLE = "029-raffle-ticket-rules"                                                                    # spec 0021: one more exercise that says where the idea was met
 LEVEL_RANK = {"easy": 0, "medium": 1, "hard": 2}
 LIGHT = {"es": {"easy": "🟢 Fácil", "medium": "🟡 Media", "hard": "🔴 Difícil", None: "⚪ Sin nivel"},
          "en": {"easy": "🟢 Easy", "medium": "🟡 Medium", "hard": "🔴 Hard", None: "⚪ No level"}}
@@ -120,7 +121,7 @@ class ListsInTheBrowser(BrowserCase):
         first = self.groups()[0][1][0]
         self.assertEqual("easy", by_id[first[0]]["difficulty"])                                      # the first one to practise is an easy one
 
-    def test_the_four_new_exercises_say_where_the_idea_was_seen_and_the_rest_say_original(self):
+    def test_the_exercises_met_on_a_platform_say_where_and_the_rest_say_original(self):
         self.language("en")
         self.practice()
         options = {value: text for _, group_options in self.groups() for value, text in group_options}
@@ -128,7 +129,8 @@ class ListsInTheBrowser(BrowserCase):
         for pid, light in zip(NEW, lights):
             self.assertTrue(options[pid].startswith(f"[{light}] "), options[pid])
             self.assertTrue(options[pid].endswith(" - CodeSignal"), options[pid])
-        others = [text for value, text in options.items() if value not in NEW and "Predict" not in text]
+        self.assertEqual("[🟢 Easy] Raffle Ticket Rules · 20 min - HackerRank", options[RAFFLE])                    # spec 0021
+        others = [text for value, text in options.items() if value not in NEW and value != RAFFLE and "Predict" not in text]
         self.assertTrue(all(t.endswith(" - Original") for t in others))
 
     def test_a_change_of_language_draws_the_list_again_and_keeps_the_exercise(self):

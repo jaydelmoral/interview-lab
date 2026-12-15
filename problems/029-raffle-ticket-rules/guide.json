@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "edge-cases",
+    "big-o"
+  ],
+  "hints": [
+    {
+      "es": "Una lambda es la forma corta de escribir el único método de una interfaz funcional: `numero -> expresion`. ¿Qué debe devolver `accepts` en cada regla, `true` o `false`? Empieza por la más sencilla, la de los impares.",
+      "en": "A lambda is the short way to write the single method of a functional interface: `number -> expression`. What must `accepts` return in each rule, `true` or `false`? Start with the simplest one, the odd numbers."
+    },
+    {
+      "es": "Impar: mira el residuo de dividir entre 2, pero en Java `-3 % 2` vale `-1`, no `1`; compara contra 0. Primo: ningún número menor que 2 lo es y basta probar divisores hasta la raíz cuadrada, incluida. Palíndromo: convierte el número en texto y compáralo con su reverso; un negativo nunca lo es.",
+      "en": "Odd: look at the remainder of dividing by 2, but in Java `-3 % 2` is `-1`, not `1`; compare it with 0. Prime: no number below 2 is, and it is enough to try divisors up to the square root, included. Palindrome: turn the number into text and compare it with its reverse; a negative number never is one."
+    },
+    {
+      "es": "Cerca de `Integer.MAX_VALUE`, `i * i <= n` con un `int i` se desborda y el ciclo no termina a tiempo: haz esa multiplicación con `long`. Cuando una lambda necesita varias instrucciones, usa llaves y `return`: `numero -> { ...; return ...; }`.",
+      "en": "Near `Integer.MAX_VALUE`, `i * i <= n` with an `int i` overflows and the loop does not end in time: do that multiplication in `long`. When a lambda needs several statements, use braces and `return`: `number -> { ...; return ...; }`."
+    }
+  ],
+  "approach": {
+    "es": "Tres lambdas independientes.\n\n**Impar:** `n % 2 != 0`. El resto conserva el signo del dividendo (`-3 % 2 == -1`), por eso se compara con 0 y no con 1.\n\n**Primo:** `false` si `n < 2`; si no, se prueban los divisores `d = 2, 3, …` mientras `d * d <= n`, con `d` de tipo `long` para que el producto no se desborde cerca de `Integer.MAX_VALUE`; el primero que divide a `n` lo vuelve compuesto.\n\n**Palíndromo:** un negativo nunca lo es; el resto se convierte a texto y se compara con su reverso.\n\nEl JDK ya trae `IntPredicate` (`boolean test(int)`), con la misma forma que `TicketRule`: aquí la interfaz viene dada para que el ejercicio se centre en escribir y devolver lambdas.",
+    "en": "Three independent lambdas.\n\n**Odd:** `n % 2 != 0`. The remainder keeps the sign of the dividend (`-3 % 2 == -1`), so it is compared with 0, not with 1.\n\n**Prime:** `false` if `n < 2`; otherwise try the divisors `d = 2, 3, …` while `d * d <= n`, with `d` a `long` so that the product cannot overflow near `Integer.MAX_VALUE`; the first one that divides `n` makes it composite.\n\n**Palindrome:** a negative number never is one; otherwise turn it into text and compare it with its reverse.\n\nThe JDK already has `IntPredicate` (`boolean test(int)`), shaped like `TicketRule`: here the interface is given so that the exercise is about writing and returning lambdas."
+  },
+  "complexity": {
+    "es": "Tiempo: impar O(1), primo O(√n), palíndromo O(d) con d dígitos (a lo más 10) · espacio O(1), O(d) por el texto",
+    "en": "Time: odd O(1), prime O(√n), palindrome O(d) for d digits (at most 10) · space O(1), O(d) for the text"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-15"
+  }
+}
