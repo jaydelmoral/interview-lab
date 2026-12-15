@@ -31,7 +31,7 @@ Without a tag the workflow **only builds** the image for both platforms: no push
 - **A published version has a bug:** do not rewrite or delete it, publish `1.2.1` (and move `latest` by publishing it).
 
 ## The MCP package (`interview-lab-mcp`, tags `mcp-vX.Y.Z`)
-The package has its own version, changelog and tags (spec 0019, ADR-0041). A tag `mcp-v0.1.0` runs `.github/workflows/release-mcp.yml`: `checks` → `publish-pypi` (waits for your approval) → `publish-registry`. The app's `v*` tags never run it and these never run the app's. **Nothing here has been published yet**: the first release needs the setup below, and your word for the tag.
+The package has its own version, changelog and tags (spec 0019, ADR-0041). A tag `mcp-v0.1.0` runs `.github/workflows/release-mcp.yml`: `checks` → `publish-pypi` (waits for your approval) → `publish-registry`. The app's `v*` tags never run it and these never run the app's. Every release needs your word for the tag and your approval of the upload; the first one also needed the setup below, done once (`0.1.0` went out on 2026-12-14).
 
 ### One-time setup (the owner, on the web)
 1. **PyPI and TestPyPI accounts**, each with two-factor authentication (they are two separate sites and accounts).
@@ -40,24 +40,29 @@ The package has its own version, changelog and tags (spec 0019, ADR-0041). A tag
 4. **The licence of the package** confirmed before the first upload (it is `AGPL-3.0-only`, as the app, with the commercial licence; a file that PyPI shows forever).
 
 ### The rehearsal on TestPyPI (before the first release, and after any change to the workflow)
-Actions → *release-mcp* → *Run workflow* → the branch you want, **target = testpypi**. It builds, checks and uploads to test.pypi.org. Then, in a clean virtual environment:
+Actions → *release-mcp* → *Run workflow* → the branch you want, **target = testpypi**. It builds, checks and uploads to test.pypi.org. Then, in a clean virtual environment, download the wheel **alone** from TestPyPI and install it with its dependencies from the real index:
 ```bash
-python3 -m venv /tmp/rehearsal && /tmp/rehearsal/bin/pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ interview-lab-mcp==0.1.0
+python3 -m venv /tmp/rehearsal
+/tmp/rehearsal/bin/pip download --no-deps --only-binary=:all: --index-url https://test.pypi.org/simple/ --dest /tmp/rehearsal-wheel interview-lab-mcp==0.1.0
+sha256sum /tmp/rehearsal-wheel/*.whl            # the same as on the file's page in TestPyPI
+/tmp/rehearsal/bin/pip install --only-binary=:all: /tmp/rehearsal-wheel/interview_lab_mcp-0.1.0-py3-none-any.whl
 /tmp/rehearsal/bin/interview-lab-mcp --version
 /tmp/rehearsal/bin/interview-lab-mcp --check     # with the app running
 ```
+Do not add `--extra-index-url https://pypi.org/simple/` to get the dependencies in the same command: anyone can upload any name to TestPyPI, and pip takes the highest version it finds in either index, so a package there with the name of a dependency could be installed instead of the real one.
 TestPyPI never takes the same file twice, so the workflow skips what is there; to rehearse again with a change, raise the version.
 
 ### Cutting a release
 1. **`main` is ready:** the CI of `main` and the *release-mcp* checks green, and the rehearsal done.
-2. **The release commit**, in one commit: the section of `mcp-server/CHANGELOG.md` gets its date (`## [0.1.0] - YYYY-MM-DD`); `__version__` in `mcp-server/src/interview_lab_mcp/__init__.py`, the two versions in `mcp-server/server.json` (the entry and its package) and the version in the changelog agree; and, **for the first release only**, the notice *Not on PyPI yet* disappears from `mcp-server/README.md` and the sentence *not on PyPI yet* from `docs/MCP.md` (and the recipes there switch to the one-line forms). `tests/test_mcp_package_checks.py` fails when any of these disagree, or when the notice outlives the date, or the date comes without removing it.
-3. **Tag that commit and push the tag, once you have decided to publish:**
+2. **The release commit**, in one commit, **on a branch from `main`** with its CI green and **not merged yet** (the documentation of `main` cannot say the package is on PyPI before it is, ADR-0041): the section of `mcp-server/CHANGELOG.md` gets its date (`## [0.1.0] - YYYY-MM-DD`, the day you tag: PyPI shows the upload in UTC, which can be the next day); `__version__` in `mcp-server/src/interview_lab_mcp/__init__.py`, the two versions in `mcp-server/server.json` (the entry and its package) and the version in the changelog agree; and, **for the first release only**, the notice *Not on PyPI yet* disappears from `mcp-server/README.md` and the sentence *not on PyPI yet* from `docs/MCP.md` (and the recipes there switch to the one-line forms). `tests/test_mcp_package_checks.py` fails when any of these disagree, or when the notice outlives the date, or the date comes without removing it.
+3. **Tag that commit (the branch's, before any merge) and push the tag, once you have decided to publish:**
    ```bash
    git tag -a mcp-v0.1.0 -m "interview-lab-mcp 0.1.0"
    git push origin mcp-v0.1.0
    ```
 4. **Watch the run** (Actions → *release-mcp*). `checks` first; then `publish-pypi` stops and asks you to **approve** it (the yellow *Review deployments* button); then `publish-registry`.
 5. **Check the result:** `uvx interview-lab-mcp --version` on a machine that has never seen it; the project page on PyPI shows the README, the links and the licence; and the registry lists it: `curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.jaydelmoral/interview-lab"`. Then run the recipes of `docs/MCP.md` again from the published package, in a clean user account, and write what happened in the *Result* of spec 0019.
+6. **Merge the branch into `main`** (fast-forward) now that PyPI serves the version: the documentation of `main` then says what is true.
 
 ### The registry publisher
 `publish-registry` downloads `mcp-publisher` at the exact version of `MCP_PUBLISHER_VERSION` in the workflow, verifies it with cosign against the identity of its own release workflow, and only then runs it (`validate`, `login github-oidc`, `publish`). **Never "the latest".** The registry is a preview, so this is the job most likely to need a change: when you try `mcp-publisher` by hand (for example `mcp-publisher validate` in `mcp-server/`), use the same version as the pin, and move the pin and your hand together. If the job fails after PyPI took the upload, run the same three commands by hand from `mcp-server/` (`mcp-publisher login github` opens a code you type in your browser): the package is already out, and re-running the failed job is also safe, because the registry takes a version only once.

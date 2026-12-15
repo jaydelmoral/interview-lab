@@ -22,7 +22,7 @@ uvx interview-lab-mcp --check
 
 `--check` says whether your Interview Lab answers and what it found, then exits. When it says `OK`, connect an assistant.
 
-**What was tried.** The server is tested from end to end with the protocol's own client, over stdio, against a real app (`tests/mcp/`). The recipes below were written from each assistant's own documentation and are marked *should work, not tried* until somebody has run them inside that assistant; the first run of each goes into the *Result* of [spec 0018](specs/0018-mcp-server.md). If one does not work for you, that is a bug: please open an issue.
+**What was tried.** The server is tested from end to end with the protocol's own client, over stdio, against a real app (`tests/mcp/`), and the published package was run with `uvx interview-lab-mcp` (`--version` and `--check`, against a real app) from an empty folder on 2026-12-14 ([spec 0019](specs/0019-publish-mcp-server.md)). The recipes below were written from each assistant's own documentation and are marked *should work, not tried* until somebody has run them inside that assistant; the first run of each goes into the *Result* of [spec 0018](specs/0018-mcp-server.md). If one does not work for you, that is a bug: please open an issue.
 
 ### Claude Code (*should work, not tried*)
 ```bash
