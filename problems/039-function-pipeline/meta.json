@@ -1,0 +1,89 @@
+{
+  "id": "039-function-pipeline",
+  "title": "Function Pipeline",
+  "class": "Solution",
+  "signature": "static Function<Integer, Integer> toFunction(String step); static int runPipeline(int start, List<String> steps)",
+  "time_limit_min": 25,
+  "module": "coding",
+  "level": "mid",
+  "language": "java",
+  "min_java": 17,
+  "domain": "pricing",
+  "tags": [
+    "lambdas",
+    "function",
+    "andThen",
+    "reduce",
+    "factory-methods"
+  ],
+  "timeout_ms": 3000,
+  "static_checks": {
+    "combine": "andThen|compose"
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original",
+  "tests": [
+    {
+      "id": "small",
+      "category": "Problem solving",
+      "title": "The five kinds of step and the statement's examples",
+      "points": 50,
+      "sample": true,
+      "fail_why": "Algún paso no hace lo que dice la lista, `toFunction` devuelve `null` en lugar de una lambda, o `runPipeline` no da los resultados de los ejemplos.",
+      "fail_how": "`toFunction` separa el paso con `split(\" \")` y devuelve una lambda distinta en cada caso del `switch`. `runPipeline` combina todas las funciones y las aplica a `start`.",
+      "fail_why_en": "A step does not do what the list says, `toFunction` returns `null` instead of a lambda, or `runPipeline` does not give the results of the examples.",
+      "fail_how_en": "`toFunction` splits the step with `split(\" \")` and returns a different lambda in each `case` of the `switch`. `runPipeline` combines all the functions and applies them to `start`."
+    },
+    {
+      "id": "order",
+      "category": "Problem solving",
+      "title": "The order of the steps matters and is the order given",
+      "points": 40,
+      "fail_why": "Los pasos se aplican en otro orden: `[\"MUL 2\", \"ADD 1\"]` y `[\"ADD 1\", \"MUL 2\"]` deben dar resultados distintos (11 y 12 con `start = 5`).",
+      "fail_how": "`f.andThen(g)` aplica primero `f` y después `g`. `f.compose(g)` hace lo contrario: es el error más común en este ejercicio. Combina con `reduce(Function.identity(), Function::andThen)`.",
+      "fail_why_en": "The steps are applied in another order: `[\"MUL 2\", \"ADD 1\"]` and `[\"ADD 1\", \"MUL 2\"]` must give different results (11 and 12 with `start = 5`).",
+      "fail_how_en": "`f.andThen(g)` applies `f` first and then `g`. `f.compose(g)` does the opposite: it is the most common mistake in this exercise. Combine with `reduce(Function.identity(), Function::andThen)`."
+    },
+    {
+      "id": "empty",
+      "category": "Reliability",
+      "title": "With no steps, runPipeline returns start",
+      "points": 20,
+      "fail_why": "Con una lista de pasos vacía no devuelves `start`: devuelves 0, lanzas `NoSuchElementException` (un `Optional.get()` sin valor) o fallas con otra excepción.",
+      "fail_how": "El valor inicial de `reduce` debe ser `Function.identity()`, la función que devuelve lo que recibe: con cero pasos queda esa función y `start` no cambia.",
+      "fail_why_en": "With an empty list of steps you do not return `start`: you return 0, throw `NoSuchElementException` (an `Optional.get()` with no value) or fail with another exception.",
+      "fail_how_en": "The initial value of `reduce` must be `Function.identity()`, the function that returns what it receives: with zero steps that function remains and `start` does not change."
+    },
+    {
+      "id": "negatives",
+      "category": "Reliability",
+      "title": "Negative values and subtraction in the right direction",
+      "points": 20,
+      "fail_why": "Con valores negativos el resultado es incorrecto: restas al revés (`n - x` en lugar de `x - n`), `NEG` no cambia el signo, o `SQUARE` pierde el signo de la base.",
+      "fail_how": "`SUB n` es `x - n`. `NEG` es `-x`. Revisa a mano `10, [\"SUB 15\"]`: da `-5`, no `5`.",
+      "fail_why_en": "With negative values the result is wrong: you subtract the wrong way round (`n - x` instead of `x - n`), `NEG` does not flip the sign, or `SQUARE` loses the sign of its base.",
+      "fail_how_en": "`SUB n` is `x - n`. `NEG` is `-x`. Check `10, [\"SUB 15\"]` by hand: it gives `-5`, not `5`."
+    },
+    {
+      "id": "unknown_step",
+      "category": "Reliability",
+      "title": "An unknown step throws IllegalArgumentException",
+      "points": 20,
+      "fail_why": "Un paso desconocido se ignora, se trata como la identidad, o lanza otra excepción.",
+      "fail_how": "En el `default` del `switch` lanza `new IllegalArgumentException(...)`. `toFunction` lo lanza al crear la función, y `runPipeline` también porque llama a `toFunction` con cada paso.",
+      "fail_why_en": "An unknown step is ignored, treated as the identity, or throws another exception.",
+      "fail_how_en": "In the `default` branch of the `switch` throw `new IllegalArgumentException(...)`. `toFunction` throws it when it creates the function, and so does `runPipeline` because it calls `toFunction` with each step."
+    },
+    {
+      "id": "combine",
+      "category": "Language knowledge",
+      "title": "The steps are combined into one function with andThen (or compose)",
+      "points": 40,
+      "fail_why": "La prueba espera que los pasos se combinen en una sola función con `andThen` (o con `compose` en el orden correcto), no que se apliquen uno a uno en un ciclo.",
+      "fail_how": "`steps.stream().map(Solution::toFunction).reduce(Function.identity(), Function::andThen)` da una sola función; después `apply(start)`.",
+      "fail_why_en": "The test expects the steps to be combined into a single function with `andThen` (or with `compose` in the right order), not applied one by one in a loop.",
+      "fail_how_en": "`steps.stream().map(Solution::toFunction).reduce(Function.identity(), Function::andThen)` gives a single function; then `apply(start)`."
+    }
+  ]
+}

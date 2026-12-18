@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "streams",
+    "edge-cases"
+  ],
+  "hints": [
+    {
+      "es": "`toFunction` es una fábrica, como la de las reglas de contraseña: separa el paso con `split(\" \")` y devuelve una lambda distinta en cada `case` del `switch`. El `default` lanza `IllegalArgumentException`.",
+      "en": "`toFunction` is a factory, like the one for the password rules: split the step with `split(\" \")` and return a different lambda in each `case` of the `switch`. The `default` throws `IllegalArgumentException`."
+    },
+    {
+      "es": "`f.andThen(g)` crea una función que aplica primero `f` y después `g`. `f.compose(g)` hace lo contrario, y es el error más común en este ejercicio: los pasos se aplicarían al revés.",
+      "en": "`f.andThen(g)` creates a function that applies `f` first and then `g`. `f.compose(g)` does the opposite, and it is the most common mistake in this exercise: the steps would be applied backwards."
+    },
+    {
+      "es": "Combina todo con `reduce(Function.identity(), Function::andThen)`. `Function.identity()` es la función que devuelve lo mismo que recibe, y cubre el caso sin pasos: queda la identidad y `start` no cambia.",
+      "en": "Combine everything with `reduce(Function.identity(), Function::andThen)`. `Function.identity()` is the function that returns what it receives, and it covers the case with no steps: the identity remains and `start` does not change."
+    }
+  ],
+  "approach": {
+    "es": "Una función por paso y una sola función para toda la secuencia.\n\n**toFunction:** el paso se separa en su nombre y su número. Un `switch` sobre el nombre devuelve la lambda de cada caso: `x -> x + n`, `x - n`, `x * n`, `x * x` y `-x`. Cualquier otro nombre lanza `IllegalArgumentException`.\n\n**runPipeline:** cada paso se convierte con `toFunction` y las funciones se combinan con `reduce(Function.identity(), Function::andThen)`. `andThen` aplica la función de la izquierda primero, así que el orden dado se respeta; la identidad como valor inicial hace que, sin pasos, el resultado sea `start`. Al final se aplica la función combinada una sola vez.\n\nLa ventaja de combinar en una sola función es que la secuencia se puede construir una vez y aplicar a muchos valores.",
+    "en": "One function per step and a single function for the whole sequence.\n\n**toFunction:** the step is split into its name and its number. A `switch` on the name returns the lambda of each case: `x -> x + n`, `x - n`, `x * n`, `x * x` and `-x`. Any other name throws `IllegalArgumentException`.\n\n**runPipeline:** each step is converted with `toFunction` and the functions are combined with `reduce(Function.identity(), Function::andThen)`. `andThen` applies the left function first, so the given order is respected; the identity as initial value makes the result `start` when there are no steps. At the end the combined function is applied once.\n\nThe benefit of combining into a single function is that the sequence can be built once and applied to many values."
+  },
+  "complexity": {
+    "es": "Tiempo: O(s) para armar la función con s pasos y O(s) para aplicarla · espacio O(s) por las funciones encadenadas",
+    "en": "Time: O(s) to build the function with s steps and O(s) to apply it · space O(s) for the chained functions"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-18"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "streams",
+    "hash-map"
+  ],
+  "hints": [
+    {
+      "es": "`groupingBy` acepta tres argumentos: la clave (aquí la inicial en minúscula), una fábrica de mapa (`TreeMap::new`, para que salga ordenado) y un colector que se aplica a cada grupo.",
+      "en": "`groupingBy` takes three arguments: the key (here the lower-case initial), a map factory (`TreeMap::new`, so that it comes out ordered) and a collector applied to each group."
+    },
+    {
+      "es": "`Collectors.maxBy(Comparator.comparingInt(String::length))` da la palabra más larga de cada grupo y, en un empate, conserva la primera. Las cadenas vacías hay que quitarlas antes: `charAt(0)` fallaría con ellas.",
+      "en": "`Collectors.maxBy(Comparator.comparingInt(String::length))` gives the longest word of each group and, on a tie, keeps the first one. The empty strings must be removed first: `charAt(0)` would fail on them."
+    },
+    {
+      "es": "`maxBy` devuelve un `Optional`. Envuélvelo en `Collectors.collectingAndThen(..., Optional::get)` para que el mapa tenga `String` y no `Optional<String>`. El `get` es seguro: un grupo nunca está vacío.",
+      "en": "`maxBy` returns an `Optional`. Wrap it in `Collectors.collectingAndThen(..., Optional::get)` so that the map holds `String` and not `Optional<String>`. The `get` is safe: a group is never empty."
+    }
+  ],
+  "approach": {
+    "es": "Una sola pasada con un colector compuesto.\n\n**Filtro:** se descartan las cadenas vacías.\n\n**Agrupar:** `groupingBy` clasifica cada palabra por su inicial en minúscula (`Character.toLowerCase(w.charAt(0))`), pero guarda la palabra tal como venía. Como fábrica del mapa se usa `TreeMap::new` y el resultado sale ordenado por inicial.\n\n**Elegir en cada grupo:** `maxBy(comparingInt(String::length))` se queda con la más larga y, si dos empatan, con la primera en aparecer. Como `maxBy` devuelve un `Optional`, `collectingAndThen(..., Optional::get)` lo convierte en la palabra misma (un grupo nunca está vacío).",
+    "en": "A single pass with a composed collector.\n\n**Filter:** the empty strings are dropped.\n\n**Group:** `groupingBy` classifies each word by its lower-case initial (`Character.toLowerCase(w.charAt(0))`) but keeps the word as it came. `TreeMap::new` is the map factory, so the result comes out ordered by initial.\n\n**Pick in each group:** `maxBy(comparingInt(String::length))` keeps the longest and, if two tie, the first one to appear. Since `maxBy` returns an `Optional`, `collectingAndThen(..., Optional::get)` turns it into the word itself (a group is never empty)."
+  },
+  "complexity": {
+    "es": "Tiempo: O(n) para n palabras, más O(k log k) por mantener k iniciales ordenadas (k ≤ el alfabeto) · espacio O(k)",
+    "en": "Time: O(n) for n words, plus O(k log k) to keep k initials ordered (k ≤ the alphabet) · space O(k)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-18"
+  }
+}

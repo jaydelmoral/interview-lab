@@ -48,7 +48,9 @@ class PlatformInTheListTest(unittest.TestCase):
             self.assertIsInstance(p["platform"], str, pid)
 
     def test_the_exercises_met_on_a_platform_say_where_and_none_of_the_others_does(self):
-        labelled = {**{pid: "CodeSignal" for pid in NEW}, "029-raffle-ticket-rules": "HackerRank"}          # the four of spec 0017 and the one of spec 0021
+        labelled = {**{pid: "CodeSignal" for pid in NEW}, "029-raffle-ticket-rules": "HackerRank",                # the four of spec 0017 and the one of spec 0021
+                    "030-number-check-factories": "HackerRank", "031-operator-table-with-lambdas": "CodeSignal",           # four of the ten of spec 0022 (the others say nothing)
+                    "032-top-customer-by-successful-spend": "CodeInterview", "033-customer-spend-ranking": "CodeInterview"}
         self.assertEqual(labelled, {pid: p["platform"] for pid, p in self.listed().items() if p["platform"]})
 
     def test_an_exercise_of_your_own_can_say_it_too_and_a_bad_value_is_ignored(self):

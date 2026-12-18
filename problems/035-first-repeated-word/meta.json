@@ -1,0 +1,89 @@
+{
+  "id": "035-first-repeated-word",
+  "title": "First Repeated Word",
+  "class": "Solution",
+  "signature": "static String firstRepeatedWord(String text)",
+  "time_limit_min": 15,
+  "module": "coding",
+  "level": "jr",
+  "language": "java",
+  "min_java": 17,
+  "domain": "support",
+  "tags": [
+    "streams",
+    "filter",
+    "findFirst",
+    "hashset",
+    "optional"
+  ],
+  "timeout_ms": 3000,
+  "static_checks": {
+    "find_first": "findFirst"
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original",
+  "tests": [
+    {
+      "id": "small",
+      "category": "Problem solving",
+      "title": "The statement's examples",
+      "points": 50,
+      "sample": true,
+      "fail_why": "El resultado no coincide con los ejemplos del enunciado: no se ignoran las mayúsculas, se devuelve la palabra equivocada, o se devuelve `null` en lugar de `\"\"` cuando nada se repite.",
+      "fail_how": "Pasa el texto a minúsculas, sepáralo en palabras y recorre con un `Set`: la primera palabra que `Set.add` rechaza es la primera repetida. Si no hay ninguna, devuelve `\"\"`.",
+      "fail_why_en": "The result does not match the statement's examples: case is not ignored, the wrong word is returned, or `null` is returned instead of `\"\"` when nothing repeats.",
+      "fail_how_en": "Lower-case the text, split it into words and walk it with a `Set`: the first word that `Set.add` rejects is the first repeated one. If there is none, return `\"\"`."
+    },
+    {
+      "id": "second_occurrence",
+      "category": "Problem solving",
+      "title": "It is the word whose second appearance comes first, not the first word that repeats",
+      "points": 40,
+      "fail_why": "Devuelves la primera palabra del texto que se repite en algún lugar (en `\"a b b a\"`, la `a`) en lugar de la palabra cuya **segunda aparición** llega antes (la `b`).",
+      "fail_how": "Recorre las palabras en orden y detente en la primera que ya habías visto: esa es la que completa antes su repetición.",
+      "fail_why_en": "You return the first word of the text that repeats somewhere (in `\"a b b a\"`, the `a`) instead of the word whose **second appearance** comes first (the `b`).",
+      "fail_how_en": "Walk the words in order and stop at the first one you had already seen: that is the one that completes its repetition first."
+    },
+    {
+      "id": "large",
+      "category": "Problem solving",
+      "title": "A text of 1,000,000 characters is searched in reasonable time",
+      "points": 40,
+      "fail_why": "La solución tarda demasiado con unas 200 000 palabras: probablemente compara cada palabra con todas las anteriores (`List.contains`).",
+      "fail_how": "Usa un `HashSet`: `add` y `contains` cuestan O(1), así que una sola pasada basta.",
+      "fail_why_en": "The solution is too slow with about 200,000 words: it probably compares each word with all the previous ones (`List.contains`).",
+      "fail_how_en": "Use a `HashSet`: `add` and `contains` cost O(1), so a single pass is enough."
+    },
+    {
+      "id": "null_blank",
+      "category": "Reliability",
+      "title": "null, an empty text and a text of spaces give an empty string",
+      "points": 30,
+      "fail_why": "Con `null` lanzas `NullPointerException`, o con `\"\"` y `\"   \"` devuelves otra cosa que una cadena vacía.",
+      "fail_how": "Empieza con `if (text == null || text.isBlank()) return \"\";`.",
+      "fail_why_en": "With `null` you throw `NullPointerException`, or with `\"\"` and `\"   \"` you return something other than an empty string.",
+      "fail_how_en": "Start with `if (text == null || text.isBlank()) return \"\";`."
+    },
+    {
+      "id": "spaces",
+      "category": "Reliability",
+      "title": "Several spaces between words, at the start and at the end, and the answer in lower case",
+      "points": 20,
+      "fail_why": "Con varios espacios seguidos aparecen \"palabras\" vacías que cuentan como repetidas, o la palabra se devuelve con las mayúsculas con que venía.",
+      "fail_how": "Quita los espacios de los extremos con `trim()` y separa con `split(\"\\\\s+\")` (uno o más espacios), no con `split(\" \")`. Pasa a minúsculas antes de comparar.",
+      "fail_why_en": "With several spaces in a row, empty \"words\" show up and count as repeated, or the word is returned with the upper case it had.",
+      "fail_how_en": "Remove the spaces at both ends with `trim()` and split with `split(\"\\\\s+\")` (one or more spaces), not with `split(\" \")`. Lower-case before comparing."
+    },
+    {
+      "id": "find_first",
+      "category": "Language knowledge",
+      "title": "It uses findFirst to stop at the first match",
+      "points": 20,
+      "fail_why": "La prueba espera un `Stream` que termine con `findFirst()` para cortar el recorrido en la primera palabra repetida.",
+      "fail_how": "Filtra con `.filter(w -> !seen.add(w))` y termina con `.findFirst().orElse(\"\")`. Ojo: ese filtro tiene un efecto secundario sobre `seen`, que solo es fiable en un `Stream` secuencial.",
+      "fail_why_en": "The test expects a `Stream` that ends with `findFirst()` to stop at the first repeated word.",
+      "fail_how_en": "Filter with `.filter(w -> !seen.add(w))` and end with `.findFirst().orElse(\"\")`. Careful: that filter has a side effect on `seen`, which is only reliable in a sequential `Stream`."
+    }
+  ]
+}

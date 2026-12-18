@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "hash-set",
+    "streams"
+  ],
+  "hints": [
+    {
+      "es": "Separa con `text.trim().toLowerCase().split(\"\\\\s+\")` y recorre las palabras con `Arrays.stream(...)`. Antes de eso, devuelve `\"\"` si el texto es `null` o está en blanco.",
+      "en": "Split with `text.trim().toLowerCase().split(\"\\\\s+\")` and walk the words with `Arrays.stream(...)`. Before that, return `\"\"` if the text is `null` or blank."
+    },
+    {
+      "es": "`Set.add` devuelve `false` si el elemento ya estaba. Por eso `filter(w -> !seen.add(w))` deja pasar exactamente las palabras que ya se habían visto, y la primera que pasa es la que completa antes su repetición.",
+      "en": "`Set.add` returns `false` if the element was already there. That is why `filter(w -> !seen.add(w))` lets through exactly the words that had already been seen, and the first one that passes is the one that completes its repetition first."
+    },
+    {
+      "es": "`findFirst()` se detiene en la primera palabra que pasa el filtro y no recorre el resto. Termina con `.orElse(\"\")` para el caso en que nada se repite.",
+      "en": "`findFirst()` stops at the first word that passes the filter and does not walk the rest. End with `.orElse(\"\")` for the case where nothing repeats."
+    }
+  ],
+  "approach": {
+    "es": "Una pasada con un conjunto de palabras ya vistas.\n\n**Casos vacíos:** `null` y texto en blanco devuelven `\"\"`.\n\n**Palabras:** se recorta el texto, se pasa a minúsculas y se separa por uno o más espacios (`split(\"\\\\s+\")`), así los espacios múltiples no producen palabras vacías.\n\n**Búsqueda:** `Set.add` devuelve `false` cuando la palabra ya estaba; `filter(w -> !seen.add(w))` deja pasar solo esas, y `findFirst()` toma la primera, que es la palabra cuya segunda aparición llega antes. `orElse(\"\")` cubre el caso en que nada se repite.\n\nNota: la lambda del `filter` tiene un efecto secundario sobre `seen`. Funciona porque el `Stream` es secuencial; con `parallelStream()` no sería fiable. Es un buen tema para comentar en una entrevista.",
+    "en": "A single pass with a set of words already seen.\n\n**Empty cases:** `null` and a blank text return `\"\"`.\n\n**Words:** the text is trimmed, lower-cased and split on one or more spaces (`split(\"\\\\s+\")`), so repeated spaces do not produce empty words.\n\n**Search:** `Set.add` returns `false` when the word was already there; `filter(w -> !seen.add(w))` lets only those through, and `findFirst()` takes the first one, which is the word whose second appearance comes first. `orElse(\"\")` covers the case where nothing repeats.\n\nNote: the lambda of the `filter` has a side effect on `seen`. It works because the `Stream` is sequential; with `parallelStream()` it would not be reliable. It is a good topic to mention in an interview."
+  },
+  "complexity": {
+    "es": "Tiempo: O(n) con n palabras (cada `add` es O(1) en promedio) · espacio O(n)",
+    "en": "Time: O(n) for n words (each `add` is O(1) on average) · space O(n)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-18"
+  }
+}

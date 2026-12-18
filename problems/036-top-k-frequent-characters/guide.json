@@ -1,0 +1,34 @@
+{
+  "concepts": [
+    "streams",
+    "sorting",
+    "hash-map"
+  ],
+  "hints": [
+    {
+      "es": "`s.chars()` da un `IntStream`. Filtra los espacios y conviértelos a `Character` con `mapToObj(c -> (char) c)`. Sin ese `(char)`, obtendrías números en lugar de caracteres.",
+      "en": "`s.chars()` gives an `IntStream`. Filter the spaces and convert to `Character` with `mapToObj(c -> (char) c)`. Without that `(char)` you would get numbers instead of characters."
+    },
+    {
+      "es": "Cuenta con `Collectors.groupingBy(Function.identity(), Collectors.counting())`: los valores del mapa son `Long`. Ordena las entradas por valor descendente y luego por clave.",
+      "en": "Count with `Collectors.groupingBy(Function.identity(), Collectors.counting())`: the values of the map are `Long`. Sort the entries by value descending and then by key."
+    },
+    {
+      "es": "Encadena `Map.Entry.<Character, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey())`, corta con `limit(k)` y termina con `.map(Map.Entry::getKey).toList()`. `limit` no falla si hay menos de `k` elementos.",
+      "en": "Chain `Map.Entry.<Character, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey())`, cut with `limit(k)` and end with `.map(Map.Entry::getKey).toList()`. `limit` does not fail if there are fewer than `k` elements."
+    }
+  ],
+  "approach": {
+    "es": "Contar, ordenar y cortar, todo en `Stream`.\n\n**Contar:** `s.chars()` recorre el texto una vez; se descartan los espacios, cada código se convierte en `Character` y `groupingBy(identity, counting())` arma un mapa de carácter a frecuencia. No se cambia a minúsculas.\n\n**Ordenar:** solo se ordenan los caracteres distintos (pocos). El comparador es la frecuencia de mayor a menor y, en empate, el carácter ascendente.\n\n**Cortar:** `limit(k)` se queda con los `k` primeros y no falla si hay menos. Se devuelven solo las claves.\n\nEl texto se recorre una vez; ordenar lo distinto cuesta poco, aunque el texto tenga un millón de caracteres.",
+    "en": "Count, sort and cut, all in a `Stream`.\n\n**Count:** `s.chars()` walks the text once; the spaces are dropped, each code becomes a `Character` and `groupingBy(identity, counting())` builds a map from character to frequency. Nothing is lower-cased.\n\n**Sort:** only the distinct characters (few) are sorted. The comparator is frequency from highest to lowest and, on a tie, the character ascending.\n\n**Cut:** `limit(k)` keeps the first `k` and does not fail if there are fewer. Only the keys are returned.\n\nThe text is walked once; sorting the distinct characters costs little even with a million characters."
+  },
+  "complexity": {
+    "es": "Tiempo: O(n) para contar y O(d log d) para ordenar d caracteres distintos · espacio O(d)",
+    "en": "Time: O(n) to count and O(d log d) to sort d distinct characters · space O(d)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-18"
+  }
+}

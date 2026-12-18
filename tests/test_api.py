@@ -131,7 +131,7 @@ class ApiTest(unittest.TestCase):
     def test_practice_flow(self):
         s, lst = self.c.get("/api/problems")
         self.assertEqual(200, s)
-        self.assertEqual(30, len([p for p in lst if p["language"] == "java" and not p["multi"]]))      # the other exercises live in simulations (the four of spec 0017 and the one of spec 0021 included)
+        self.assertEqual(40, len([p for p in lst if p["language"] == "java" and not p["multi"]]))      # the other exercises live in simulations (the four of spec 0017, the one of spec 0021 and the ten of spec 0022 included)
         s, p = self.c.get("/api/problems/003-gift-card-pair?lang=en")
         self.assertTrue(p["statement_es"] and p["starter"])
         s, rep = self.c.post("/api/grade", {"problem": "003-gift-card-pair", "code": "class Solution {}", "lang": "en"})

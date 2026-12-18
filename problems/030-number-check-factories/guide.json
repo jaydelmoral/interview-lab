@@ -1,0 +1,32 @@
+{
+  "concepts": [
+    "edge-cases"
+  ],
+  "hints": [
+    {
+      "es": "Cada método devuelve algo con la forma `n -> (expresión booleana)`. El método no recibe el número: solo fabrica la función que lo revisará después.",
+      "en": "Each method returns something shaped like `n -> (boolean expression)`. The method does not receive the number: it only builds the function that will check it later."
+    },
+    {
+      "es": "Para el cuadrado perfecto calcula `r = (long) Math.sqrt(n)` y revisa `r * r == n` o `(r + 1) * (r + 1) == n`: así cubres el redondeo del `double` y evitas el desbordamiento. Para los pares, en Java `-3 % 2` vale `-1`: compara contra 0, nunca contra 1.",
+      "en": "For the perfect square, compute `r = (long) Math.sqrt(n)` and check `r * r == n` or `(r + 1) * (r + 1) == n`: that covers the rounding of the `double` and avoids overflow. For even numbers, in Java `-3 % 2` is `-1`: compare with 0, never with 1."
+    },
+    {
+      "es": "Para los dígitos usa `String.valueOf(Math.abs((long) n))` y compara `s.chars().distinct().count()` con `s.length()`. El cast a `long` evita el problema de `Math.abs(Integer.MIN_VALUE)`, que sigue siendo negativo. En `runChecks`, un `switch` sobre el tipo y un `default` que lance `IllegalArgumentException`.",
+      "en": "For the digits use `String.valueOf(Math.abs((long) n))` and compare `s.chars().distinct().count()` with `s.length()`. The cast to `long` avoids the problem of `Math.abs(Integer.MIN_VALUE)`, which is still negative. In `runChecks`, a `switch` on the type and a `default` that throws `IllegalArgumentException`."
+    }
+  ],
+  "approach": {
+    "es": "Tres lambdas pequeñas y un método que las usa.\n\n**Par:** `n % 2 == 0`. Funciona también con negativos (`-4 % 2 == 0`); se compara con 0 y no con 1, porque `-3 % 2` vale `-1`.\n\n**Cuadrado perfecto:** `false` si `n < 0`; si no, `raiz = (long) Math.sqrt(n)` y se acepta cuando `raiz * raiz == n` (probar también `raiz + 1` cubre el redondeo del `double`). El producto se hace en `long`: en `int` se desborda cerca de `Integer.MAX_VALUE`.\n\n**Dígitos distintos:** se convierte `Math.abs((long) n)` en texto y se compara la cantidad de caracteres distintos con su largo. El cast a `long` evita que `Math.abs(Integer.MIN_VALUE)` siga siendo negativo.\n\n**runChecks:** un `switch` sobre el tipo que llama a la fábrica correspondiente, toma su respuesta y elige la etiqueta; la rama `default` lanza `IllegalArgumentException`.",
+    "en": "Three small lambdas and a method that uses them.\n\n**Even:** `n % 2 == 0`. It works for negative numbers too (`-4 % 2 == 0`); compare with 0, not with 1, because `-3 % 2` is `-1`.\n\n**Perfect square:** `false` if `n < 0`; otherwise take `root = (long) Math.sqrt(n)` and accept when `root * root == n` (trying `root + 1` as well covers the rounding of the `double`). Do the product in `long`: in `int` it overflows near `Integer.MAX_VALUE`.\n\n**Distinct digits:** turn `Math.abs((long) n)` into text and compare the number of distinct characters with its length. The cast to `long` stops `Math.abs(Integer.MIN_VALUE)` from staying negative.\n\n**runChecks:** a `switch` on the type that calls the matching factory, takes its answer and picks the label; the `default` branch throws `IllegalArgumentException`."
+  },
+  "complexity": {
+    "es": "Tiempo: par O(1), cuadrado O(1), dígitos O(d) con d ≤ 10; runChecks O(q) · espacio O(1) por consulta",
+    "en": "Time: even O(1), square O(1), digits O(d) with d ≤ 10; runChecks O(q) · space O(1) per query"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-18"
+  }
+}

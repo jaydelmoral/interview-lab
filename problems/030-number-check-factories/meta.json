@@ -1,0 +1,89 @@
+{
+  "id": "030-number-check-factories",
+  "title": "Number Check Factories",
+  "class": "Solution",
+  "signature": "static NumberCheck isEven(); static NumberCheck isPerfectSquare(); static NumberCheck hasDistinctDigits(); static List<String> runChecks(int[][] queries)",
+  "time_limit_min": 15,
+  "module": "coding",
+  "level": "jr",
+  "language": "java",
+  "min_java": 17,
+  "domain": "documents",
+  "tags": [
+    "lambdas",
+    "functional-interface",
+    "factory-methods",
+    "switch"
+  ],
+  "timeout_ms": 3000,
+  "static_checks": {
+    "lambda": "(?<!\\w)(?!default\\b)[A-Za-z_]\\w*\\s*->|\\)\\s*->|::"
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original",
+  "platform": "HackerRank",
+  "tests": [
+    {
+      "id": "small",
+      "category": "Problem solving",
+      "title": "The three checks and runChecks answer the statement's examples",
+      "points": 50,
+      "sample": true,
+      "fail_why": "Alguna verificación falla con los ejemplos del enunciado, un método devuelve `null` en lugar de una lambda, o `runChecks` no devuelve las etiquetas esperadas.",
+      "fail_how": "Cada método debe hacer `return` de una lambda con la forma `n -> condicion`. En `runChecks` traduce cada consulta con su etiqueta: tipo 1 → EVEN/ODD, tipo 2 → SQUARE/NOT SQUARE, tipo 3 → DISTINCT/REPEATED.",
+      "fail_why_en": "A check fails on the statement's examples, a method returns `null` instead of a lambda, or `runChecks` does not return the expected labels.",
+      "fail_how_en": "Each method must return a lambda shaped like `n -> condition`. In `runChecks`, turn each query into its label: type 1 → EVEN/ODD, type 2 → SQUARE/NOT SQUARE, type 3 → DISTINCT/REPEATED."
+    },
+    {
+      "id": "big_square",
+      "category": "Problem solving",
+      "title": "The perfect-square check is exact near Integer.MAX_VALUE and fast over 92,000 queries",
+      "points": 40,
+      "fail_why": "Un cuadrado grande (como 46340², el mayor que cabe en un `int`) sale como no cuadrado, un número vecino sale como cuadrado, o la verificación es demasiado lenta.",
+      "fail_how": "Calcula `long raiz = (long) Math.sqrt(n)` y compara `raiz * raiz == n` en `long` (en `int` el producto se desborda). No pruebes todos los números hasta `n`: basta con la raíz.",
+      "fail_why_en": "A large square (like 46340², the largest that fits in an `int`) is reported as not a square, a neighbouring number is reported as a square, or the check is too slow.",
+      "fail_how_en": "Compute `long root = (long) Math.sqrt(n)` and compare `root * root == n` in `long` (in `int` the product overflows). Do not try every number up to `n`: the root is enough."
+    },
+    {
+      "id": "negatives",
+      "category": "Reliability",
+      "title": "Negative numbers: even or odd, never a square, and the sign is not a digit",
+      "points": 30,
+      "fail_why": "Probablemente usas `n % 2 == 1` para los impares (en Java `-3 % 2` vale `-1`), aceptas un negativo como cuadrado perfecto, o el signo te estorba al revisar los dígitos.",
+      "fail_how": "Pregunta `n % 2 == 0` para los pares. En el cuadrado devuelve `false` para todo `n < 0`. Para los dígitos trabaja con el valor absoluto en `long` (`Math.abs((long) n)`): así también funciona `Integer.MIN_VALUE`.",
+      "fail_why_en": "You probably use `n % 2 == 1` for odd numbers (in Java `-3 % 2` is `-1`), accept a negative number as a perfect square, or the sign gets in the way when you look at the digits.",
+      "fail_how_en": "Ask `n % 2 == 0` for even numbers. In the square check, return `false` for every `n < 0`. For the digits, work with the absolute value as a `long` (`Math.abs((long) n)`): that also works for `Integer.MIN_VALUE`."
+    },
+    {
+      "id": "zero",
+      "category": "Reliability",
+      "title": "Zero is even, a square and has distinct digits; no queries give an empty list",
+      "points": 20,
+      "fail_why": "El 0 no se trata como par, como cuadrado perfecto (0 = 0²) o como número de dígitos distintos, o una lista vacía de consultas falla.",
+      "fail_how": "Revisa los límites: `0 % 2 == 0`, `0 * 0 == 0` y el texto \"0\" tiene un solo dígito. Con cero consultas devuelve una lista vacía, no `null`.",
+      "fail_why_en": "Zero is not treated as even, as a perfect square (0 = 0²) or as a number with distinct digits, or an empty list of queries fails.",
+      "fail_how_en": "Check the limits: `0 % 2 == 0`, `0 * 0 == 0` and the text \"0\" has a single digit. With no queries, return an empty list, not `null`."
+    },
+    {
+      "id": "unknown_type",
+      "category": "Reliability",
+      "title": "A query type other than 1, 2 or 3 throws IllegalArgumentException",
+      "points": 20,
+      "fail_why": "Un tipo desconocido se ignora, produce una etiqueta inventada o lanza otra excepción.",
+      "fail_how": "En el `default` del `switch` lanza `new IllegalArgumentException(...)`. Debe lanzarse aunque antes haya consultas válidas.",
+      "fail_why_en": "An unknown type is ignored, produces a made-up label or throws another exception.",
+      "fail_how_en": "In the `default` branch of the `switch`, throw `new IllegalArgumentException(...)`. It must be thrown even when valid queries come before it."
+    },
+    {
+      "id": "lambda",
+      "category": "Language knowledge",
+      "title": "The checks are written as lambda expressions (or method references)",
+      "points": 40,
+      "fail_why": "La prueba espera lambdas o referencias a métodos, no clases anónimas ni clases con nombre. Las flechas de un `switch` no cuentan como lambdas.",
+      "fail_how": "Cada método debe devolver una expresión con la forma `n -> condicion` (o `n -> { ...; return ...; }` si necesita varias instrucciones), o una referencia como `Clase::metodo`.",
+      "fail_why_en": "The test expects lambdas or method references, not anonymous classes or named classes. The arrows of a `switch` do not count as lambdas.",
+      "fail_how_en": "Each method must return an expression shaped like `n -> condition` (or `n -> { ...; return ...; }` if it needs several statements), or a reference like `Class::method`."
+    }
+  ]
+}

@@ -11,6 +11,10 @@ from tests.e2e.test_catalog import GROUPS, group
 
 NEW = ["025-validate-arithmetic-results", "026-command-history-expansion", "027-brightest-point-on-street", "028-diagonal-bounce-until-corner"]
 RAFFLE = "029-raffle-ticket-rules"                                                                    # spec 0021: one more exercise that says where the idea was met
+SET22 = {"030-number-check-factories": "[🟢 Easy] Number Check Factories · 15 min - HackerRank",       # spec 0022: four of its ten exercises say it too (the other six are Original)
+         "031-operator-table-with-lambdas": "[🟢 Easy] Operator Table with Lambdas · 15 min - CodeSignal",
+         "032-top-customer-by-successful-spend": "[🟢 Easy] Top Customer by Successful Spend · 15 min - CodeInterview",
+         "033-customer-spend-ranking": "[🟡 Medium] Customer Spend Ranking · 20 min - CodeInterview"}
 LEVEL_RANK = {"easy": 0, "medium": 1, "hard": 2}
 LIGHT = {"es": {"easy": "🟢 Fácil", "medium": "🟡 Media", "hard": "🔴 Difícil", None: "⚪ Sin nivel"},
          "en": {"easy": "🟢 Easy", "medium": "🟡 Medium", "hard": "🔴 Hard", None: "⚪ No level"}}
@@ -130,7 +134,9 @@ class ListsInTheBrowser(BrowserCase):
             self.assertTrue(options[pid].startswith(f"[{light}] "), options[pid])
             self.assertTrue(options[pid].endswith(" - CodeSignal"), options[pid])
         self.assertEqual("[🟢 Easy] Raffle Ticket Rules · 20 min - HackerRank", options[RAFFLE])                    # spec 0021
-        others = [text for value, text in options.items() if value not in NEW and value != RAFFLE and "Predict" not in text]
+        for pid, text in SET22.items():                                                             # spec 0022
+            self.assertEqual(text, options[pid], pid)
+        others = [text for value, text in options.items() if value not in NEW and value != RAFFLE and value not in SET22 and "Predict" not in text]
         self.assertTrue(all(t.endswith(" - Original") for t in others))
 
     def test_a_change_of_language_draws_the_list_again_and_keeps_the_exercise(self):
@@ -251,7 +257,8 @@ class ListsInTheBrowser(BrowserCase):
         self.language("en")
         self.page.goto(self.base + "/catalog?q=codesignal")
         self.until("document.querySelectorAll('#catList .cat-row').length > 0", 20, "the list")
-        self.assertEqual(sorted(NEW), sorted(self.js("Array.from(document.querySelectorAll('#catList .cat-row')).map(r => r.dataset.id)")))
+        self.assertEqual(sorted(NEW + ["031-operator-table-with-lambdas"]),                           # the four of spec 0017 and the one of spec 0022 that says CodeSignal
+                         sorted(self.js("Array.from(document.querySelectorAll('#catList .cat-row')).map(r => r.dataset.id)")))
         meta = self.js("Array.from(document.querySelectorAll('#catList .cat-row')).map(r => [r.dataset.id, r.querySelector('.cat-meta').textContent])")
         by_id = {p["id"]: p for p in self.listed()}
         for pid, text in meta:

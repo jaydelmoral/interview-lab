@@ -1,0 +1,86 @@
+{
+  "id": "034-longest-word-per-initial",
+  "title": "Longest Word per Initial",
+  "class": "Solution",
+  "signature": "static Map<Character, String> longestByInitial(String[] words)",
+  "time_limit_min": 20,
+  "module": "coding",
+  "level": "mid",
+  "language": "java",
+  "min_java": 17,
+  "domain": "search",
+  "tags": [
+    "streams",
+    "groupingBy",
+    "maxBy",
+    "collectingAndThen",
+    "treemap"
+  ],
+  "timeout_ms": 3000,
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original",
+  "tests": [
+    {
+      "id": "small",
+      "category": "Problem solving",
+      "title": "The longest word of each initial in the statement's examples",
+      "points": 50,
+      "sample": true,
+      "fail_why": "El resultado no coincide con los ejemplos: falta una inicial, la palabra elegida no es la más larga, o en un empate no gana la primera.",
+      "fail_how": "Agrupa por la inicial en minúscula (`Character.toLowerCase(w.charAt(0))`) y elige en cada grupo la palabra más larga con `Collectors.maxBy(Comparator.comparingInt(String::length))`.",
+      "fail_why_en": "The result does not match the examples: an initial is missing, the chosen word is not the longest one, or on a tie the first one does not win.",
+      "fail_how_en": "Group by the lower-case initial (`Character.toLowerCase(w.charAt(0))`) and pick the longest word of each group with `Collectors.maxBy(Comparator.comparingInt(String::length))`."
+    },
+    {
+      "id": "mixed_case",
+      "category": "Problem solving",
+      "title": "Upper and lower case share an initial and the word comes back as written, also over 100,000 words",
+      "points": 40,
+      "fail_why": "La `s` y la `S` no se agrupan juntas, la clave sale en mayúscula, la palabra se devuelve cambiada (por ejemplo en minúsculas), o la solución tarda demasiado con 100 000 palabras.",
+      "fail_how": "Clasifica con `Character.toLowerCase(w.charAt(0))` pero conserva la palabra original, sin modificarla. Una sola pasada con `groupingBy` basta para 100 000 palabras.",
+      "fail_why_en": "`s` and `S` are not grouped together, the key comes out in upper case, the word comes back changed (for instance in lower case), or the solution is too slow with 100,000 words.",
+      "fail_how_en": "Classify with `Character.toLowerCase(w.charAt(0))` but keep the original word, unchanged. A single pass with `groupingBy` is enough for 100,000 words."
+    },
+    {
+      "id": "tie",
+      "category": "Reliability",
+      "title": "On a tie in length, the word that appears first wins",
+      "points": 40,
+      "fail_why": "En un empate de largo gana la última palabra en lugar de la primera, o una palabra más corta que llegó después reemplaza a la más larga.",
+      "fail_how": "`Collectors.maxBy(Comparator.comparingInt(String::length))` conserva la primera en un empate. Si usas `reduce` o `toMap`, reemplaza solo cuando la nueva sea **estrictamente** más larga (`>`, no `>=`).",
+      "fail_why_en": "On a tie in length the last word wins instead of the first, or a shorter word that arrived later replaces the longest one.",
+      "fail_how_en": "`Collectors.maxBy(Comparator.comparingInt(String::length))` keeps the first one on a tie. If you use `reduce` or `toMap`, replace only when the new word is **strictly** longer (`>`, not `>=`)."
+    },
+    {
+      "id": "empty",
+      "category": "Reliability",
+      "title": "No words, or only empty strings, give an empty map",
+      "points": 30,
+      "fail_why": "Con un arreglo vacío o con cadenas vacías fallas con una excepción (`charAt(0)` en una cadena vacía), devuelves `null` o una cadena vacía aparece en el resultado.",
+      "fail_how": "Filtra las cadenas vacías antes de agrupar (`.filter(w -> !w.isEmpty())`). Con un arreglo vacío el resultado es un mapa vacío.",
+      "fail_why_en": "With an empty array or with empty strings you fail with an exception (`charAt(0)` on an empty string), return `null`, or an empty string shows up in the result.",
+      "fail_how_en": "Filter the empty strings before grouping (`.filter(w -> !w.isEmpty())`). With an empty array the result is an empty map."
+    },
+    {
+      "id": "sorted",
+      "category": "Reliability",
+      "title": "The map comes out ordered by initial",
+      "points": 20,
+      "fail_why": "Las iniciales no salen en orden alfabético: el mapa de salida no es un mapa ordenado (un `HashMap` las devuelve en el orden de sus cubetas).",
+      "fail_how": "Pide un `TreeMap` como mapa de salida: `groupingBy(clasificador, TreeMap::new, colector)`.",
+      "fail_why_en": "The initials do not come out in alphabetical order: the output map is not an ordered map (a `HashMap` returns them in the order of its buckets).",
+      "fail_how_en": "Ask for a `TreeMap` as the output map: `groupingBy(classifier, TreeMap::new, collector)`."
+    },
+    {
+      "id": "values_are_strings",
+      "category": "Language knowledge",
+      "title": "The map holds the words themselves, not Optional values",
+      "points": 20,
+      "fail_why": "Los valores del mapa no son `String`: probablemente quedó un `Optional<String>` (`maxBy` devuelve un `Optional`).",
+      "fail_how": "Envuelve el colector: `Collectors.collectingAndThen(Collectors.maxBy(...), Optional::get)` saca la palabra del `Optional`.",
+      "fail_why_en": "The values of the map are not `String`: an `Optional<String>` was probably left in (`maxBy` returns an `Optional`).",
+      "fail_how_en": "Wrap the collector: `Collectors.collectingAndThen(Collectors.maxBy(...), Optional::get)` takes the word out of the `Optional`."
+    }
+  ]
+}

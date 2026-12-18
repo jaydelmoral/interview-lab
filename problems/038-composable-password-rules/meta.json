@@ -1,0 +1,89 @@
+{
+  "id": "038-composable-password-rules",
+  "title": "Composable Password Rules",
+  "class": "Solution",
+  "signature": "static Predicate<String> toPredicate(String rule); static List<String> validPasswords(List<String> candidates, List<String> rules)",
+  "time_limit_min": 25,
+  "module": "coding",
+  "level": "mid",
+  "language": "java",
+  "min_java": 17,
+  "domain": "identity",
+  "tags": [
+    "lambdas",
+    "predicate",
+    "predicate-and",
+    "reduce",
+    "factory-methods"
+  ],
+  "timeout_ms": 3000,
+  "static_checks": {
+    "combine": "Predicate::and|\\.and\\s*\\(|allMatch"
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original",
+  "tests": [
+    {
+      "id": "small",
+      "category": "Problem solving",
+      "title": "The four rules, alone and together, answer the statement's examples",
+      "points": 50,
+      "sample": true,
+      "fail_why": "Alguna regla falla con los ejemplos, `toPredicate` devuelve `null` en lugar de una lambda, o `validPasswords` no devuelve las contraseñas que cumplen **todas** las reglas.",
+      "fail_how": "`toPredicate` devuelve una lambda distinta según la regla; `validPasswords` convierte cada regla en un `Predicate` y las combina con `and`. Una contraseña es válida solo si cumple todas.",
+      "fail_why_en": "A rule fails on the examples, `toPredicate` returns `null` instead of a lambda, or `validPasswords` does not return the passwords that satisfy **all** the rules.",
+      "fail_how_en": "`toPredicate` returns a different lambda for each rule; `validPasswords` turns each rule into a `Predicate` and combines them with `and`. A password is valid only if it satisfies all of them."
+    },
+    {
+      "id": "min_len",
+      "category": "Problem solving",
+      "title": "MIN_LEN accepts the exact length, with any n from 0 to 100",
+      "points": 30,
+      "fail_why": "`MIN_LEN:n` falla en el límite (un largo igual a `n` debe cumplir la regla), con un `n` de dos o tres dígitos, o con `n = 0`.",
+      "fail_how": "Extrae `n` con `rule.substring(\"MIN_LEN:\".length())` y conviértelo con `Integer.parseInt`. La condición es `s.length() >= n`.",
+      "fail_why_en": "`MIN_LEN:n` fails at the limit (a length equal to `n` must satisfy the rule), with an `n` of two or three digits, or with `n = 0`.",
+      "fail_how_en": "Extract `n` with `rule.substring(\"MIN_LEN:\".length())` and convert it with `Integer.parseInt`. The condition is `s.length() >= n`."
+    },
+    {
+      "id": "large",
+      "category": "Problem solving",
+      "title": "100,000 candidates are validated in reasonable time",
+      "points": 40,
+      "fail_why": "El resultado es incorrecto con 100 000 candidatos, o la solución tarda demasiado: probablemente vuelve a interpretar las reglas para cada contraseña.",
+      "fail_how": "Convierte las reglas en un solo `Predicate` **una vez**, antes de filtrar, y úsalo en todo el `filter`.",
+      "fail_why_en": "The result is wrong with 100,000 candidates, or the solution is too slow: it probably interprets the rules again for each password.",
+      "fail_how_en": "Turn the rules into a single `Predicate` **once**, before filtering, and use it in the whole `filter`."
+    },
+    {
+      "id": "no_rules",
+      "category": "Reliability",
+      "title": "With no rules every password is valid, in its original order",
+      "points": 30,
+      "fail_why": "Con una lista de reglas vacía no devuelves todas las contraseñas: devuelves una lista vacía, las reordenas o quitas las repetidas o la vacía.",
+      "fail_how": "El valor inicial de `reduce` debe ser un predicado que acepta todo, `s -> true`: con cero reglas queda ese predicado y no filtra nada.",
+      "fail_why_en": "With an empty list of rules you do not return every password: you return an empty list, reorder them, or drop the repeated or the empty one.",
+      "fail_how_en": "The initial value of `reduce` must be a predicate that accepts everything, `s -> true`: with zero rules that predicate remains and filters nothing."
+    },
+    {
+      "id": "unknown_rule",
+      "category": "Reliability",
+      "title": "An unknown rule throws IllegalArgumentException",
+      "points": 20,
+      "fail_why": "Una regla desconocida se ignora, se trata como si siempre se cumpliera, o lanza otra excepción.",
+      "fail_how": "En el `default` del `switch` lanza `new IllegalArgumentException(...)`. Como `validPasswords` llama a `toPredicate` con cada regla, la excepción también sale de ahí.",
+      "fail_why_en": "An unknown rule is ignored, treated as if it were always satisfied, or throws another exception.",
+      "fail_how_en": "In the `default` branch of the `switch` throw `new IllegalArgumentException(...)`. Since `validPasswords` calls `toPredicate` with each rule, the exception also comes out of there."
+    },
+    {
+      "id": "combine",
+      "category": "Language knowledge",
+      "title": "The rules are combined with Predicate.and, not with an if per rule",
+      "points": 40,
+      "fail_why": "La prueba espera que las reglas se combinen con `Predicate::and` o `.and(...)`, no con un `if` por regla dentro del filtro.",
+      "fail_how": "`rules.stream().map(Solution::toPredicate).reduce(s -> true, Predicate::and)` combina cualquier cantidad de reglas en un solo predicado.",
+      "fail_why_en": "The test expects the rules to be combined with `Predicate::and` or `.and(...)`, not with an `if` per rule inside the filter.",
+      "fail_how_en": "`rules.stream().map(Solution::toPredicate).reduce(s -> true, Predicate::and)` combines any number of rules into a single predicate."
+    }
+  ]
+}

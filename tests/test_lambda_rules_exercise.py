@@ -122,8 +122,9 @@ class PathTest(unittest.TestCase):
 
     def test_it_is_the_first_exercise_of_streams_and_lambdas_and_the_rest_keep_their_order(self):
         path = json.loads(PATH_FILE.read_text(encoding="utf-8"))
-        self.assertEqual([PID, "015-leading-digit-filter", "016-even-readings-filter", "013-longest-string-first", "018-revenue-by-region", "019-top-words", "101-predice-la-salida"],
-                         path["exercises"])
+        older = ["015-leading-digit-filter", "016-even-readings-filter", "013-longest-string-first", "018-revenue-by-region", "019-top-words", "101-predice-la-salida"]
+        self.assertEqual(PID, path["exercises"][0])
+        self.assertEqual(older, [e for e in path["exercises"] if e in older])                           # the older ones keep their order (the ten of spec 0022 go in between)
         for lang in ("es", "en"):
             self.assertRegex(path["summary"][lang], r"lambda", lang)                                    # the summary says what the first step is
 

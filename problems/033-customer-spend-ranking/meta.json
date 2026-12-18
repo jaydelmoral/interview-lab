@@ -1,0 +1,90 @@
+{
+  "id": "033-customer-spend-ranking",
+  "title": "Customer Spend Ranking",
+  "class": "Solution",
+  "signature": "static List<String> spendRanking(List<Transaction> txs)",
+  "time_limit_min": 20,
+  "module": "coding",
+  "level": "mid",
+  "language": "java",
+  "min_java": 17,
+  "domain": "payments",
+  "tags": [
+    "streams",
+    "groupingBy",
+    "sorted",
+    "comparator-chaining",
+    "records"
+  ],
+  "timeout_ms": 3000,
+  "static_checks": {
+    "comparator": "thenComparing"
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original",
+  "platform": "CodeInterview",
+  "tests": [
+    {
+      "id": "small",
+      "category": "Problem solving",
+      "title": "The ranking of the example, with the failed transactions left out",
+      "points": 50,
+      "sample": true,
+      "fail_why": "El ranking del ejemplo no coincide: faltan clientes, el orden o el formato `CLIENTE=TOTAL` no son los pedidos, o cuentas transacciones `FAILED`.",
+      "fail_how": "Agrupa los `SUCCESS` por cliente sumando el monto, ordena las entradas por total descendente (y por ID en empate) y conviértelas con `e.getKey() + \"=\" + e.getValue()`.",
+      "fail_why_en": "The ranking of the example does not match: customers are missing, the order or the `CUSTOMER=TOTAL` format is not the requested one, or you count `FAILED` transactions.",
+      "fail_how_en": "Group the `SUCCESS` ones by customer adding the amount, sort the entries by total descending (and by ID on a tie) and convert them with `e.getKey() + \"=\" + e.getValue()`."
+    },
+    {
+      "id": "large",
+      "category": "Problem solving",
+      "title": "A ranking of 50,000 customers comes out in the right order",
+      "points": 50,
+      "fail_why": "El ranking de 50 000 clientes tiene una posición equivocada (muchos empatan) o la solución tarda demasiado.",
+      "fail_how": "Agrupa en una sola pasada y ordena una vez con un comparador que incluya el desempate por ID; no busques cada cliente dentro de la lista.",
+      "fail_why_en": "The ranking of 50,000 customers has a wrong position (many of them tie) or the solution is too slow.",
+      "fail_how_en": "Group in a single pass and sort once with a comparator that includes the tie-break by ID; do not search for each customer inside the list."
+    },
+    {
+      "id": "ties",
+      "category": "Reliability",
+      "title": "Customers with the same total are ordered by ID, as text",
+      "points": 40,
+      "fail_why": "Los clientes con el mismo total no salen ordenados por ID: salen en el orden en que aparecen, al revés, o con los IDs comparados como números (como texto, `\"N10\"` va antes que `\"N9\"`).",
+      "fail_how": "Encadena dos comparadores: `Map.Entry.<String, Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey())`.",
+      "fail_why_en": "Customers with the same total are not ordered by ID: they come out in the order they appear, reversed, or with the IDs compared as numbers (as text, `\"N10\"` comes before `\"N9\"`).",
+      "fail_how_en": "Chain two comparators: `Map.Entry.<String, Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey())`."
+    },
+    {
+      "id": "failed_only",
+      "category": "Reliability",
+      "title": "Customers with only failed transactions do not appear",
+      "points": 20,
+      "fail_why": "Aparece un cliente que solo tiene transacciones `FAILED`, se suman montos fallidos, o el estado se compara con `==` en lugar de `equals`.",
+      "fail_how": "Filtra con `\"SUCCESS\".equals(t.status())` antes de agrupar: un cliente sin transacciones exitosas nunca llega al mapa.",
+      "fail_why_en": "A customer with only `FAILED` transactions shows up, failed amounts are added, or the status is compared with `==` instead of `equals`.",
+      "fail_how_en": "Filter with `\"SUCCESS\".equals(t.status())` before grouping: a customer with no successful transaction never reaches the map."
+    },
+    {
+      "id": "empty",
+      "category": "Reliability",
+      "title": "No transactions, or only failed ones, give an empty list",
+      "points": 20,
+      "fail_why": "Con una lista vacía, o con solo transacciones fallidas, no devuelves una lista vacía (devuelves `null` o lanzas una excepción).",
+      "fail_how": "Un `stream` vacío termina en `.toList()` con una lista vacía: no hace falta un caso especial.",
+      "fail_why_en": "With an empty list, or with only failed transactions, you do not return an empty list (you return `null` or throw an exception).",
+      "fail_how_en": "An empty `stream` ends in `.toList()` with an empty list: no special case is needed."
+    },
+    {
+      "id": "comparator",
+      "category": "Language knowledge",
+      "title": "The order is a chained Comparator (thenComparing)",
+      "points": 30,
+      "fail_why": "La prueba espera un `Comparator` encadenado con `thenComparing` (o `thenComparingInt`), no una lambda que mezcle los dos criterios con `if`.",
+      "fail_how": "Encadena: primero el total (descendente) y después `.thenComparing(...)` para el ID. Si `reversed()` no compila, indica los tipos: `Map.Entry.<String, Integer>comparingByValue()`.",
+      "fail_why_en": "The test expects a `Comparator` chained with `thenComparing` (or `thenComparingInt`), not a lambda that mixes both criteria with `if`.",
+      "fail_how_en": "Chain them: first the total (descending) and then `.thenComparing(...)` for the ID. If `reversed()` does not compile, give the types: `Map.Entry.<String, Integer>comparingByValue()`."
+    }
+  ]
+}

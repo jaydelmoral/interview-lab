@@ -1,0 +1,90 @@
+{
+  "id": "032-top-customer-by-successful-spend",
+  "title": "Top Customer by Successful Spend",
+  "class": "Solution",
+  "signature": "static String topCustomer(List<Transaction> txs)",
+  "time_limit_min": 15,
+  "module": "coding",
+  "level": "jr",
+  "language": "java",
+  "min_java": 17,
+  "domain": "payments",
+  "tags": [
+    "streams",
+    "groupingBy",
+    "summingInt",
+    "comparator",
+    "records"
+  ],
+  "timeout_ms": 3000,
+  "static_checks": {
+    "grouping": "groupingBy[\\s\\S]*(?:summing|reducing)|toMap"
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original",
+  "platform": "CodeInterview",
+  "tests": [
+    {
+      "id": "small",
+      "category": "Problem solving",
+      "title": "The customer with the highest successful total wins",
+      "points": 50,
+      "sample": true,
+      "fail_why": "No devuelves al cliente con la suma de montos exitosos más alta del ejemplo.",
+      "fail_how": "Filtra las transacciones `SUCCESS`, agrúpalas por cliente sumando el monto (`Collectors.groupingBy(Transaction::customer, Collectors.summingInt(Transaction::amount))`) y quédate con el total más alto.",
+      "fail_why_en": "You do not return the customer with the highest successful total of the example.",
+      "fail_how_en": "Filter the `SUCCESS` transactions, group them by customer adding the amount (`Collectors.groupingBy(Transaction::customer, Collectors.summingInt(Transaction::amount))`) and keep the highest total."
+    },
+    {
+      "id": "ignores_failed",
+      "category": "Problem solving",
+      "title": "Failed transactions never count, even the biggest ones",
+      "points": 40,
+      "fail_why": "Sumas transacciones `FAILED`, o comparas el estado con `==` en lugar de `equals` (falla si el texto no es un literal del programa).",
+      "fail_how": "Filtra con `\"SUCCESS\".equals(t.status())` antes de agrupar. Los textos se comparan con `equals`, nunca con `==`.",
+      "fail_why_en": "You add `FAILED` transactions, or you compare the status with `==` instead of `equals` (it fails when the text is not a literal of the program).",
+      "fail_how_en": "Filter with `\"SUCCESS\".equals(t.status())` before grouping. Texts are compared with `equals`, never with `==`."
+    },
+    {
+      "id": "large",
+      "category": "Problem solving",
+      "title": "The winner among 100,000 transactions is found in reasonable time",
+      "points": 40,
+      "fail_why": "La solución tarda demasiado con 100 000 transacciones y 30 000 clientes: probablemente recorre toda la lista para cada cliente.",
+      "fail_how": "Una sola pasada con `groupingBy` es suficiente: los totales se acumulan en un mapa y después se elige el mayor.",
+      "fail_why_en": "The solution is too slow with 100,000 transactions and 30,000 customers: it probably walks the whole list for every customer.",
+      "fail_how_en": "A single pass with `groupingBy` is enough: the totals are accumulated in a map and then the highest one is picked."
+    },
+    {
+      "id": "tie",
+      "category": "Reliability",
+      "title": "On a tie, the customer ID that comes first alphabetically wins",
+      "points": 30,
+      "fail_why": "En un empate no devuelves el ID menor en orden alfabético: eliges el primero que aparece, el último, o comparas los IDs como números (como texto, `\"N10\"` va antes que `\"N9\"`).",
+      "fail_how": "Un solo `Comparator` resuelve el empate: total descendente y luego ID ascendente (`comparingByValue().reversed().thenComparing(comparingByKey())`). El ganador es el `min` con ese orden.",
+      "fail_why_en": "On a tie you do not return the ID that comes first alphabetically: you pick the first one that shows up, the last one, or you compare the IDs as numbers (as text, `\"N10\"` comes before `\"N9\"`).",
+      "fail_how_en": "A single `Comparator` settles the tie: total descending, then ID ascending (`comparingByValue().reversed().thenComparing(comparingByKey())`). The winner is the `min` with that order."
+    },
+    {
+      "id": "none",
+      "category": "Reliability",
+      "title": "With no successful transaction the result is null",
+      "points": 20,
+      "fail_why": "Con una lista vacía, o con solo transacciones `FAILED`, no devuelves `null`: devuelves una cadena vacía o lanzas una excepción (`Optional.get()` sin valor).",
+      "fail_how": "Usa `.min(order).map(Map.Entry::getKey).orElse(null)`: si no hay entradas, el resultado es `null`.",
+      "fail_why_en": "With an empty list, or with only `FAILED` transactions, you do not return `null`: you return an empty string or throw an exception (`Optional.get()` with no value).",
+      "fail_how_en": "Use `.min(order).map(Map.Entry::getKey).orElse(null)`: if there are no entries, the result is `null`."
+    },
+    {
+      "id": "grouping",
+      "category": "Language knowledge",
+      "title": "The totals are collected with a grouping collector",
+      "points": 30,
+      "fail_why": "La prueba espera un colector de agrupación (`groupingBy` con `summingInt` u otro colector que sume, o `toMap` con una función de mezcla) en lugar de un ciclo manual con contadores.",
+      "fail_how": "Aprende `Collectors.groupingBy(clave, colectorDeSuma)`: agrupa y suma en una sola expresión.",
+      "fail_why_en": "The test expects a grouping collector (`groupingBy` with `summingInt` or another summing collector, or `toMap` with a merge function) instead of a manual loop with counters.",
+      "fail_how_en": "Learn `Collectors.groupingBy(key, sumCollector)`: it groups and adds in a single expression."
+    }
+  ]
+}

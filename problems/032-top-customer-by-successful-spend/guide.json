@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "streams",
+    "hash-map"
+  ],
+  "hints": [
+    {
+      "es": "Filtra con `\"SUCCESS\".equals(t.status())` y agrupa con `Collectors.groupingBy(Transaction::customer, Collectors.summingInt(Transaction::amount))`. Eso te da un mapa de cliente a total.",
+      "en": "Filter with `\"SUCCESS\".equals(t.status())` and group with `Collectors.groupingBy(Transaction::customer, Collectors.summingInt(Transaction::amount))`. That gives you a map from customer to total."
+    },
+    {
+      "es": "Para elegir al ganador, recorre `totales.entrySet().stream()`. Un cliente sin transacciones exitosas no aparece en el mapa, así que con una lista vacía no hay entradas.",
+      "en": "To pick the winner, walk `totals.entrySet().stream()`. A customer with no successful transaction is not in the map, so with an empty list there are no entries."
+    },
+    {
+      "es": "Un solo `Comparator` resuelve el empate: valor descendente y luego clave ascendente (`Map.Entry.<String, Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey())`). Con ese orden, el ganador es el `min`; termina con `.map(Map.Entry::getKey).orElse(null)`.",
+      "en": "A single `Comparator` settles the tie: value descending, then key ascending (`Map.Entry.<String, Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey())`). With that order the winner is the `min`; finish with `.map(Map.Entry::getKey).orElse(null)`."
+    }
+  ],
+  "approach": {
+    "es": "Dos pasos: totales y ganador.\n\n**Totales:** se filtran las transacciones `SUCCESS` y se agrupan por cliente sumando el monto con `groupingBy(..., summingInt(...))`. Los textos se comparan con `equals` y no con `==`.\n\n**Ganador:** se ordenan las entradas del mapa con un solo comparador (total de mayor a menor y, en empate, ID de menor a mayor). Con ese orden el ganador es el mínimo (`min`), que se devuelve como `Optional` y se convierte en `null` si no hay ninguna entrada.\n\nSe recorre la lista una vez para los totales y el mapa una vez para elegir.",
+    "en": "Two steps: totals and winner.\n\n**Totals:** the `SUCCESS` transactions are filtered and grouped by customer, adding the amount with `groupingBy(..., summingInt(...))`. Texts are compared with `equals`, not with `==`.\n\n**Winner:** the entries of the map are ordered with a single comparator (total from highest to lowest and, on a tie, ID from lowest to highest). With that order the winner is the minimum (`min`), which comes back as an `Optional` and becomes `null` if there is no entry.\n\nThe list is walked once for the totals and the map once to choose."
+  },
+  "complexity": {
+    "es": "Tiempo: O(n) para los totales y O(c) para elegir, con c clientes · espacio O(c)",
+    "en": "Time: O(n) for the totals and O(c) to choose, with c customers · space O(c)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-18"
+  }
+}

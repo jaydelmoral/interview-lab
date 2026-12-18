@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "streams",
+    "edge-cases"
+  ],
+  "hints": [
+    {
+      "es": "`toPredicate` es una fábrica: devuelve una lambda distinta según la regla. Para `MIN_LEN:n`, extrae `n` con `substring` y úsalo dentro de la lambda.",
+      "en": "`toPredicate` is a factory: it returns a different lambda for each rule. For `MIN_LEN:n`, extract `n` with `substring` and use it inside the lambda."
+    },
+    {
+      "es": "`s.chars().anyMatch(Character::isDigit)` revisa si hay al menos un dígito; `noneMatch` sirve para `NO_SPACES`. Para una regla que no conoces, lanza `IllegalArgumentException` en el `default` del `switch`.",
+      "en": "`s.chars().anyMatch(Character::isDigit)` checks whether there is at least one digit; `noneMatch` works for `NO_SPACES`. For a rule you do not know, throw `IllegalArgumentException` in the `default` branch of the `switch`."
+    },
+    {
+      "es": "Combina todas las reglas en un solo predicado con `rules.stream().map(Solution::toPredicate).reduce(s -> true, Predicate::and)`. El `s -> true` es el valor inicial: un predicado que acepta todo, así que con cero reglas nadie se filtra.",
+      "en": "Combine all the rules into a single predicate with `rules.stream().map(Solution::toPredicate).reduce(s -> true, Predicate::and)`. The `s -> true` is the initial value: a predicate that accepts everything, so with zero rules nobody is filtered out."
+    }
+  ],
+  "approach": {
+    "es": "Una fábrica de predicados y una combinación.\n\n**toPredicate:** si la regla empieza con `MIN_LEN:`, se lee `n` y se devuelve `s -> s.length() >= n`. Las demás se resuelven con un `switch`: `HAS_DIGIT` y `HAS_UPPER` con `chars().anyMatch(...)`, `NO_SPACES` con `chars().noneMatch(...)`. Cualquier otra regla lanza `IllegalArgumentException`.\n\n**validPasswords:** cada regla pasa por `toPredicate` y todos los predicados se combinan con `reduce(s -> true, Predicate::and)`: el valor inicial acepta todo, así que una lista de reglas vacía deja pasar todas las contraseñas. Después se filtra una sola vez con el predicado combinado, conservando el orden.\n\nCombinar con `and` evita un `if` por regla: agregar una regla nueva es agregar un caso a `toPredicate`; `validPasswords` no cambia.",
+    "en": "A predicate factory and a combination.\n\n**toPredicate:** if the rule starts with `MIN_LEN:`, `n` is read and `s -> s.length() >= n` is returned. The others are resolved with a `switch`: `HAS_DIGIT` and `HAS_UPPER` with `chars().anyMatch(...)`, `NO_SPACES` with `chars().noneMatch(...)`. Any other rule throws `IllegalArgumentException`.\n\n**validPasswords:** each rule goes through `toPredicate` and all the predicates are combined with `reduce(s -> true, Predicate::and)`: the initial value accepts everything, so an empty list of rules lets every password through. Then the candidates are filtered once with the combined predicate, keeping the order.\n\nCombining with `and` avoids an `if` per rule: adding a new rule is adding a case to `toPredicate`; `validPasswords` does not change."
+  },
+  "complexity": {
+    "es": "Tiempo: O(r) para armar el predicado y O(c · L · r) para validar c candidatas de largo L con r reglas · espacio O(c)",
+    "en": "Time: O(r) to build the predicate and O(c · L · r) to validate c candidates of length L with r rules · space O(c)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-18"
+  }
+}

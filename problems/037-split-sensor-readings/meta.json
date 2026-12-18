@@ -1,0 +1,88 @@
+{
+  "id": "037-split-sensor-readings",
+  "title": "Split Sensor Readings",
+  "class": "Solution",
+  "signature": "static Map<Boolean, List<Integer>> splitReadings(int[] readings, int min, int max)",
+  "time_limit_min": 15,
+  "module": "coding",
+  "level": "jr",
+  "language": "java",
+  "min_java": 17,
+  "domain": "iot",
+  "tags": [
+    "streams",
+    "partitioningBy",
+    "boxed",
+    "intstream"
+  ],
+  "timeout_ms": 3000,
+  "static_checks": {
+    "partitioning": "partitioningBy"
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original",
+  "tests": [
+    {
+      "id": "small",
+      "category": "Problem solving",
+      "title": "The statement's examples: order and repeated values are kept",
+      "points": 50,
+      "sample": true,
+      "fail_why": "El resultado no coincide con los ejemplos: una lectura cae en el grupo equivocado, se pierde el orden original o se descartan los valores repetidos.",
+      "fail_how": "Convierte el arreglo con `Arrays.stream(readings).boxed()` y separa con `Collectors.partitioningBy(r -> r >= min && r <= max)`: conserva el orden y los repetidos.",
+      "fail_why_en": "The result does not match the examples: a reading falls in the wrong group, the original order is lost or the repeated values are dropped.",
+      "fail_how_en": "Convert the array with `Arrays.stream(readings).boxed()` and split with `Collectors.partitioningBy(r -> r >= min && r <= max)`: it keeps the order and the repeated values."
+    },
+    {
+      "id": "large",
+      "category": "Problem solving",
+      "title": "One million readings are split in reasonable time",
+      "points": 40,
+      "fail_why": "El resultado es incorrecto con un millón de lecturas, o la solución tarda demasiado (por ejemplo, inserta cada lectura al principio de una lista).",
+      "fail_how": "Una sola pasada basta: `partitioningBy` agrega cada lectura al final de su lista.",
+      "fail_why_en": "The result is wrong with a million readings, or the solution is too slow (for instance, it inserts each reading at the start of a list).",
+      "fail_how_en": "A single pass is enough: `partitioningBy` appends each reading at the end of its list."
+    },
+    {
+      "id": "bounds",
+      "category": "Reliability",
+      "title": "Both ends of the range are valid",
+      "points": 30,
+      "fail_why": "Los extremos del rango (`min` y `max`) caen en el grupo equivocado: usas `>` o `<` en lugar de `>=` y `<=`.",
+      "fail_how": "El rango es cerrado: una lectura es válida si `r >= min && r <= max`. Prueba también el caso `min == max` y los rangos negativos.",
+      "fail_why_en": "The ends of the range (`min` and `max`) fall in the wrong group: you use `>` or `<` instead of `>=` and `<=`.",
+      "fail_how_en": "The range is closed: a reading is valid if `r >= min && r <= max`. Also try the case `min == max` and negative ranges."
+    },
+    {
+      "id": "empty",
+      "category": "Reliability",
+      "title": "With no readings, both keys exist with empty lists",
+      "points": 30,
+      "fail_why": "Con un arreglo vacío el mapa no tiene las claves `true` y `false`: probablemente usas `groupingBy`, que solo crea las claves que aparecen.",
+      "fail_how": "`Collectors.partitioningBy` siempre crea las dos claves, aunque no haya elementos. `groupingBy` no lo hace.",
+      "fail_why_en": "With an empty array the map lacks the keys `true` and `false`: you probably use `groupingBy`, which only creates the keys that appear.",
+      "fail_how_en": "`Collectors.partitioningBy` always creates both keys, even with no elements. `groupingBy` does not."
+    },
+    {
+      "id": "all_valid",
+      "category": "Reliability",
+      "title": "When every reading is valid, the key false still exists with an empty list",
+      "points": 20,
+      "fail_why": "Cuando todas las lecturas son válidas (o todas inválidas) falta una de las dos claves, o su lista es `null` en lugar de estar vacía.",
+      "fail_how": "Las dos claves deben existir siempre. Con `partitioningBy` es automático; con un ciclo, crea las dos listas antes de recorrer.",
+      "fail_why_en": "When every reading is valid (or every one is invalid) one of the two keys is missing, or its list is `null` instead of empty.",
+      "fail_how_en": "Both keys must always exist. With `partitioningBy` it is automatic; with a loop, create both lists before walking the array."
+    },
+    {
+      "id": "partitioning",
+      "category": "Language knowledge",
+      "title": "It uses partitioningBy, not two separate filters",
+      "points": 30,
+      "fail_why": "La prueba espera `Collectors.partitioningBy`, no dos filtros separados ni un ciclo con dos listas.",
+      "fail_how": "`partitioningBy(predicado)` separa en una sola pasada y devuelve las dos listas en un `Map<Boolean, List<...>>`.",
+      "fail_why_en": "The test expects `Collectors.partitioningBy`, not two separate filters or a loop with two lists.",
+      "fail_how_en": "`partitioningBy(predicate)` splits in a single pass and returns both lists in a `Map<Boolean, List<...>>`."
+    }
+  ]
+}

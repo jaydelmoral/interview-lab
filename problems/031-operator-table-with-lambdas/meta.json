@@ -1,0 +1,89 @@
+{
+  "id": "031-operator-table-with-lambdas",
+  "title": "Operator Table with Lambdas",
+  "class": "Solution",
+  "signature": "static Map<Character, Operation> operations(); static int[] evaluate(int[] a, char[] ops, int[] b)",
+  "time_limit_min": 15,
+  "module": "coding",
+  "level": "jr",
+  "language": "java",
+  "min_java": 17,
+  "domain": "billing",
+  "tags": [
+    "lambdas",
+    "functional-interface",
+    "hashmap",
+    "map-of"
+  ],
+  "timeout_ms": 3000,
+  "static_checks": {
+    "no_switch": "^(?![\\s\\S]*\\bswitch\\b)(?=[\\s\\S]*(?:Map\\.of|\\bput\\w*\\s*\\())[\\s\\S]*(?:->|::)"
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original",
+  "platform": "CodeSignal",
+  "tests": [
+    {
+      "id": "small",
+      "category": "Problem solving",
+      "title": "The table has the four operators and evaluate answers the statement's example",
+      "points": 50,
+      "sample": true,
+      "fail_why": "La tabla no tiene los cuatro operadores, `operations()` o `evaluate` devuelven `null`, o `evaluate` no da `[10, -4, 42, 3]` con el ejemplo.",
+      "fail_how": "Llena el mapa con `'+'`, `'-'`, `'*'` y `'/'`, cada uno con una lambda `(a, b) -> ...`. En `evaluate` busca `table.get(ops[i])` y llama a `apply(a[i], b[i])`.",
+      "fail_why_en": "The table lacks one of the four operators, `operations()` or `evaluate` returns `null`, or `evaluate` does not give `[10, -4, 42, 3]` for the example.",
+      "fail_how_en": "Fill the map with `'+'`, `'-'`, `'*'` and `'/'`, each with a lambda `(a, b) -> ...`. In `evaluate`, look up `table.get(ops[i])` and call `apply(a[i], b[i])`."
+    },
+    {
+      "id": "bulk",
+      "category": "Problem solving",
+      "title": "evaluate gives the right result over 100,000 operations",
+      "points": 40,
+      "fail_why": "Algún resultado es incorrecto en una lista grande de operaciones, o `evaluate` tarda demasiado.",
+      "fail_how": "Construye el mapa una sola vez antes del ciclo y recorre los arreglos en una sola pasada; no copies el arreglo de resultados en cada vuelta.",
+      "fail_why_en": "Some result is wrong in a long list of operations, or `evaluate` takes too long.",
+      "fail_how_en": "Build the map once before the loop and walk the arrays in a single pass; do not copy the results array on every turn."
+    },
+    {
+      "id": "empty",
+      "category": "Reliability",
+      "title": "Empty arrays give an empty result",
+      "points": 20,
+      "fail_why": "Con arreglos vacíos devuelves `null` o fallas con una excepción.",
+      "fail_how": "Crea `new int[a.length]` y recorre `a.length` posiciones: con 0 posiciones el resultado es un arreglo vacío.",
+      "fail_why_en": "With empty arrays you return `null` or fail with an exception.",
+      "fail_how_en": "Create `new int[a.length]` and walk `a.length` positions: with 0 positions the result is an empty array."
+    },
+    {
+      "id": "negative_division",
+      "category": "Reliability",
+      "title": "Division truncates toward zero, also with negative operands",
+      "points": 20,
+      "fail_why": "Con operandos negativos la división no trunca hacia cero (`-7 / 2` debe dar `-3`), por ejemplo porque usas `Math.floorDiv` o divides en `double`.",
+      "fail_how": "Usa la división de enteros de Java, `a / b`: ya trunca hacia cero.",
+      "fail_why_en": "With negative operands the division does not truncate toward zero (`-7 / 2` must be `-3`), for instance because you use `Math.floorDiv` or divide as `double`.",
+      "fail_how_en": "Use Java's integer division, `a / b`: it already truncates toward zero."
+    },
+    {
+      "id": "unknown_operator",
+      "category": "Reliability",
+      "title": "An operator that is not in the table throws IllegalArgumentException",
+      "points": 30,
+      "fail_why": "Un operador desconocido se ignora, da un resultado inventado, lanza `NullPointerException`, está dentro del mapa, o solo se revisa en la primera posición.",
+      "fail_how": "`table.get(ops[i])` devuelve `null` si el operador no está: compruébalo en cada posición antes de llamar a `apply` y lanza `new IllegalArgumentException(...)`.",
+      "fail_why_en": "An unknown operator is ignored, gives a made-up result, throws `NullPointerException`, is inside the map, or is only checked in the first position.",
+      "fail_how_en": "`table.get(ops[i])` returns `null` if the operator is not there: check it at every position before calling `apply` and throw `new IllegalArgumentException(...)`."
+    },
+    {
+      "id": "no_switch",
+      "category": "Language knowledge",
+      "title": "The operations live in a map of lambdas, not in a switch",
+      "points": 40,
+      "fail_why": "La prueba espera que las operaciones vivan en un mapa de lambdas (`Map.of(...)` o `put`), sin `switch`.",
+      "fail_how": "Guarda cada operación en el mapa (`'+', (a, b) -> a + b`) y en `evaluate` búscala por su símbolo, en lugar de decidir con un `switch` o con una cadena de `if`.",
+      "fail_why_en": "The test expects the operations to live in a map of lambdas (`Map.of(...)` or `put`), with no `switch`.",
+      "fail_how_en": "Store each operation in the map (`'+', (a, b) -> a + b`) and look it up by its symbol in `evaluate`, instead of deciding with a `switch` or a chain of `if`."
+    }
+  ]
+}

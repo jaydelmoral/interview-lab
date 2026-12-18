@@ -1,0 +1,90 @@
+{
+  "id": "036-top-k-frequent-characters",
+  "title": "Top-K Frequent Characters",
+  "class": "Solution",
+  "signature": "static List<Character> topKChars(String s, int k)",
+  "time_limit_min": 20,
+  "module": "coding",
+  "level": "mid",
+  "language": "java",
+  "min_java": 17,
+  "domain": "data",
+  "tags": [
+    "streams",
+    "chars",
+    "groupingBy",
+    "counting",
+    "sorted",
+    "limit"
+  ],
+  "timeout_ms": 3000,
+  "static_checks": {
+    "limit": "\\.limit\\s*\\("
+  },
+  "author": "Javier Morales Barrera (@jaydelmoral), with Claude (Anthropic)",
+  "license": "CC-BY-4.0",
+  "origin": "original",
+  "tests": [
+    {
+      "id": "small",
+      "category": "Problem solving",
+      "title": "The statement's examples",
+      "points": 50,
+      "sample": true,
+      "fail_why": "El resultado no coincide con los ejemplos: el orden por frecuencia, el desempate, el límite `k` o la distinción entre mayúsculas y minúsculas no son los pedidos.",
+      "fail_how": "Cuenta con `groupingBy(Function.identity(), Collectors.counting())`, ordena las entradas por frecuencia descendente y por carácter ascendente, y corta con `limit(k)`.",
+      "fail_why_en": "The result does not match the examples: the order by frequency, the tie-break, the limit `k` or the distinction between upper and lower case is not the requested one.",
+      "fail_how_en": "Count with `groupingBy(Function.identity(), Collectors.counting())`, sort the entries by frequency descending and by character ascending, and cut with `limit(k)`."
+    },
+    {
+      "id": "large",
+      "category": "Problem solving",
+      "title": "A text of 1,000,000 characters is counted in reasonable time",
+      "points": 50,
+      "fail_why": "El resultado es incorrecto con un texto de un millón de caracteres, o la solución tarda demasiado (por ejemplo, cuenta cada carácter recorriendo el texto completo).",
+      "fail_how": "Recorre el texto una sola vez acumulando las frecuencias en un mapa; después ordena solo los caracteres distintos, que son pocos.",
+      "fail_why_en": "The result is wrong with a text of a million characters, or the solution is too slow (for instance, it counts each character by walking the whole text).",
+      "fail_how_en": "Walk the text once accumulating the frequencies in a map; then sort only the distinct characters, which are few."
+    },
+    {
+      "id": "ties",
+      "category": "Reliability",
+      "title": "Characters with the same frequency are ordered by character",
+      "points": 30,
+      "fail_why": "Los caracteres con la misma frecuencia no salen en orden ascendente (el orden de Java: las mayúsculas van antes que las minúsculas), o salen en el orden en que aparecen.",
+      "fail_how": "Encadena el desempate: `Map.Entry.<Character, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey())`.",
+      "fail_why_en": "Characters with the same frequency do not come out in ascending order (Java's order: upper case comes before lower case), or they come out in the order they appear.",
+      "fail_how_en": "Chain the tie-break: `Map.Entry.<Character, Long>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey())`."
+    },
+    {
+      "id": "k_and_empty",
+      "category": "Reliability",
+      "title": "k larger than the distinct characters, and empty texts",
+      "points": 20,
+      "fail_why": "Con una `k` mayor que los caracteres distintos lanzas una excepción (un `subList` fuera de rango), o con un texto vacío o de solo espacios no devuelves una lista vacía.",
+      "fail_how": "`limit(k)` no falla cuando hay menos de `k` elementos: devuelve los que haya. Con un texto vacío el `Stream` queda vacío y el resultado es una lista vacía.",
+      "fail_why_en": "With a `k` larger than the distinct characters you throw an exception (a `subList` out of range), or with an empty or all-spaces text you do not return an empty list.",
+      "fail_how_en": "`limit(k)` does not fail when there are fewer than `k` elements: it returns what there is. With an empty text the `Stream` is empty and the result is an empty list."
+    },
+    {
+      "id": "spaces_case",
+      "category": "Reliability",
+      "title": "Spaces are ignored and upper and lower case are different characters",
+      "points": 20,
+      "fail_why": "Cuentas los espacios como un carácter más, o tratas `a` y `A` como el mismo carácter.",
+      "fail_how": "Filtra los espacios antes de contar (`.filter(c -> c != ' ')`) y no cambies a minúsculas: `'a'` y `'A'` son caracteres distintos.",
+      "fail_why_en": "You count the spaces as one more character, or you treat `a` and `A` as the same character.",
+      "fail_how_en": "Filter the spaces before counting (`.filter(c -> c != ' ')`) and do not lower-case: `'a'` and `'A'` are different characters."
+    },
+    {
+      "id": "limit",
+      "category": "Language knowledge",
+      "title": "It uses limit instead of trimming the list afterwards",
+      "points": 20,
+      "fail_why": "La prueba espera `limit(k)` dentro del `Stream`, no un recorte de la lista después (`subList`, un ciclo con `break`).",
+      "fail_how": "Después de `sorted(...)` agrega `.limit(k)` y termina con `.map(Map.Entry::getKey).toList()`.",
+      "fail_why_en": "The test expects `limit(k)` inside the `Stream`, not trimming the list afterwards (`subList`, a loop with `break`).",
+      "fail_how_en": "After `sorted(...)` add `.limit(k)` and end with `.map(Map.Entry::getKey).toList()`."
+    }
+  ]
+}

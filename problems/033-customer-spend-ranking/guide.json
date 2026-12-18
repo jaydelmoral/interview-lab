@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "streams",
+    "sorting"
+  ],
+  "hints": [
+    {
+      "es": "El mapa de totales se arma igual que en el ejercicio del cliente con mayor gasto: filtra `SUCCESS` y agrupa con `groupingBy(..., summingInt(...))`.",
+      "en": "The map of totals is built as in the top-customer exercise: filter `SUCCESS` and group with `groupingBy(..., summingInt(...))`."
+    },
+    {
+      "es": "Ordena `entrySet().stream()` con `sorted(...)`. Encadena dos comparadores: `comparingByValue().reversed()` para el total y `.thenComparing(Map.Entry.comparingByKey())` para el desempate por ID.",
+      "en": "Sort `entrySet().stream()` with `sorted(...)`. Chain two comparators: `comparingByValue().reversed()` for the total and `.thenComparing(Map.Entry.comparingByKey())` for the tie-break by ID."
+    },
+    {
+      "es": "Al escribir `Map.Entry.<String, Integer>comparingByValue()` le indicas a Java los tipos; sin eso, `.reversed()` no compila. Termina con `.map(e -> e.getKey() + \"=\" + e.getValue()).toList()`.",
+      "en": "Writing `Map.Entry.<String, Integer>comparingByValue()` tells Java the types; without it `.reversed()` does not compile. Finish with `.map(e -> e.getKey() + \"=\" + e.getValue()).toList()`."
+    }
+  ],
+  "approach": {
+    "es": "Totales primero, orden después.\n\n**Totales:** se filtran las transacciones `SUCCESS` y se agrupan por cliente sumando el monto. Un cliente que solo tiene transacciones fallidas no llega al mapa, así que no aparece en el ranking.\n\n**Orden:** las entradas del mapa se ordenan con un comparador encadenado: el total de mayor a menor (`comparingByValue().reversed()`) y, en empate, el ID alfabético (`thenComparing(comparingByKey())`). Los IDs se comparan como texto.\n\n**Formato:** cada entrada se convierte en `CLIENTE=TOTAL` y el resultado se recoge con `toList()`.",
+    "en": "Totals first, order afterwards.\n\n**Totals:** the `SUCCESS` transactions are filtered and grouped by customer, adding the amount. A customer with only failed transactions never reaches the map, so it is not in the ranking.\n\n**Order:** the entries of the map are sorted with a chained comparator: the total from highest to lowest (`comparingByValue().reversed()`) and, on a tie, the alphabetical ID (`thenComparing(comparingByKey())`). IDs are compared as text.\n\n**Format:** each entry becomes `CUSTOMER=TOTAL` and the result is collected with `toList()`."
+  },
+  "complexity": {
+    "es": "Tiempo: O(n) para agrupar y O(c log c) para ordenar a c clientes · espacio O(c)",
+    "en": "Time: O(n) to group and O(c log c) to sort c customers · space O(c)"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-18"
+  }
+}

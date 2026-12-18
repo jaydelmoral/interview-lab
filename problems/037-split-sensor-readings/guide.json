@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "streams",
+    "edge-cases"
+  ],
+  "hints": [
+    {
+      "es": "`Arrays.stream(readings)` da un `IntStream`. Para usar `collect` con `Collectors`, conviértelo en un `Stream<Integer>` con `.boxed()`.",
+      "en": "`Arrays.stream(readings)` gives an `IntStream`. To use `collect` with `Collectors`, convert it to a `Stream<Integer>` with `.boxed()`."
+    },
+    {
+      "es": "`Collectors.partitioningBy(predicado)` separa los elementos en dos listas según el predicado. El predicado de una lectura válida es `r >= min && r <= max`.",
+      "en": "`Collectors.partitioningBy(predicate)` splits the elements into two lists according to the predicate. The predicate of a valid reading is `r >= min && r <= max`."
+    },
+    {
+      "es": "A diferencia de `groupingBy`, `partitioningBy` siempre crea las dos claves (`true` y `false`), aunque una de las listas quede vacía. Eso es justo lo que pide el enunciado.",
+      "en": "Unlike `groupingBy`, `partitioningBy` always creates both keys (`true` and `false`), even if one of the lists ends up empty. That is exactly what the statement asks for."
+    }
+  ],
+  "approach": {
+    "es": "Un `Stream` y un colector que separa en dos.\n\n**Convertir:** `Arrays.stream(readings).boxed()` pasa de `IntStream` a `Stream<Integer>`, que es lo que aceptan los colectores.\n\n**Separar:** `Collectors.partitioningBy(r -> r >= min && r <= max)` devuelve un `Map<Boolean, List<Integer>>` con las lecturas válidas bajo `true` y las demás bajo `false`, cada lista en el orden original y con los repetidos.\n\nLa diferencia con `groupingBy` es que `partitioningBy` siempre crea las dos claves, también cuando no hay lecturas o cuando todas caen en un solo grupo.",
+    "en": "A `Stream` and a collector that splits in two.\n\n**Convert:** `Arrays.stream(readings).boxed()` goes from `IntStream` to `Stream<Integer>`, which is what collectors accept.\n\n**Split:** `Collectors.partitioningBy(r -> r >= min && r <= max)` returns a `Map<Boolean, List<Integer>>` with the valid readings under `true` and the others under `false`, each list in the original order and with the repeated values.\n\nThe difference with `groupingBy` is that `partitioningBy` always creates both keys, also when there are no readings or when all of them fall in a single group."
+  },
+  "complexity": {
+    "es": "Tiempo: O(n) con n lecturas · espacio O(n) para las dos listas",
+    "en": "Time: O(n) for n readings · space O(n) for the two lists"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-18"
+  }
+}

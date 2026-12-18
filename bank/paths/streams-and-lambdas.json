@@ -11,11 +11,21 @@
   },
   "exercises": [
     "029-raffle-ticket-rules",
+    "030-number-check-factories",
+    "031-operator-table-with-lambdas",
     "015-leading-digit-filter",
     "016-even-readings-filter",
+    "037-split-sensor-readings",
     "013-longest-string-first",
+    "035-first-repeated-word",
+    "032-top-customer-by-successful-spend",
     "018-revenue-by-region",
+    "033-customer-spend-ranking",
+    "034-longest-word-per-initial",
     "019-top-words",
+    "036-top-k-frequent-characters",
+    "038-composable-password-rules",
+    "039-function-pipeline",
     "101-predice-la-salida"
   ]
 }

@@ -1,0 +1,33 @@
+{
+  "concepts": [
+    "hash-map",
+    "edge-cases"
+  ],
+  "hints": [
+    {
+      "es": "`Map.of('+', (x, y) -> x + y, ...)` funciona porque el tipo de retorno `Map<Character, Operation>` le da el tipo destino a cada lambda. Si prefieres `new HashMap<>()` y `put`, también sirve.",
+      "en": "`Map.of('+', (x, y) -> x + y, ...)` works because the return type `Map<Character, Operation>` gives each lambda its target type. If you prefer `new HashMap<>()` and `put`, that works too."
+    },
+    {
+      "es": "Construye el mapa una sola vez antes del ciclo, no en cada iteración. La división de enteros de Java, `x / y`, ya trunca hacia cero: `-7 / 2` vale `-3`.",
+      "en": "Build the map once before the loop, not on every iteration. Java's integer division, `x / y`, already truncates toward zero: `-7 / 2` is `-3`."
+    },
+    {
+      "es": "`table.get(ops[i])` devuelve `null` si el operador no existe: compruébalo antes de llamar a `apply` y lanza `IllegalArgumentException`. Hazlo en todas las posiciones, no solo en la primera.",
+      "en": "`table.get(ops[i])` returns `null` if the operator does not exist: check it before calling `apply` and throw `IllegalArgumentException`. Do it at every position, not only the first one."
+    }
+  ],
+  "approach": {
+    "es": "Una tabla de lambdas en lugar de un `switch`.\n\n**operations():** un mapa de `Character` a `Operation` con las cuatro operaciones: `(a, b) -> a + b`, `a - b`, `a * b` y `a / b`. El tipo de retorno da a cada lambda su tipo destino.\n\n**evaluate:** se pide la tabla una sola vez; para cada posición se busca el operador con `get`. Si devuelve `null`, el operador no existe y se lanza `IllegalArgumentException`; si no, se llama a `apply(a[i], b[i])` y el resultado va al arreglo de salida.\n\nAgregar un operador nuevo es agregar una entrada al mapa: el ciclo no cambia. Ese es el beneficio frente a un `switch` o una cadena de `if`.",
+    "en": "A table of lambdas instead of a `switch`.\n\n**operations():** a map from `Character` to `Operation` with the four operations: `(a, b) -> a + b`, `a - b`, `a * b` and `a / b`. The return type gives each lambda its target type.\n\n**evaluate:** the table is asked for once; for each position the operator is looked up with `get`. If it returns `null`, the operator does not exist and `IllegalArgumentException` is thrown; otherwise `apply(a[i], b[i])` is called and its result goes to the output array.\n\nAdding a new operator is adding one entry to the map: the loop does not change. That is the benefit over a `switch` or a chain of `if`."
+  },
+  "complexity": {
+    "es": "Tiempo: O(n) con n posiciones (cada búsqueda en el mapa es O(1)) · espacio O(n) para el resultado",
+    "en": "Time: O(n) for n positions (each map lookup is O(1)) · space O(n) for the result"
+  },
+  "review": {
+    "status": "draft",
+    "author": "Claude (Anthropic)",
+    "date": "2026-12-18"
+  }
+}
