@@ -34,7 +34,7 @@ jobs:
       packages: write                  # the image on ghcr.io
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-qemu-action@v4
       - uses: docker/setup-buildx-action@v4
       - id: meta
         uses: docker/metadata-action@v6
