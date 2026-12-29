@@ -22,15 +22,17 @@ uvx interview-lab-mcp --check
 
 `--check` says whether your Interview Lab answers and what it found, then exits. When it says `OK`, connect an assistant.
 
-**What was tried.** The server is tested from end to end with the protocol's own client, over stdio, against a real app (`tests/mcp/`), and the published package was run with `uvx interview-lab-mcp` (`--version` and `--check`, against a real app) from an empty folder on 2026-12-14 ([spec 0019](specs/0019-publish-mcp-server.md)). The recipes below were written from each assistant's own documentation and are marked *should work, not tried* until somebody has run them inside that assistant; the first run of each goes into the *Result* of [spec 0018](specs/0018-mcp-server.md). If one does not work for you, that is a bug: please open an issue.
+**What was tried.** The server is tested from end to end with the protocol's own client, over stdio, against a real app (`tests/mcp/`), and the published package was run with `uvx interview-lab-mcp` (`--version` and `--check`, against a real app) from an empty folder on 2026-12-14 ([spec 0019](specs/0019-publish-mcp-server.md)). The recipes below were written from each assistant's own documentation and are marked *should work, not tried* until somebody has run them inside that assistant (the plugin for Claude Code has been run, in part: see its section); the first run of each goes into the *Result* of [spec 0018](specs/0018-mcp-server.md). If one does not work for you, that is a bug: please open an issue.
 
-### Claude Code: the plugin (*should work, not tried*)
+### Claude Code: the plugin (*tried 2026-12-19, partly*)
 One plugin gives Claude Code the server, a skill that teaches it how to coach with these tools (read before speaking, ask what you tried, one hint at a time, never the full solution) and three commands. It needs [uv](https://docs.astral.sh/uv/) (which provides `uvx`) on your computer, and your Interview Lab running. In Claude Code:
 ```bash
 claude plugin marketplace add jaydelmoral/interview-lab
 claude plugin install interview-lab@interview-lab
 ```
 Then `/interview-lab:today` (coach me through today's challenge), `/interview-lab:review <exercise>` (review what I last submitted) and `/interview-lab:explain <topic>` (a concept and the exercises that train it); `/mcp` shows `interview-lab` connected. The plugin asks `uvx` for the exact version of the package that it was built with (`interview-lab-mcp==0.1.0`), never a range, and runs nothing else: no hooks, no scripts. The plugin sets no environment variables, so the app is expected at `http://127.0.0.1:8765`; for another address or for `--no-code`, use the recipe by hand. Its skill and commands are generated from the prompts of the server (`python3 tools/gen_plugin.py`); the design is in [spec 0020](specs/0020-claude-code-plugin.md) and [ADR-0042](architecture/adr/0042-the-claude-code-plugin-lives-in-this-repository-and-is-generated-from-the-servers-prompts.md).
+
+**Tried on 2026-12-19**, in the Claude desktop app's *Code* tab, on a Linux host over SSH: the plugin was installed from the GitHub marketplace (`interview-lab@interview-lab` 0.1.0, commit `57b077f`, enabled for one project folder), the server connected, `my_progress` and `get_exercise` answered without error, and `/interview-lab:today` loaded its skill, chose today's challenge, explained the exercise without code or solution and began by asking for the learner's approach. **Not exercised:** the other five tools (`list_exercises`, `get_hint`, `get_theory`, `list_paths`, `get_submission`), `/interview-lab:review`, `/interview-lab:explain` and the *interview-coach* skill on its own. Three things the trial showed: when a session opens, the server can show as *still connecting* for a moment (tools wait for it); the three commands are for the person to type and do not appear in the model's list of skills, as designed; and the plugin is enabled only in the folder where it was installed, so a session opened in another folder does not have it (install it at the scope you want). The skills do not say which `language` to pass to `get_exercise`; the assistant chose it itself.
 
 ### Claude Code, by hand (*should work, not tried*)
 ```bash
@@ -58,6 +60,15 @@ In `.vscode/mcp.json`:
 ```
 
 Add `"env": { "ILAB_MCP_SHARE_CODE": "0" }` (or `"--no-code"` to the arguments) to any of them to keep your code out.
+
+## Trainer mode: the same assistant, from the exercise's page
+
+The practice page has a **Tutor** tab (Learn mode only, [spec 0023](specs/0023-trainer-mode.md), [ADR-0043](architecture/adr/0043-the-trainer-is-an-instruction-the-learner-copies-because-a-page-cannot-open-the-assistants-panel.md)) with a **Copy instruction** button. The text it copies is a coaching brief that carries the exercise's **id, title, language and difficulty** and nothing else of the exercise (never the solution or the hidden tests), and it ends by telling an assistant that has these tools to read the statement with `get_exercise`. So the same text works in three places:
+- **The Claude in Chrome side panel** (no server needed: the panel reads the tab). A page cannot open it; you click the Claude icon in Chrome's toolbar and paste. What it reads on the page, your code included, goes to Anthropic under your account.
+- **The Claude app, Claude Code (the plugin) or VS Code, with this server:** paste it in a conversation; the assistant calls `get_exercise` with the id, and `get_hint` and `get_submission` as the conversation needs them.
+- Any other client of this server.
+
+The page itself makes no request when it shows or copies the text. Why the button cannot open the panel (the research of 2026-12-19, with its sources) is in the spec.
 
 ## Settings
 

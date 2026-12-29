@@ -47,6 +47,7 @@ Un ADR documenta una decisión significativa: contexto, decisión y consecuencia
 | 0040 | [A read-only MCP server on the app's own API, and the explained solution locked on the server](0040-a-read-only-mcp-server-on-the-apps-own-api-and-a-solution-lock-on-the-server.md) | Accepted |
 | 0041 | [The MCP package is released from tags of its own, with trusted publishing and an approval gate](0041-the-mcp-package-is-released-from-tags-of-its-own-with-trusted-publishing-and-an-approval-gate.md) | Accepted |
 | 0042 | [The Claude Code plugin lives in this repository and is generated from the server's prompts](0042-the-claude-code-plugin-lives-in-this-repository-and-is-generated-from-the-servers-prompts.md) | Accepted |
+| 0043 | [The trainer is an instruction the learner copies, because a page cannot open the assistant's panel](0043-the-trainer-is-an-instruction-the-learner-copies-because-a-page-cannot-open-the-assistants-panel.md) | Accepted |
 
 ## Template
 

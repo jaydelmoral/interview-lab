@@ -473,6 +473,7 @@ body.landing{overflow-x:clip}
 .ws-left{display:flex;flex-direction:column;padding:0;margin:0;overflow:hidden}
 .ws-tabs{display:flex;gap:2px;padding:8px 12px 0;border-bottom:1px solid var(--line);flex:none;overflow-x:auto}
 .ws-tabs button,.ws-contabs button{border:0;border-bottom:2px solid transparent;border-radius:8px 8px 0 0;background:none;color:var(--muted);padding:8px 14px;font-size:14px;white-space:nowrap}
+.ws-tabs button{padding:8px 10px}
 .ws-tabs button:hover,.ws-contabs button:hover{background:var(--surface-2);border-bottom-color:var(--line-strong)}
 .ws-tabs button.on,.ws-contabs button.on{color:var(--fg-strong);border-bottom-color:var(--gold)}
 .ws-badge{font-size:11px;padding:0 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
@@ -524,6 +525,8 @@ body.landing{overflow-x:clip}
 .ws-card{margin-bottom:10px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--surface)}
 .ws-card>summary h3{font-size:16px}
 .ws-empty{padding:34px 10px;text-align:center}
+.ws-tutor textarea{min-height:0;height:auto;white-space:pre-wrap;word-break:break-word;margin:6px 0 10px;background:var(--code-bg);color:var(--code-fg)}
+.ws-tutor ol{padding-left:22px}.ws-tutor li{margin:6px 0}.ws-tutor .ws-tunote{font-size:12.5px;margin-top:14px}
 .ws-subs{display:grid;gap:8px}
 .ws-sub{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
 .ws-sub.open{border-color:var(--line-strong)}

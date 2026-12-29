@@ -25,7 +25,7 @@ class MySubmissionsPageTest(unittest.TestCase):
 
     def test_the_tab_is_not_in_a_simulation_and_is_not_an_aid_that_interview_mode_locks(self):
         code = code_only(WORKSPACE)
-        self.assertIn("m === 'exam' ? [] : [['theory', 'wsTheory'], ['hints', 'wsHints'], ['solution', 'wsSolution'], ['mine', 'wsMine']]", code)
+        self.assertIn("m === 'exam' ? [] : [['theory', 'wsTheory'], ['hints', 'wsHints'], ['solution', 'wsSolution'], ['mine', 'wsMine'], ['tutor', 'wsTutor']]", code)
         self.assertIn("id !== 'statement' && id !== 'mine'", code)                       # the person's own history is not locked by the interview mode
         self.assertIn("setMode(m){ mode = m; aidTabs.length = 0; aidTabs.push(...tabsFor(mode));", code)
         self.assertIn("if (mode !== 'exam') loadSubs();", code)                          # nothing is asked of the server in a simulation
